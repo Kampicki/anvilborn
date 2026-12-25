@@ -1,0 +1,13 @@
+{
+  "name": "anvilborn",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Anvilborn: gra akcji RPG w przeglądarce, z trybem dla 1-4 graczy",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy"
+  },
+  "devDependencies": {
+    "wrangler": "^4.177.0"
+  }
+}

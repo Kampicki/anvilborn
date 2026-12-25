@@ -1,0 +1,9 @@
+// Lawa: skorupa pękająca nad żarem; wspólna dla stoków i wnętrza wulkanu
+import {THREE} from './util.js';
+import {W} from './world.js';
+export const LN='float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5);}float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}float fb(vec2 p){float s=0.,a=.5;for(int i=0;i<4;i++){s+=a*n(p);p=mat2(1.6,1.2,-1.2,1.6)*p+3.;a*=.5;}return s;}';
+export const LC='vec3 lava(vec2 p,vec2 fl,float t,float heat){vec2 q=p+fl*t;float a=fb(q*.9+vec2(fb(q*.7-t*.05)*1.6,fb(q*.6+t*.04)*1.6));float b=n(q*3.1+a*4.);float c=abs(a-.47)*2.;float v=smoothstep(.34,.02,c+(b-.5)*.18-heat*.16);float g=smoothstep(.62,.15,c)*.35;vec3 k=mix(vec3(.030,.012,.010),vec3(.16,.035,.015),b);k+=vec3(1.9,.34,.04)*(v*.95+g*(.35+heat*.5));k+=vec3(1.6,1.0,.32)*pow(v,4.)*.9;return k;}';
+// k.fade: miękki brzeg po odległości od środka UV (dla okrągłych kałuż)
+export const lavaMat=(o={})=>new THREE.ShaderMaterial({transparent:!!o.fade,side:o.side??0,depthWrite:!o.fade,uniforms:{t:W.t,f:{value:new THREE.Vector2(...(o.flow||[0,0]))},k:{value:o.scale||.5},e:{value:o.heat??.4},fc:o.fog||{value:new THREE.Color(0)},ff:{value:o.far||0},b:{value:o.gain||1}},
+  vertexShader:'varying vec2 u;varying vec3 w;void main(){u=uv;vec4 p=modelMatrix*vec4(position,1.);w=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}',
+  fragmentShader:`varying vec2 u;varying vec3 w;uniform float t,k,e,ff,b;uniform vec2 f;uniform vec3 fc;${LN}${LC}void main(){vec3 c=lava(${o.uv?'u*vec2('+o.uv.map(v=>v.toFixed(2)).join(',')+')':'w.xz*k'},f,t,e)*b;${o.fade?'float r=length(u-.5)*2.+(n(w.xz*1.7)-.5)*.22;c=mix(c,vec3(.02,.012,.012),smoothstep(.72,.93,r));float a=smoothstep(1.,.93,r);':'float a=1.;'}${o.uv&&o.edge?'float x=abs(u.x-.5)*2.+(n(u*vec2(4.,9.)-f*t*3.)-.5)*.5;a=smoothstep(1.,.8,x);':''}if(ff>0.)c=mix(c,fc,smoothstep(20.,ff,distance(w,cameraPosition))*.6);gl_FragColor=vec4(c,a);}`});
