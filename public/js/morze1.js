@@ -1,7 +1,7 @@
 // Zamarznięte Morze I: minóg, który się przysysa, i morsun, któremu kły utykają w lodzie
 import {THREE,V,SB,Fur,rig,memo,seaMat,seaGeo,dot,glow,chain,paint,blob,tube,fin,weave,poser,st,hx,mixC,mulC,C3,M,rng,TAU,clamp,lerp,smooth,scatter,limb,ltor,links} from './morze0.js';
 import {model} from './mesh.js';
-import {FX} from './foes.js';
+import {FX} from './foes.js';import {RMK} from './models.js';
 import {rnd,angDiff,dampAng,damp} from './util.js';
 import {sfxPlay as sfx} from './audio.js';
 import {AMB,HOT,RED} from './tele.js';
@@ -112,3 +112,9 @@ FX.mzSweep=(e,a,{d,face,P,G})=>{const Q=G.player,t=e.t,W=.58,F=.26,g=e.orb;if(t<
 export const tlTusk=(G,e,h)=>{if(e.t<.95)h.line(14,e.r+.9,e.t/.95,{c:RED,w:1})};
 export const tlSlam=(G,e,h)=>{if(!e.did)h.T.put(h.id,{x:h.x+Math.sin(h.y)*1.5,z:h.z+Math.cos(h.y)*1.5,R:4.5,k:e.t/1.18,c:RED})};
 export const tlSweep=(G,e,h)=>{if(!e.did)h.sec(e.a.rg,1.4,e.t/.7,{c:HOT})};
+/* ---------- łup z morza, który leży na lodzie ---------- */
+RMK.seal=b=>{for(let i=0;i<4;i++)blob(b,[0x5a6470,0x707c88,0x4c5662,0x66727e][i],[.17-.012*i,.030,.12-.008*i],[.006*i,-.075+i*.042,0],{d:4,amp:.10,sd:i,m:[.38,0,0,7],col:p=>.8+.5*Math.sin(p[0]*60+p[2]*40+i)*.4});for(const x of[-.07,.07])ltor(b,0x7a4a2a,.090,.010,[x,-.012,0],[0,Math.PI/2,0],M.leather,[1.35,1,1])};
+RMK.oil=b=>{b.lathe(0xe0a83a,[[.001,-.14],[.085,-.135],[.105,-.08],[.10,.0],[.062,.06],[.030,.09],[.028,.13],[.038,.14]],1,[0,0,0],[0,0,0],[.08,.1,.55,0],0,18);b.cyl(0x7a5a38,.026,.030,.05,[0,.16,0],[0,0,0],M.bark,10);for(const y of[-.09,.075])ltor(b,0xb8a070,y<0?.106:.050,.011,[0,y,0],[Math.PI/2,0,0],M.cloth)};
+RMK.feather=b=>{for(let i=0;i<3;i++){const a=(i-1)*.42,S=Math.sin(a),C=Math.cos(a);fin(b,[0xd8e4ec,0x8a7a68,0xb8c8d4][i],(u,v)=>{const w=.045*Math.pow(Math.sin(Math.PI*(.06+v*.93)),.6),x=(u-.5)*2*w,y=v*.42-.2;return[x*C-y*S,x*S+y*C,.02*i-.016*Math.abs(u-.5)*4+.02*Math.sin(v*3)]},4,9,M.hair,p=>p[1]>.1?.5:1.15);limb(b,0xf0e8d8,[.24*S,-.24*C,.02*i],[-.20*S,.20*C,.02*i+.01],.007,.002,M.bone,5)}};
+RMK.fscale=b=>{for(let i=0;i<5;i++){const a=(i-2)*.38,x=Math.sin(a)*.09,y=-.02+Math.cos(a)*.05;fin(b,[0x2ac0b8,0x5a8ae8,0x40e0c0,0x8a6ae0,0x30b0d0][i],(u,v)=>{const r=v*.13,w=(u-.5)*2.1;return[x+Math.sin(w)*r,y-.09+Math.cos(w)*r+.03*v,.018*i-.035*v*v+.03]},8,4,[.16,.55,.18,0],p=>1.2)}};
+RMK.iheart=b=>{blob(b,0x8ad8ff,[.12,.145,.10],[0,-.01,0],{d:3,amp:.10,m:[.08,.2,.9,0]});for(let i=0;i<9;i++){const a=i*2.4,y=(i/9-.4)*.2;b.cone(0xd0f4ff,.026,.14,[Math.cos(a)*.10,y,Math.sin(a)*.09],[Math.sin(a)*1.2,0,-Math.cos(a)*1.2],[.06,.2,.7,0],4)}};
