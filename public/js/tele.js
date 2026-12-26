@@ -37,17 +37,18 @@ export function foeTele(G,e,d,qd){const o=+mode();if(!o||qd>26||G.level.lo&&0)re
 /* smuga ciosu bossa */
 export const bossCut=(b,R,c,o={})=>{const h=o.h||2,p=b.pos.clone();p.y+=h;b.G.fx.slash(p,b.yaw+(o.yaw||0),b.r+R,o.A||1.4,c,{d:.34,...o})};
 /* bossowie: te same liczby, z których liczą się trafienia */
-export function bossTele(G,b){if(!+mode()||b.dead)return;const T=G.tele,x=b.pos.x,z=b.pos.z,y=b.yaw,at=(f,R,k,c=RED,s=0,n='')=>k<=1.03&&T.put('b'+n,{x:x+Math.sin(y)*f+Math.cos(y)*s,z:z+Math.cos(y)*f-Math.sin(y)*s,R,k,c}),sec=(R,A,k,c=HOT,n='')=>k<=1.03&&T.put('b'+n,{x,z,yaw:y,R:b.r+R,A,k,c}),line=(R,H,k,c=HOT,r0=b.r*.6,n='',yw=y)=>k<=1.03&&T.put('b'+n,{x,z,yaw:yw,R,H,r0,k,c}),p2=b.phase===2,s=b.state,n=b.n;
+export function bossTele(G,b){if(!+mode()||b.dead)return;const T=G.tele,x=b.pos.x,z=b.pos.z,y=b.yaw,at=(f,R,k,c=RED,s=0,n='')=>k<=1.03&&T.put('b'+n,{x:x+Math.sin(y)*f+Math.cos(y)*s,z:z+Math.cos(y)*f-Math.sin(y)*s,R,k,c}),sec=(R,A,k,c=HOT,n='')=>k<=1.03&&T.put('b'+n,{x,z,yaw:y,R:b.r+R,A,k,c}),line=(R,H,k,c=HOT,r0=b.r*.6,n='',yw=y)=>k<=1.03&&T.put('b'+n,{x,z,yaw:yw,R,H,r0,k,c}),p2=b.phase===2||b.isLich&&b.phase>1,s=b.state,n=b.n;
   // nowsi bossowie sami opisują swoje znaki
   if(b.tele)return b.tele(G,{T,at,sec,line,RED,HOT,AMB});
   if(b.isKowal){const t=b.t*(p2?1.14:1);if(s==='combo'){const q=[[1.35,.51],[1.10,.49],[1.55,.55]][n]||[1,1],k=t/q[0]/q[1];if(!b.did)n===2?at(3.9,2.4,k):sec(3.7,1.35,k)}
     else if(b.did&&!(s==='flail'));else if(s==='upper')sec(3.2,.75,t/1.45/.49);else if(s==='slam'){const k=t/2/.545;at(3.9,2.6,k);if(p2)line(13.4,1.4,k,RED,5.6,'2')}else if(s==='stomp')T.put('b',{x,z,R:3.7,k:t/.52,c:RED});else if(s==='fan'){const k=t/1.75/.545;at(3.8,2.2,k);const m=p2?7:5;for(let i=0;i<m;i++)line(15,.24,k,HOT,4.4,'f'+i,y+(i-(m-1)/2)*.21)}else if(s==='rage'&&b.t<2.9&&b.t>1.4)T.put('b',{x,z,R:6.5,k:(b.t-1.4)/1.5,c:RED})}
-  else if(b.isLich){const t=b.t*(p2?1.16:1);if(s==='combo'){const q=[[1.25,.51],[1.0,.49],[1.05,.51]][n]||[1,1];if(!b.did)sec(3.9,1.35,t/q[0]/q[1])}
+  else if(b.isLich||b.isMarz){const lv=b.lv||0,t=b.t*(b.phase>2?1.18+lv*.03:p2?1.14+lv*.03:1+lv*.03);if(s==='combo'){const q=[[1.25,.51],[1.0,.49],[1.05,.51]][n]||[1,1];if(!b.did)sec(3.9,1.35,t/q[0]/q[1])}
     else if(s==='over'){if(!b.did){const k=t/1.75/.545;sec(4,.6,k);for(const q of p2?[-.42,0,.42]:[0])line(16,1.1,k,RED,4.4,'l'+q,y+q)}}
     else if(s==='spin'){const v=t/1.9;if(v<.84)T.put('b',{x,z,R:b.r+4,k:Math.min(1,v/.26),c:HOT,w:v>.3?.6:1})}
     else if(s==='throw'){if(!b.did)line(18,1.9,t/1.35/.5,HOT)}
     else if(s==='van'){const T0=b.t*(p2?1.12:1);if(T0>.6&&!b.did)sec(3.9,1.4,(T0-.6)/.94)}
-    else if(s==='rage'&&!b.did)T.put('b',{x,z,R:5,k:b.t/1.9,c:RED})}
+    else if(s==='reap'||s==='last'){const W=1.5+(s==='last'?.5:0);if(!b.did)T.put('b',{x,z,yaw:y,R:17,r0:4.5,A:b.reapA,k:b.t/W,c:RED})}
+    else if((s==='rage'||s==='crown')&&!b.did)T.put('b',{x,z,R:5,k:b.t/(s==='rage'?1.9:2.2),c:RED})}
   else{const t=b.t*(p2?1.2:1);if(s==='combo'){const q=[[1.15,.5],[.95,.48],[1.3,.55]][n]||[1,1],k=t/q[0]/(q[1]-.02);if(!b.did)n===2?at(3.2,2.3,k):sec(3.3,1.4,k)}
     else if(s==='slam'){if(!b.did)at(3.4,2.4,t/1.75/.54)}else if(s==='kick'){if(!b.did)sec(1.9,.8,t/.95/.44)}
     else if(s==='charge'){if(t<1.05)line(19,b.r+.85,t/1.05)}else if(s==='hook'){const v=t/2.1;if(!b.did)line(17,.8,v/.5,AMB)}
