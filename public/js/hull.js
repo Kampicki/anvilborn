@@ -8,6 +8,7 @@ import {hangTrophies,trophyReady} from './runes.js';
 import {weaponB,shieldB} from './models.js';
 import {HW,HH,hpt,hwAt,run,tube,rope,coil,net,link,seam,lantern,keg,icicle,SNOWM,skyMat,iceMat} from './stepka.js';
 import {stations} from './hullst.js';
+import {amberUse} from './amber.js';
 const V3=THREE.Vector3,WD=[0x6a4a30,0x5c3f29,0x785638,0x4e3524],BONE=0xcfc2a2;
 export const HPLAN={hall:{r:[-8,8,-17.8,8.7],h:8},kociol:{at:[4.6,-9.6]},zagl:{at:[-5,-10.2]},galion:{at:[0,-16.4]},sage:{at:[4.6,-13.8]},yard:{at:[-4.2,-14]}};
 export const HRP={hall:[0,3.2,Math.PI],kociol:[2.6,-8.6,2.2],zagl:[-2.8,-8.8,-2.2],galion:[0,-13.6,Math.PI]};
@@ -123,7 +124,7 @@ export function makeHull(R){CUTM.v=1;
   const pool=[0,1,2,3].map(()=>{const l=new THREE.PointLight(0xffffff,0,17,1.65);l.userData={t:null,v:0};s.add(l);return l});const gs=new THREE.SpotLight(0xff9a9c,0,16,.85,.9,1.3);gs.position.set(0,3.6,10.6);gs.target.position.set(0,.2,3.2);s.add(gs,gs.target);L.glow={value:.35};
   /* ---------- kolizje ---------- */
   L.colH=[{x:-2.75,z:-1.1,r:.5},{x:-2.1,z:-3.0,r:.45},{x:-1.6,z:-3.0,r:.45},{x:0,z:-.5,r:.66},{x:L.holeP.x,z:L.holeP.z,r:.62},{x:0,z:-5.8,r:1.75},{x:-2.75,z:-5.3,r:.85},{x:-6.6,z:-2.8,r:.65},{x:-6.6,z:-1.9,r:.65},{x:-7.2,z:1.7,r:.7},{x:-7,z:6.6,r:.9},{x:6.6,z:7.4,r:.95},{x:7.1,z:6.5,r:.5},{x:5.1,z:8.2,r:.6},{x:-5.9,z:8,r:.5},{x:-4.6,z:8.8,r:.5},{x:-3.6,z:8.8,r:.5},{x:-2.85,z:8.75,r:.4},{x:2.85,z:8.75,r:.4},{x:3.4,z:-1.1,r:.35}];for(const x of[-1.1,-.4,.4,1.1])L.colH.push({x:bx+x,z:bz,r:.62});
-  L.rooms={};L.has=k=>!!L.rooms[k];stations(L,s,mat,WD);
+  L.amberUse=amberUse;L.rooms={};L.has=k=>!!L.rooms[k];stations(L,s,mat,WD);
   L.refresh=r=>{L.rooms=r;L.cur=[...L.col,...L.colH];L.stn.refresh(r,L.cur)};L.refresh({});
   const EX=[-1.02,1.02,8.4,12];L.zone=()=>'hall';L.inside=(p,e=.45)=>p.y<HH(p.z)&&p.z<9.4&&p.z>-19&&Math.abs(p.x)<hwAt(p.z,Math.max(0,p.y))-.5+e*.5;
   L.bound=(p,r=.38)=>{collide({col:L.cur},p,r);if(p.z>8.4&&Math.abs(p.x)<=1.02&&p.z<=12)return;if(p.z>8.7&&Math.abs(p.x)<2.1&&Math.abs(p.x)>1.02)p.x-=Math.sign(p.x)*Math.min(.1,Math.abs(p.x)-1);if(p.z>8.7&&Math.abs(p.x)>1.02)p.z=8.7;p.z=clamp(p.z,-17.6,12);if(p.z<=8.7){const w=walk(p.z);p.x=clamp(p.x,-w,w)}};

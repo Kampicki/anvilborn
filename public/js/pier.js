@@ -3,7 +3,7 @@ import {THREE,B,M,stdMat,rng,rnd,TAU,clamp,lerp,smooth,damp,noise,fbm,col} from 
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {W,UP,limb,fire,collide,skyEnv,aimSun,windMat} from './world.js';
 import {blk,sheet,place,skullAt} from './kit.js';
-import {run,tube,rope,coil,net,link,seam,lantern,keg,icicle,hpt,hwAt,berg,HH,HW,SNOWM,SUNP,skyMat,iceMat} from './stepka.js';
+import {run,tube,rope,coil,net,link,seam,lantern,keg,icicle,hpt,hwAt,berg,frostTop,HH,HW,SNOWM,SUNP,skyMat,iceMat} from './stepka.js';
 import {wrecks} from './wraki.js';
 import {PF,PO,DY} from './door.js';
 import {OUT,outN} from './data.js';
@@ -83,8 +83,8 @@ export function makePier(R,out={}){
   /* ---------- wraki i budynki ---------- */
   const BL=wrecks({L,s,mat,RG,h,light,fl,cloth,pennant,plot:HPLOT,lv,cap:CAP});
   /* ---------- lodowe zwały i dalekie wraki ---------- */
-  {const f=new B();for(let i=0;i<150;i++){const a=i/150*TAU+RG()*.03,k=1+RG()*.22+(i%3)*.12,x=Math.sin(a)*29.5*k,z=-11+Math.cos(a)*24.5*k;if(z>5&&Math.abs(x)<12||Math.abs(x)<4.5&&z<-28)continue;const hh=.35+RG()*1.1*(k-.7)*1.7;{const n=1+(i%3===0?2:0);for(let j=0;j<n;j++)f.put(berg(i+j*3),[0xa8dce6,0x86c4d4,0xc8ecf2][(i+j)%3],[x+(RG()-.5)*1.6*j,hh*.30,z+(RG()-.5)*1.4*j],[(RG()-.5)*.9,RG()*6,(RG()-.5)*.9],[.8+RG()*1.1,hh*(1.1+RG()*.7),.6+RG()*.8],[.24,.02,.08,0])};if(i%2)f.half(0xe8f0f8,[1.2+RG()*1.5,.25+RG()*.4,1+RG()*1.2],[x*1.02,-.05,z*1.02],[0,RG()*6,0],SNOWM,12)}
-   for(let i=0;i<46;i++){const a=RG()*TAU,d=58+RG()*90,x=Math.sin(a)*d,z=-11+Math.cos(a)*d,k=2+RG()*7;for(let j=0;j<3;j++)f.put(berg(i+j*2),[0x6ab4cc,0x86a8d8,0xa894cc][(i+j)%3],[x+(j-1)*k*.8,k*.22,z+(RG()-.5)*k],[(RG()-.5)*.35,RG()*6,(RG()-.5)*.35],[k*(.7+RG()*.6),k*(.55+RG()*.9)*(j===1?1.25:.7),k*(.6+RG()*.4)],[.42,0,.05,0])}
+  {const f=new B();for(let i=0;i<150;i++){const a=i/150*TAU+RG()*.03,k=1+RG()*.22+(i%3)*.12,x=Math.sin(a)*29.5*k,z=-11+Math.cos(a)*24.5*k;if(z>5&&Math.abs(x)<12||Math.abs(x)<4.5&&z<-28)continue;const hh=.35+RG()*1.1*(k-.7)*1.7;{const n=1+(i%3===0?2:0);for(let j=0;j<n;j++)f.put(berg(i+j*3),[0xa8dce6,0x86c4d4,0xc8ecf2][(i+j)%3],[x+(RG()-.5)*1.6*j,hh*.30,z+(RG()-.5)*1.4*j],[(RG()-.5)*.9,RG()*6,(RG()-.5)*.9],[.8+RG()*1.1,hh*(1.1+RG()*.7),.6+RG()*.8],[.24,.02,.08,13]),frostTop(f)};if(i%2)f.half(0xe8f0f8,[1.2+RG()*1.5,.25+RG()*.4,1+RG()*1.2],[x*1.02,-.05,z*1.02],[0,RG()*6,0],SNOWM,12)}
+   for(let i=0;i<46;i++){const a=RG()*TAU,d=58+RG()*90,x=Math.sin(a)*d,z=-11+Math.cos(a)*d,k=2+RG()*7;for(let j=0;j<3;j++)f.put(berg(i+j*2),[0x6ab4cc,0x86a8d8,0xa894cc][(i+j)%3],[x+(j-1)*k*.8,k*.22,z+(RG()-.5)*k],[(RG()-.5)*.35,RG()*6,(RG()-.5)*.35],[k*(.7+RG()*.6),k*(.55+RG()*.9)*(j===1?1.25:.7),k*(.6+RG()*.4)],[.42,0,.05,13]),frostTop(f,0x3a5aa0)}
    for(const[x,z,ry,k,t]of[[-46,-58,.6,1.1,.22],[38,-70,-.5,1.3,-.16],[62,-26,1.4,.9,.28],[-70,-18,2.2,1.0,-.2]]){const q=new B();for(let i=0;i<9;i++)for(const e of[-1,1]){const u=(i-4)/4.6,w=3.2*Math.sqrt(1-u*u);tube(q,0x4a3a40,[[0,-.6,i*2.2-8.8],[e*w*.7,.4,i*2.2-8.8],[e*w,2.4,i*2.2-8.8],[e*w*1.05,4.2,i*2.2-8.8]],.20,M.wood,5,6)}for(const zz of[-4,3.5]){limb(q,0x4a3a40,[0,-1,zz],[.4,17,zz-.6],.34,.12,M.wood,7);for(const y of[8,12.5])limb(q,0x4a3a40,[-4.6+y*.12,y,zz],[4.8-y*.12,y+.5,zz],.15,.12,M.wood,6);for(const e of[-1,1])limb(q,0x3a3036,[e*3,2,zz+1],[.4,16,zz-.6],.03,.03,M.cloth,3)}sheet(q,0x9a8a94,(u,v)=>[(u-.5)*(6.6-v*1.2)*(1-.2*Math.sin(v*9+u*5)*v),12.6-v*4.4*(1-.35*Math.abs(Math.sin(u*7+1))),-4-.9*Math.sin(v*2.6)],12,8,M.cloth);place(f,q,x,-.5,z,ry,k,0,t)}
    const m=f.mesh(mat);m.castShadow=false;m.matrixAutoUpdate=false;s.add(m)}
   B.mute=null;

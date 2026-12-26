@@ -1,5 +1,6 @@
 // Wspólne dla nowego domu: kształt odwróconego kadłuba, zorza, szklisty lód z rybami, belki po krzywej, liny, sieci, latarnie
 import {THREE,B,M,rng,TAU,clamp,lerp,smooth,TX,MQT} from './util.js';
+import {mergeVertices} from 'three/addons/utils/BufferGeometryUtils.js';
 import {limb} from './world.js';
 import {blk} from './kit.js';
 const V3=THREE.Vector3;
@@ -43,7 +44,9 @@ export const keg=(b,x,y,z,r=.34,h=.9,o={})=>{const q=new B(),c=o.c||0x6a4a30,n=1
 export const ICEM=[.10,.05,.10,0],SNOWM=[.86,0,.05,0],SNOWC=0xdfeaf2;
 export const icicle=(b,x,y,z,l,r=.05,c=0x9fd8e4)=>{b.cone(c,r,l,[x,y-l/2,z],[Math.PI,0,0],ICEM,7);b.cone(c,r*.6,l*.55,[x+r*1.3,y-l*.27,z+r*.5],[Math.PI,0,0],ICEM,6)};
 // odłam lodu: bryła ścięta płaszczyznami, z ostrymi krawędziami i jasnym wierzchem
-const BG={};export const berg=k=>BG[k%=7]??=(()=>{const g=new THREE.IcosahedronGeometry(1,2),P=g.attributes.position,R=rng(k*17+3),D=Array.from({length:12},()=>{const a=R()*TAU,u=R()*1.7-.7,q=Math.sqrt(Math.max(0,1-u*u));return[Math.cos(a)*q,u,Math.sin(a)*q,.50+R()*.34]});for(let i=0;i<P.count;i++){const x=P.getX(i),y=P.getY(i),z=P.getZ(i);let m=1;for(const d of D){const e=x*d[0]+y*d[1]+z*d[2];if(e>d[3])m=Math.min(m,d[3]/e)}P.setXYZ(i,x*m,y*m+x*m*.22*(k%2?1:-1),z*m)}g.deleteAttribute('normal');g.computeVertexNormals();return g})();
+const BG={};export const berg=k=>BG[k%=7]??=(()=>{const g=new THREE.IcosahedronGeometry(1,2),P=g.attributes.position,R=rng(k*17+3),D=Array.from({length:12},()=>{const a=R()*TAU,u=R()*1.7-.7,q=Math.sqrt(Math.max(0,1-u*u));return[Math.cos(a)*q,u,Math.sin(a)*q,.50+R()*.34]});for(let i=0;i<P.count;i++){const x=P.getX(i),y=P.getY(i),z=P.getZ(i);let m=1;for(const d of D){const e=x*d[0]+y*d[1]+z*d[2];if(e>d[3])m=Math.min(m,d[3]/e)}P.setXYZ(i,x*m,y*m+x*m*.22*(k%2?1:-1),z*m)}g.deleteAttribute('normal');g.deleteAttribute('uv');const q=mergeVertices(g,1e-4);q.computeVertexNormals();return q})();
+// nasuń na ostatnią bryłę śnieg od góry i głęboki turkus od dołu
+export const frostTop=(b,c=0x1f6f88)=>{const g=b.g.at(-1),P=g.attributes.position,N=g.attributes.normal,C=g.attributes.color,A=g.attributes.aMat,k=new THREE.Color(c),w=new THREE.Color(0xeef4fa),q=new THREE.Color;let y0=1e9,y1=-1e9;for(let i=0;i<P.count;i++){y0=Math.min(y0,P.getY(i));y1=Math.max(y1,P.getY(i))}y0=Math.max(y0,-.1);for(let i=0;i<P.count;i++){const v=clamp((P.getY(i)-y0)/(y1-y0||1)),s=smooth(.45,.75,N.getY(i)+.25*(v-.5));q.fromBufferAttribute(C,i).lerp(k,(1-v)*.55).multiplyScalar(.85+.3*v).lerp(w,s*.92);C.setXYZ(i,q.r,q.g,q.b);A.setX(i,lerp(A.getX(i),.85,s));A.setZ(i,A.getZ(i)*(1-s*.6))}};
 /* ---------- zorza ---------- */
 export const SUNP=new V3(-.40,.115,-.91).normalize();
 export const AUR=`uniform highp sampler3D tZ;uniform float t;
