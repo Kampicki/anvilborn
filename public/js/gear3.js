@@ -1,5 +1,5 @@
 // Tarcze: płaszczyzna XY, front w stronę +Z. Umbo, rant i zdobienia zależą od metalu, farba od barwnika
-import {THREE,TAU,rng,lerp,clamp,smooth} from './util.js';
+import {TAU,rng,lerp,clamp} from './util.js';
 import {DYES,isMetal} from './data.js';
 import {GB,grid,lat,swp,rib,rootV,shard,spike,rivet,gem,glyphs} from './gkit.js';
 import {styleOf} from './gear2.js';
@@ -31,20 +31,17 @@ function umbo(b,t,p,r){const S=styleOf(t),at=p,D=(P,c,m,o={})=>lat(b,c,P.map(q=>
   if(t===4){D([[.0,1],[.20,.92],[.34,.62]],S.c,S.me,{seg:8,flat:1});orb(b,S.hot,[p[0],p[1],p[2]+r*.36],r*.46,HOT,{seg:9,h:.8,dir:Z,col:(i,j)=>[.55+.45*((j*5+i*3)%4)/3,null,.6+1.1*((j*5+i*3)%4)/3]});st(6,(c,s,i)=>swp(b,S.c2,[[p[0]+c*r*1.0,p[1]+s*r*1.0,p[2]+r*.05],[p[0]+c*r*1.02,p[1]+s*r*1.02,p[2]+r*.55],[p[0]+c*r*.62,p[1]+s*r*.62,p[2]+r*1.02],[p[0]+c*r*.22,p[1]+s*r*.22,p[2]+r*(1.10+.25*(i%2))]],u=>[r*.17*(1-.92*u),r*.20*(1-.94*u)+.0003],S.me,{k:5,n:9,cr:.7}),.2)}
   if(t===10){st(9,(c,s,i)=>shard(b,[p[0]+c*r*.2,p[1]+s*r*.2,p[2]],[c*(i%2?.95:.45),s*(i%2?.95:.45),i%2?.55:1],r*.36,r*(i%2?1.45:1.15),{sd:i+4}));shard(b,[p[0],p[1],p[2]],Z,r*.42,r*1.7,{sd:2,seg:6})}
   if(t===11){amber(b,[p[0],p[1],p[2]+r*.22],r*.82,{h:.72,dir:Z,seg:16});st(6,(c,s,i)=>{const q=(k,h,w)=>[p[0]+(c*k-s*w)*r,p[1]+(s*k+c*w)*r,p[2]+h*r];root(b,S.c,[q(1.65,.02,-.25),q(1.12,.16,.05),q(.86,.52,.16),q(.40,.82,.22+.08*(i%2))],r*.17,S.me,{n:10,e:.7})})}}
-// znak na środku tarczy
-const pt=(P,o)=>(x,y)=>{const q=P(x,y);return[q[0],q[1],q[2]+(o||0)]};
 /* wzór na dużych powierzchniach: ornament metalu */
 function orna(b,t,F,zones){const S=styleOf(t);for(const[z,sc]of zones){const f=(u,v)=>F(z(u,v)[0],z(u,v)[1]),both=(P,w0,o={})=>{const w=typeof w0==='function'?w0:()=>w0*sc;for(const s of S2)rib(b,(u,v)=>f(u*s,v),P,w,{plain:1,c:S.t,m:S.tr,h:.0018,out:()=>Z,...o})};
   if(t===1){both([[.10,-.1],[.45,.35],[.80,.15],[.72,-.25],[.48,-.18],[.52,.04]],u=>.0074*(1-.45*u)*sc);both([[.10,-.3],[.35,-.62],[.70,-.70]],u=>.0062*(1-.6*u)*sc)}
   if(t===2){both([[.0,.75],[.16,.40],[.46,.30],[.62,.52],[.46,.66],[.36,.52]],u=>.0070*(1-.4*u)*sc);both([[.0,-.75],[.14,-.42],[.44,-.32],[.60,-.52]],u=>.0062*(1-.55*u)*sc)}
   if(t===3){both([[.0,.80],[.10,.45],[.34,.22],[.60,.34],[.62,.62],[.44,.66],[.40,.48]],u=>.0068*(1-.45*u)*sc);both([[.0,-.85],[.12,-.40],[.40,-.10],[.80,.10]],u=>.0095*Math.sin(Math.PI*Math.min(1,.2+.79*u))*sc);both([[.0,-.95],[.14,-.62],[.42,-.42],[.70,-.40]],u=>.0085*Math.sin(Math.PI*Math.min(1,.2+.79*u))*sc,{c:S.c})}
-  if(t===4)for(let k=0;k<7;k++){const a=k*TAU/7+.3,R=rng(k*5+3);rootV(b,(u,v)=>f(Math.cos(a+v)*u,Math.sin(a+v)*u),{sides:[1],u:[.16,.98],k:6,a:.16,zig:1,w:.0036*sc,c:S.hot,gl:2.1,br:k%2,bv:.35,sd:k*3+2,out:()=>Z})}
-  if(t===10)for(let k=0;k<8;k++){const a=k*TAU/8+.2,R=rng(k+9);rib(b,(u,v)=>f(u,v),[[Math.cos(a)*.18,Math.sin(a)*.18],[Math.cos(a+.12)*.55,Math.sin(a+.12)*.55],[Math.cos(a-.04)*.92,Math.sin(a-.04)*.92]],u=>.0036*(1-.7*u)*sc,{c:0xc8f2ff,gl:.8,dk:0x6fa8bd,fade:1,out:()=>Z});for(const e of S2)rib(b,(u,v)=>f(u,v),[[Math.cos(a+.10)*.52,Math.sin(a+.10)*.52],[Math.cos(a+.10+e*.28)*.74,Math.sin(a+.10+e*.28)*.74]],u=>.0022*(1-.7*u)*sc,{c:0xc8f2ff,gl:.6,dk:0x6fa8bd,fade:1,out:()=>Z})}
+  if(t===4)for(let k=0;k<7;k++){const a=k*TAU/7+.3;rootV(b,(u,v)=>f(Math.cos(a+v)*u,Math.sin(a+v)*u),{sides:[1],u:[.16,.98],k:6,a:.16,zig:1,w:.0036*sc,c:S.hot,gl:2.1,br:k%2,bv:.35,sd:k*3+2,out:()=>Z})}
+  if(t===10)for(let k=0;k<8;k++){const a=k*TAU/8+.2;rib(b,(u,v)=>f(u,v),[[Math.cos(a)*.18,Math.sin(a)*.18],[Math.cos(a+.12)*.55,Math.sin(a+.12)*.55],[Math.cos(a-.04)*.92,Math.sin(a-.04)*.92]],u=>.0036*(1-.7*u)*sc,{c:0xc8f2ff,gl:.8,dk:0x6fa8bd,fade:1,out:()=>Z});for(const e of S2)rib(b,(u,v)=>f(u,v),[[Math.cos(a+.10)*.52,Math.sin(a+.10)*.52],[Math.cos(a+.10+e*.28)*.74,Math.sin(a+.10+e*.28)*.74]],u=>.0022*(1-.7*u)*sc,{c:0xc8f2ff,gl:.6,dk:0x6fa8bd,fade:1,out:()=>Z})}
   if(t===11)for(let k=0;k<6;k++){const a=k*TAU/6+.5;rootV(b,(u,v)=>f(Math.cos(a+v)*u,Math.sin(a+v)*u),{sides:[1],u:[.16,.97],k:6,a:.17,w:.0044*sc,c:S.hot,gl:1.3,br:1,bv:.36,sd:k*7+4,out:()=>Z})}}}
 const handle=b=>{swp(b,0x2a1a10,[[0,-.085,-.040],[0,-.050,-.060],[0,.050,-.060],[0,.085,-.040]],u=>[.0125,.0150],LE,{k:7,n:8,cap:[1,1]});for(const y of[-.13,.13])swp(b,0x3a2417,[[-.075,y,-.022],[-.045,y,-.058],[.045,y,-.058],[.075,y,-.022]],u=>[.0035,.020],LE,{k:6,n:8,up:[0,0,1]})};
 /* krawędzie: koło i brzeg dowolnej powierzchni F(u,v) */
 const circ=(R,z,n=56)=>Array.from({length:n+1},(_,i)=>{const a=-i/n*TAU+Math.PI/2;return[Math.cos(a)*R,Math.sin(a)*R,z]});
-const planksBack=(b,f,c,n)=>sheet(b,f,c,n,10,WO,{back:1});
 function round(b,t,R,o){const S=styleOf(t),z=r=>.032*(1-(r/R)**2),f=(x,y)=>[x*R,y*R,z(Math.hypot(x,y)*R)],D=DYES[o.d??0]||DYES[0],paint=o.s==='okr';
   if(paint){for(let i=0;i<8;i++)grid(b,Array.from({length:7},(_,k)=>{const r=lerp(.055,R-.006,k/6);return Array.from({length:9},(_,j)=>{const a=(i+j/8)*TAU/8+.75*Math.pow(r/R,1.4);return[Math.cos(a)*r,Math.sin(a)*r,z(r)]})}),i%2?D.c:0xa3957a,PA,{face:Z,cr:-1,col:(k,j,p)=>.80+.28*Math.sin(p[0]*61)*Math.sin(p[0]*23+2)+.12*(1-k/6)});
     for(let i=0;i<8;i++){const P=Array.from({length:6},(_,k)=>{const r=lerp(.09,R-.012,k/5),a=i*TAU/8+.75*Math.pow(r/R,1.4);return[Math.cos(a)*r,Math.sin(a)*r]});line(b,P,t===9||t===0?.0034:.0046,t===9||t===0?0x2a1c12:S.t,t===9||t===0?WO:t===0?S.me:S.tr,{z:(x,y)=>z(Math.hypot(x,y))})}}
@@ -57,7 +54,7 @@ function plated(b,t,F,o){const S=styleOf(t),N=o.n||26,rim=[];const top=o.top||12
 const groove=(b,F,xs,v0,v1)=>{for(const x of xs)rib(b,(u,v)=>F(u,v),Array.from({length:9},(_,i)=>[x,lerp(v0,v1,i/8)]),.0011,{plain:1,c:0x1c120b,m:WO,h:.0009,raw:1,out:()=>Z})};
 function migdal(b,t,o){const S=styleOf(t),D=DYES[o.d??0]||DYES[0],W=.27,H1=.42,H2=-.66,F=(u,v)=>{const y=lerp(H1,H2,v),q=y>0?y/H1:y/-H2,w=q>0?W*Math.sqrt(Math.max(0,1-Math.pow(Math.max(0,q-.20)/.80,2.4))):W*Math.pow(Math.max(0,1-Math.pow(-q,1.65)),.74),x=u*Math.max(.0015,w);return[x,y,.035-x*x*1.6-.05*(y/.6)**2+.010*Math.exp(-((x/.030)**2))]},vc=H1/(H1-H2);
   // pole czterodzielne z falistym podziałem
-  const cut=v=>.0+.0*v;for(const[u0,u1,v0,v1,c]of[[-1,0,0,vc,D.c],[0,1,0,vc,0xa3957a],[-1,0,vc,1,0xa3957a],[0,1,vc,1,D.c]])sheet(b,F,c,8,14,PA,{u0,u1,v0:v0+.0005,v1,col:(i,j,p)=>.82+.22*Math.sin(p[0]*71)*Math.sin(p[0]*29+2)});
+  for(const[u0,u1,v0,v1,c]of[[-1,0,0,vc,D.c],[0,1,0,vc,0xa3957a],[-1,0,vc,1,0xa3957a],[0,1,vc,1,D.c]])sheet(b,F,c,8,14,PA,{u0,u1,v0:v0+.0005,v1,col:(i,j,p)=>.82+.22*Math.sin(p[0]*71)*Math.sin(p[0]*29+2)});
   groove(b,F,[-.66,-.33,.33,.66],.04,.90);const rim=plated(b,t,F,{n:30,top:4}),m=t===9||t===0?(t?WO:S.me):S.tr,c=t===9?S.c2:t===0?S.c2:S.t;
   bead(b,c,Array.from({length:19},(_,i)=>F(0,.012+i/18*.97)).map(p=>[p[0],p[1],p[2]+.002]),u=>[.0062,.0100*(1-.35*u)],m,{cr:.7,k:6});bead(b,c,Array.from({length:15},(_,i)=>F(-.99+i/14*1.98,vc)).map(p=>[p[0],p[1],p[2]+.001]),u=>[.0055,.0085],m,{cr:.7,k:6});
   if(t<9&&t||t>9)orna(b,t,F,t===4||t===10||t===11?[[(u,v)=>[u*.95,vc-v*(v>0?vc*.92:.42)],1]]:[[(u,v)=>[u*.86,vc*.60-v*.17],1],[(u,v)=>[u*.80,vc+.20-v*.13],.9]]);

@@ -1,4 +1,4 @@
-// Kowalski zestaw narzędzi: siatki z ostrymi krawędziami, przetarciami i świecącymi żyłami. Używa go gear2.js (broń) i gear3.js (tarcze)
+// Kowalski zestaw narzędzi: siatki z ostrymi krawędziami, przetarciami i świecącymi żyłami. Używają go gear2-gear5.js
 import {THREE,B,M,TAU,rng,lerp,clamp,smooth,noise} from './util.js';
 /* każda część ma znacznik: bl głownia, hd głowica, gu jelec, po koniec rękojeści, gr owijka, ha drzewce */
 export class GB extends B{constructor(k=''){super();this.k=k}put(...a){super.put(...a);this.g[this.g.length-1].userData={k:this.k};return this}

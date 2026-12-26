@@ -8,6 +8,12 @@ import {lookFiles,ownGeo,applyFace,fitBody,skinTex,TONES} from './look.js';
 export const bodyOf=c=>CHARS[c]?.look?.b||c;
 const T=t=>TIERS[t];
 /* ---------- narzędzia kowalskie ---------- */
+// proste ostrze: przekrój ze szlifem i zbroczem, przekroje [z, półszer.góra, półszer.dół, grubość, zbrocze 0..1]
+function blade(b,c,prof,m,jag=0){const v=[],R=rng(7),S=q=>{const[z,u,d,t,f=0]=q,h=t*(1-.55*f);return[[0,u],[t*.62,u*.66],[t,u*.40],[h,u*.20],[h,-d*.20],[t,-d*.40],[t*.62,-d*.66],[0,-d],[-t*.62,-d*.66],[-t,-d*.40],[-h,-d*.20],[-h,u*.20],[-t,u*.40],[-t*.62,u*.66]].map(p=>[p[0],p[1],z])};
+  const P=[];for(let i=0;i<prof.length-1;i++){const a=prof[i],e=prof[i+1],n=Math.max(1,Math.round((e[0]-a[0])/(jag?.022:.08)));for(let k=0;k<n;k++){const t=k/n,q=a.map((x,j)=>x+((e[j]??0)-x)*t);if(jag){q[1]-=R()<.3?R()*jag:0;q[2]-=R()<.3?R()*jag:0}P.push(q)}}P.push(prof[prof.length-1]);
+  const Q=P.map(S);for(let i=0;i<Q.length-1;i++)for(let k=0;k<14;k++){const n=(k+1)%14,A=Q[i][k],D=Q[i][n],E=Q[i+1][n],F=Q[i+1][k];v.push(...A,...D,...E,...A,...E,...F)}
+  for(const[q,f]of[[Q[0],1],[Q[Q.length-1],0]])for(let k=1;k<13;k++)f?v.push(...q[0],...q[k+1],...q[k]):v.push(...q[0],...q[k],...q[k+1]);
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(v,3));g.computeVertexNormals();return b.put(g,c,[0,0,0],[0,0,0],[1,1,1],m)}
 // płyta wycięta z obrysu [[z,y],...], fazowana; grubość w osi X
 export function plate(b,c,pts,t,bev,m,o={}){const s=new THREE.Shape(pts.map(p=>new THREE.Vector2(p[0],p[1])));for(const h of o.holes||[]){const q=new THREE.Path();q.absarc(h[0],h[1],h[2],0,TAU,true);s.holes.push(q)}
   const g=new THREE.ExtrudeGeometry(s,{depth:Math.max(.001,t-2*Math.min(bev,t*.48)),bevelEnabled:true,bevelThickness:Math.min(bev,t*.48),bevelSize:o.size??bev,bevelOffset:-(o.size??bev),bevelSegments:1,curveSegments:14,steps:1});g.translate(0,0,-(t/2)+Math.min(bev,t*.48));

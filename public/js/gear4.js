@@ -1,6 +1,6 @@
 // Broń składana z części: głownia, jelec, głowica, owijka, obuch. Każdy metal ma własną sylwetkę; decyzje kowala działają na znaczniki części, nie na zgadywanie po wymiarach
 import {THREE,TAU,rng,lerp,clamp,smooth} from './util.js';
-import {GB,cat,lat,ring,spike,shard,rivet,swp,rib,rootV,glyphs,wrapG,haft,langet,gem,nm} from './gkit.js';
+import {GB,cat,lat,ring,spike,shard,rivet,swp,rib,rootV,glyphs,wrapG,haft,langet,gem} from './gkit.js';
 import {ST,styleOf,setOpts,bladeT,bladeFx,curvB,wing,wingFx} from './gear2.js';
 const BP2=[1,-1],hyp=Math.hypot,HOT=[.45,0,1.7,0],GOLD=[.26,1,0,6];
 const dome=(r,h=1)=>[[-r*h,.0004],[-r*h*.86,r*.50],[-r*h*.5,r*.87],[0,r],[r*h*.5,r*.87],[r*h*.86,r*.50],[r*h,.0004]];

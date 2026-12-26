@@ -1,8 +1,8 @@
 // Decyzje kowala na gotowej broni: kształt, hartowanie, wykończenie i oprawa. Pracuje na znacznikach części z gear4.js
-import {THREE,TAU,rng,lerp,clamp,smooth} from './util.js';
-import {GB,lat,ring,spike,rivet,swp,rib,shard,gem,wrapG} from './gkit.js';
+import {THREE,TAU,rng,lerp,smooth} from './util.js';
+import {lat,ring,spike,swp,shard,gem} from './gkit.js';
 import {styleOf} from './gear2.js';
-import {gearW,ringAt,around,amber,orb,root,spir,GOLD} from './gear4.js';
+import {gearW,ringAt,around,orb,spir,GOLD} from './gear4.js';
 import {bladeOpts} from './make.js';import {isMetal} from './data.js';
 const S2=[1,-1],BL={sword:.10,great:.13,dagger:.07,rapier:.085,saber:.085,cleaver:.20,spear:1.13},HD={axe:.62,hammer:.80,mace:.63,gaxe:.84,halberd:1.06,scythe:1.07,wyrm:1.06},LF={dl:[1.15,.84,.95],sz:[.95,1.32,1.12],le:[.86,.94,.88]},SPF={dl:[1.35,.86,1],sz:[.96,1.55,1.1],le:[.76,.95,1]};
 const is=(g,...k)=>k.includes(g.userData.k);

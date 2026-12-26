@@ -1,6 +1,6 @@
-// Broń gracza i wrogów: każdy metal ma własny język kształtów. Chwyt w (0,0,0), głowica wzdłuż +Z, ostrze jednosieczne w stronę -Y
-import {THREE,TAU,rng,lerp,clamp,smooth,noise} from './util.js';
-import {GB,cat,flow,grid,nm,lat,ring,spike,shard,rivet,swp,rib,rootV,glyphs,wrapG,haft,langet,gem,strap,orient} from './gkit.js';
+// Style metali i głownie; całe bronie składa gear4.js, tarcze gear3.js. Chwyt w (0,0,0), głowica wzdłuż +Z, ostrze jednosieczne w stronę -Y
+import {rng,lerp,clamp,smooth,noise} from './util.js';
+import {cat,flow,grid,rib,rootV,glyphs} from './gkit.js';
 const S5=[.62,.58,0,6.4];export const ST={
  0:{c:0x6c5a4e,c2:0x3e322c,t:0x54423a,e:1.75,me:S5,tr:S5,wood:0x4a3524,lea:0x5a4c3c,wrap:'rag',cloth:0x5a3a2a},
  1:{c:0x9a6a3a,c2:0x573a20,t:0xc49a56,e:1.75,me:[.34,.95,0,6],tr:[.27,1,0,6],wood:0x57351f,lea:0x4c2c19,wrap:'lea',gem:0xff9030,cloth:0x7a2a18},
@@ -41,9 +41,9 @@ export function bladeT(b,t,z0,L,w,th,o={}){const S=ST[t],P0=o.prof||BP[t],ice=t=
 export function bladeFx(b,t,sf,L,w,o={}){const S=ST[t],a=o.a??.10,e=o.e??.66;b.as(o.k||'bl',()=>{
   if(t===3)glyphs(b,sf,a+.03,e-.04,Math.max(3,Math.round(L*(e-a)/.040)),.010/L*.9,.24,{w:.00085*(o.s||1),c:0x7ab4ff,gl:2.0});
   if(t===2&&!o.no){for(const s of[1,-1])for(const v of[.52,-.52])rib(b,(x,y)=>sf(x,y,s),[[.02,v],[.10,v],[.17,v*.92]],r=>.0009*(1-r*.6),{side:s,plain:1,c:0xb08c48,m:[.3,1,0,6]})}
-  if(t===4)rootV(b,sf,{u:[.02,o.e4??.88],k:Math.max(5,Math.round(L*11)),a:.16,zig:1,w:.0023*(o.s||1),c:S.hot,gl:2.1,br:1,bv:.55,sd:9});
+  if(t===4)rootV(b,sf,{u:[.02,o.e4??.88],k:Math.max(5,Math.round(L*11)),a:.16,zig:1,w:.0031*(o.s||1),c:S.hot,gl:2.1,br:1,bv:.55,sd:9});
   if(t===10)for(const s of[1,-1])rib(b,(x,y)=>sf(x,y,s),[[.03,0],[.3,.05],[.6,-.04],[.9,0]],r=>.0014*(1-r*.7)*(o.s||1),{side:s,c:0x9aeaff,gl:1.5,dk:0x5fa6bd,fade:1});
-  if(t===11)rootV(b,sf,{u:[.0,.90],k:Math.max(5,Math.round(L*7)),a:.24,w:.0026*(o.s||1),c:S.hot,gl:1.3,br:1,bv:.66,sd:4})})}
+  if(t===11)rootV(b,sf,{u:[.0,.90],k:Math.max(5,Math.round(L*7)),a:.24,w:.0033*(o.s||1),c:S.hot,gl:1.3,br:1,bv:.66,sd:4})})}
 /* jednosieczna, zakrzywiona: y0(u) środek, w(u) półszerokość, grzbiet na +Y */
 export function curvB(b,t,z0,L,y0,w,th,o={}){const S=ST[t],opt=O,n=t===10?9:opt?.ser||t===0||t===4||opt?.nick?50:30,R=rng((opt?.seed||3)*5+t),V=[[1,.62],[.86,.92],[.62,.92],[.50,.70],[.30,.70],[.18,.90],[-.55,.42],[-1,.03]],zf=o.z||(u=>z0+L*u),fu=o.fu??1,rows=[],G=rng(t+8);
   for(let i=0;i<=n;i++){const u=i/n,W=w(u),h=th*(1.1-.55*u)*(u>.97?.5:1);let e=0,bk=0;if(u>.04&&u<.97){if((t===0||opt?.rough)&&R()<.35)e+=R()*W*.3;if(opt?.nick&&R()<.1)e+=W*.5;if(opt?.ser&&i%2)e+=W*.32;if(t===4){const f=(u*8)%1;bk=u<.72?W*(f<.5?.0:.75*Math.pow((f-.5)/.5,1.3)):0;if(i%4===0&&u<.7)e+=W*.12}if(t===10){bk=W*.55*G()*(u<.85?1:0);e=-W*.16*G()}}
