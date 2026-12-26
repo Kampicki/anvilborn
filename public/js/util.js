@@ -1,6 +1,11 @@
 import * as THREE from 'three';
 import {mergeGeometries,mergeVertices} from 'three/addons/utils/BufferGeometryUtils.js';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
+/* Każdy InstancedMesh dostaje własną oprawkę modelu, a same dane (atrybuty) zostają wspólne. Gdy kawałki mapy dzieliły jeden obiekt geometrii,
+   three.js co klatkę podpinał ich bufory od nowa: w dolinie ok. 1800 wywołań na klatkę zamiast zera. */
+Object.defineProperty(THREE.InstancedMesh.prototype,'geometry',{configurable:true,get(){return this._geo},set(g){if(!g||g.isInstancedBufferGeometry){this._geo=g;return}const C=this._gcs??=new Map;let c=C.get(g);if(!c){c=new THREE.BufferGeometry();for(const k of['attributes','morphAttributes','index','groups','boundingBox','boundingSphere','drawRange','userData'])c[k]=g[k];C.set(g,c);C.set(c,c)}this._geo=c}});
+// ukryta grupa (potwór daleko, chowany budynek) nie przelicza co klatkę położenia swoich kości
+{const f=THREE.Object3D.prototype.updateMatrixWorld;THREE.Object3D.prototype.updateMatrixWorld=function(b){if(!this.visible&&this.isGroup)return;f.call(this,b)}}
 export const TAU=Math.PI*2, clamp=(v,a=0,b=1)=>v<a?a:v>b?b:v, lerp=(a,b,t)=>a+(b-a)*t;
 export const damp=(a,b,k,dt)=>a+(b-a)*(1-Math.exp(-k*dt));
 export const smooth=(a,b,x)=>{x=clamp((x-a)/(b-a));return x*x*(3-2*x)};
