@@ -1,15 +1,9 @@
 // Wrony: krążą nad wieżami, siedzą na szubienicach i namiotach, zrywają się, gdy podejdziesz
 import {THREE,TAU,clamp,lerp,smooth,rnd,damp,angDiff,rng} from './util.js';
-import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
+import {crowGeo} from './drobne.js';
 const V3=THREE.Vector3;
-function crowGeo(){const G=[],add=(g,wing)=>{g=g.index?g.toNonIndexed():g;g.deleteAttribute('uv');const n=g.attributes.position.count,w=new Float32Array(n);if(wing)for(let i=0;i<n;i++)w[i]=g.attributes.position.getX(i);g.setAttribute('wg',new THREE.BufferAttribute(w,1));g.computeVertexNormals();G.push(g)};
-  add(new THREE.SphereGeometry(1,8,6).scale(.066,.066,.165));add(new THREE.SphereGeometry(1,7,5).scale(.047,.046,.058).translate(0,.052,.165));add(new THREE.ConeGeometry(.017,.085,5).rotateX(Math.PI/2).translate(0,.044,.245));add(new THREE.CylinderGeometry(.004,.004,.09,3).translate(.024,-.085,0));add(new THREE.CylinderGeometry(.004,.004,.09,3).translate(-.024,-.085,0));
-  const poly=(v,ix,w)=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(v,3));g.setIndex(ix);g.setAttribute('uv',new THREE.Float32BufferAttribute(new Float32Array(v.length/3*2),2));add(g,w)};
-  poly([-.03,.01,-.12, .03,.01,-.12, -.075,0,-.31, -.025,0,-.335, .025,0,-.335, .075,0,-.31],[0,2,3,0,3,4,0,4,1,1,4,5]);
-  for(const s of[-1,1]){const v=[[.03,.02,.085],[.03,.02,-.09],[.20,.02,.115],[.20,.02,-.115],[.34,.02,.085],[.36,.02,-.10],[.50,.02,.03],[.50,.02,-.015],[.47,.02,-.055],[.43,.02,-.09]].map(p=>[p[0]*s,p[1],p[2]]).flat();const ix=[0,1,2,1,3,2,2,3,4,3,5,4,4,5,9,4,9,8,4,8,7,4,7,6];poly(v,ix,true)}
-  return mergeGeometries(G)}
 export function crows(L,s){const R=rng(91),n=70,fl=new Float32Array(n*3),g=crowGeo();const at=new THREE.InstancedBufferAttribute(fl,3).setUsage(THREE.DynamicDrawUsage);g.setAttribute('aF',at);
-  const m=new THREE.MeshLambertMaterial({color:0x2c2f3a,side:2,emissive:0x05060a});m.onBeforeCompile=o=>{o.vertexShader=o.vertexShader.replace('#include <common>','#include <common>\nattribute float wg;attribute vec3 aF;').replace('#include <begin_vertex>',`vec3 transformed=position;float w=abs(wg);if(w>0.){float sd=sign(wg),i=min(w,.2),j=max(w-.2,0.);float a=aF.y,b=aF.z;vec2 q=vec2(cos(a),sin(a))*i+vec2(cos(a+b),sin(a+b))*j;transformed.x=sd*mix(.045+w*.10,q.x,aF.x);transformed.y+=mix(.03-w*.02,q.y,aF.x);transformed.z=mix(position.z*.55-w*.46+.04,position.z,aF.x);}`)};
+  const m=new THREE.MeshLambertMaterial({color:0x6a6e80,vertexColors:true,side:2,emissive:0x05060a});m.onBeforeCompile=o=>{o.vertexShader=o.vertexShader.replace('#include <common>','#include <common>\nattribute float wg;attribute vec3 aF;').replace('#include <begin_vertex>',`vec3 transformed=position;float w=abs(wg);if(w>0.){float sd=sign(wg),i=min(w,.2),j=max(w-.2,0.);float a=aF.y,b=aF.z;vec2 q=vec2(cos(a),sin(a))*i+vec2(cos(a+b),sin(a+b))*j;transformed.x=sd*mix(.050+w*.030-position.z*.06,q.x,aF.x);transformed.y+=mix(.012-w*.03+position.z*.42,q.y,aF.x);transformed.z=mix(position.z*.35-w*.46+.05,position.z,aF.x);}`)};
   const M=new THREE.InstancedMesh(g,m,n);M.instanceMatrix.setUsage(THREE.DynamicDrawUsage);M.frustumCulled=false;s.add(M);
   const P=L.perch.map(p=>({p:new V3(...p),u:null})),Q=new THREE.Quaternion,E=new THREE.Euler(0,0,0,'YXZ'),mt=new THREE.Matrix4,S=new V3,d=new V3,B=[];
   // miejsca do dziobania na ziemi, przy drodze

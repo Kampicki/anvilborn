@@ -6,12 +6,13 @@ import {buildHorse,buildStag,buildWolf,buildBear,buildDrake,drakePose,bearRear,n
 import {buildBoar,needMonsters} from './models.js';
 import {fireShot,aimPoint,MAGIC} from './extra.js';
 import {Critter} from './wild.js';
+import {COAT} from './zwierz.js';import {saddleOn} from './rzad.js';
 import {sfxPlay as sfx} from './audio.js';
 const V=THREE.Vector3;
 export const PETS={
  horse:{n:'Koń',mk:buildHorse,ride:1,run:13,walk:6.2,hp:170,r:.62,sc:1.08,seat:1.70,snd:'bull',sp:2.1,d:'Najszybszy na otwartym polu.',b:'+20 kondycji',names:['Kasztan','Kowadło','Iskra','Grom']},
  stag:{n:'Jeleń',mk:buildStag,ride:1,run:13.4,walk:6.2,hp:150,r:.6,sc:1.06,seat:1.70,snd:'bull',sp:2.1,d:'Zwinny, skacze najwyżej.',b:'Poza walką powoli cię leczy',jump:1.3,names:['Rogacz','Mech','Świt','Dąb']},
- wolf:{n:'Wilk',mk:()=>buildWolf(0),run:9.5,walk:4.6,hp:150,r:.45,sc:1.22,dmg:.62,cd:1.25,bleed:.5,snd:'growl',sp:3.1,d:'Walczy u twego boku i szarpie rany.',b:'+8% szansy na cios krytyczny',names:['Popiół','Kieł','Cień','Szary']},
+ wolf:{n:'Wilk',mk:()=>buildWolf([0,3,1,2][(COAT.id||0)%4]),run:9.5,walk:4.6,hp:150,r:.45,sc:1.22,dmg:.62,cd:1.25,bleed:.5,snd:'growl',sp:3.1,d:'Walczy u twego boku i szarpie rany.',b:'+8% szansy na cios krytyczny',names:['Popiół','Kieł','Cień','Szary']},
  boar:{n:'Odyniec',mk:()=>buildBoar(1),ride:1,run:10,walk:5,hp:230,r:.7,sc:1.55,seat:1.02,dmg:.7,cd:2,ram:1.6,snd:'grunt',sp:3.0,d:'Taranuje wrogów w galopie i sam rwie się do bitki.',b:'+15 pancerza',names:['Taran','Szczecina','Ryj','Beczka']},
  bear:{n:'Niedźwiedź',mk:()=>buildBear(0),ride:1,run:9,walk:4.6,hp:360,r:.85,sc:1.42,seat:1.12,dmg:1.15,cd:2.1,big:1,snd:'growl',sp:3.0,d:'Wolny, ale bije jak młot kowalski.',b:'+30 życia',names:['Bartnik','Miodek','Głaz','Barczysty']},
  drake:{n:'Młody smok',mk:()=>buildDrake(1),ride:1,run:12,walk:5.4,hp:280,r:.75,sc:1.22,seat:1.36,dmg:1.0,cd:2.6,fire:1,jump:1.7,snd:'drake',sp:3.0,d:'Pisklę uwolnione z klatki w Martwej Kuźni. Zieje ogniem, a skok zamienia w szybowanie.',b:'Twoje trafienia podpalają',names:['Żar','Vharek','Płomyk','Smolny']},
@@ -22,14 +23,10 @@ export const active=()=>petOf(S.pet);
 export const petK=p=>(1+.12*(p.lv-1))*[1,1,1.25,1.5][S.out?.stable||0];
 export const needPet=k=>['bear','drake'].includes(k)?needBeasts():k==='boar'?needMonsters():k==='hen'?Promise.resolve():needPets();
 export const addPet=k=>{const K=PETS[k],p={id:S.pid=(S.pid||0)+1,k,n:pick(K.names),lv:1};(S.pets??=[]).push(p);if(!S.pet)S.pet=p.id;save();return p};
-// siodło dla zwierząt, które go nie mają w modelu
-let SG;const saddle=()=>SG??=(()=>{const g=new THREE.SphereGeometry(1,18,8,0,TAU,0,1.25);return g})();
-const SM=new THREE.MeshStandardMaterial({color:0x5a2a1c,roughness:.85}),SM2=new THREE.MeshStandardMaterial({color:0x3a2010,roughness:.6});
-const dress=(r,k)=>{if(!['boar','bear','drake'].includes(k)||!r.j.f)return;const q=PETS[k],o=new THREE.Group(),w=k==='bear'?.42:k==='drake'?.34:.30,a=new THREE.Mesh(saddle(),SM),b=new THREE.Mesh(saddle(),SM2),c=new THREE.Mesh(new THREE.SphereGeometry(1,12,8),SM2);a.scale.set(w*1.12,.26,w*1.25);b.scale.set(w*.72,.24,w*.95);b.position.y=.05;c.scale.set(.05,.08,.04);c.position.set(0,.24,w*.85);for(const m of[a,b,c]){m.castShadow=true;o.add(m)}const J=r.rest.f;o.position.set(0,q.seat-J[1]-.26,-J[2]+(k==='drake'?.18:0));r.j.f.add(o)};
-export const petRig=k=>{const K=PETS[k],r=K.mk();r.scale=K.sc;r.body.scale.setScalar(K.sc);dress(r,k);return r};
+export const petRig=(k,id=0)=>{const K=PETS[k];COAT.id=id||0;let r;try{r=K.mk()}finally{COAT.id=null}r.scale=K.sc;r.body.scale.setScalar(K.sc);saddleOn(r,k,K);return r};
 const pose=(r,k,ph,amt,t,o={})=>{if(k==='drake')drakePose(r,ph,amt,t,o);else quadPose(r,ph,amt,t,o)};export{pose as petPose};
 export class Pet{
-  constructor(G,p,x,z){this.G=G;this.p=p;this.k=p.k;const K=this.K=PETS[p.k];this.hen=p.k==='hen';this.pos=new V(x,G.level.h(x,z),z);this.vel=new V;this.yaw=rnd(TAU);if(this.hen){this.c=new Critter(G,'hen',x,z,99);this.rig=this.c.rig;this.c.up=()=>{}}else this.rig=petRig(p.k);const q=petK(p);this.hpM=this.hp=K.hp*q;this.q=q;G.level.scene.add(this.rig.root);this.t=rnd(9);this.ph=0;this.cd=1;this.sp=0;this.air=0;this.state='follow';this.trm=new Map;this.fl=0}
+  constructor(G,p,x,z){this.G=G;this.p=p;this.k=p.k;const K=this.K=PETS[p.k];this.hen=p.k==='hen';this.pos=new V(x,G.level.h(x,z),z);this.vel=new V;this.yaw=rnd(TAU);if(this.hen){this.c=new Critter(G,'hen',x,z,99);this.rig=this.c.rig;this.c.up=()=>{}}else this.rig=petRig(p.k,p.id);const q=petK(p);this.hpM=this.hp=K.hp*q;this.q=q;G.level.scene.add(this.rig.root);this.t=rnd(9);this.ph=0;this.cd=1;this.sp=0;this.air=0;this.state='follow';this.trm=new Map;this.fl=0}
   rm(){if(this.G.player.mount===this)this.off();this.rig.root.removeFromParent();if(!this.hen)this.rig.dispose?.()}
   get riding(){return this.G.player.mount===this}
   /* jazda */
@@ -77,7 +74,7 @@ export class Pet{
   henUp(dt){const j=this.rig.j;this.ph+=dt*this.sp*17;const a=clamp(this.sp/.5),run=clamp((this.sp-1)/2),pk=this.sp<.2?Math.max(0,Math.sin(this.t*.9))*(.75+.35*Math.sin(this.t*13)):0;j.l0.rotation.x=Math.sin(this.ph)*.75*a;j.l1.rotation.x=-Math.sin(this.ph)*.75*a;j.b.rotation.x=damp(j.b.rotation.x,pk*.62+run*.15,12,dt);j.hd.rotation.x=damp(j.hd.rotation.x,pk-.1*run,14,dt);j.w.scale.x=1+run*(.55+.5*Math.sin(this.t*42));this.rig.root.position.copy(this.pos);this.rig.root.rotation.set(0,this.yaw,0)}}
 /* dzikie zwierzę do oswojenia: podejdź krokiem, przytrzymaj E i puszczaj, gdy się płoszy */
 export class Wild{
-  constructor(G,k,x,z){this.G=G;this.k=k;const K=this.K=PETS[k];this.isProp=1;this.critter=0;this.dead=true;this.r=K.r;this.pos=new V(x,G.level.h(x,z),z);this.home=this.pos.clone();this.rig=petRig(k);this.o=this.rig.root;G.level.scene.add(this.o);this.yaw=rnd(TAU);this.t=rnd(9);this.ph=0;this.sp=0;this.w=2;this.fear=0;this.prog=0;this.nerv=0;this.nt=rnd(1.2,2);this.gy=0;this.bad=0}
+  constructor(G,k,x,z){this.G=G;this.k=k;const K=this.K=PETS[k];this.isProp=1;this.critter=0;this.dead=true;this.r=K.r;this.pos=new V(x,G.level.h(x,z),z);this.home=this.pos.clone();this.rig=petRig(k,(S.pid||0)+1);this.o=this.rig.root;G.level.scene.add(this.o);this.yaw=rnd(TAU);this.t=rnd(9);this.ph=0;this.sp=0;this.w=2;this.fear=0;this.prog=0;this.nerv=0;this.nt=rnd(1.2,2);this.gy=0;this.bad=0}
   up(dt){const G=this.G,P=G.player,L=G.level,K=this.K;if(this.gone)return;const dx=P.pos.x-this.pos.x,dz=P.pos.z-this.pos.z,d=Math.hypot(dx,dz);this.o.visible=d<75;if(d>75)return;this.t+=dt;let want=0,dir=this.yaw,o={};this.fear-=dt;this.w-=dt;const hold=G.input.k.KeyE&&G.near===this.use&&!G.ui.cur;
     if(this.fear<=0&&d<10&&(P.mount||P.spd>5.5||P.state==='atk'&&d<8)){this.fear=2.6;this.prog=0;sfx(K.snd,1.2);G.ui.note('Spłoszyłeś zwierzę. Podejdź krokiem, bez biegu')}
     if(this.fear>0){want=K.run*.8;dir=Math.atan2(-dx,-dz)+Math.sin(this.t*2)*.5;const hx=this.home.x-this.pos.x,hz=this.home.z-this.pos.z;if(Math.hypot(hx,hz)>24)dir=Math.atan2(hx,hz)}

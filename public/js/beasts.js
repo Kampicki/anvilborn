@@ -1,9 +1,10 @@
 // Stwory z gór: gluty, niedźwiedź, młody smok, minotaur i golem
 import {THREE,B,M,stdMat,rng,rnd,TAU,clamp,lerp,damp,noise,fbm,col} from './util.js';
 import {loadModel,model,skinned} from './mesh.js';
-import {hairMat,needStrand,assemble,stick,buildImp,buildImparch,plate,tube} from './models.js';
+import {needStrand,assemble,stick,buildImp,buildImparch,plate,tube} from './models.js';
 import {skullAt} from './kit.js';
 import {W} from './world.js';
+import {coat,equine} from './zwierz.js';import {golemKit} from './ludki.js';
 const V=THREE.Vector3;
 let NB;export const needBeasts=()=>NB||(NB=Promise.all(['bear','drake','mino','golem'].map(loadModel)).catch(e=>{NB=null;throw e}));
 /* ---------- rygle zwierząt ---------- */
@@ -12,20 +13,12 @@ const DP={h:'body',f:'h',n1:'f',n2:'n1',n3:'n2',hd:'n3',jaw:'hd',l0:'f',l1:'f',l
 const HP={h:'body',f:'h',n:'f',hd:'n',l0:'f',l1:'f',l2:'h',l3:'h',k0:'l0',k1:'l1',k2:'l2',k3:'l3',tl:'h'};
 function rig(name,PR,mat){const q=model(name),root=new THREE.Group(),body=new THREE.Group(),j={};root.add(body);const names=Object.keys(PR).filter(n=>q.J[n]);for(const n of names){const p=q.J[n],a=PR[n],o=j[n]=new THREE.Group();(a==='body'?body:j[a]).add(o);const b=a==='body'?[0,0,0]:q.J[a];o.position.set(p[0]-b[0],p[1]-b[1],p[2]-b[2])}
   if(!q.inv)q.inv=q.names.map(n=>new THREE.Matrix4().makeTranslation(-q.J[n][0],-q.J[n][1],-q.J[n][2]));const sk=new THREE.Skeleton(q.names.map(n=>j[n]),q.inv),s=skinned(q,sk,q.M[0],mat);s.userData.names=q.names;body.add(s);return{q,root,body,j,sk,s}}
-export function buildBear(v=0){const mat=stdMat({side:2,cut:2}),{q,root,body,j,sk,s}=rig('bear',QP,mat);mat.color.setHex([0xffffff,0xd8c0a0,0x7a7488][v]);
-  return{root,body,j,mat,skins:[s],quad:1,scale:v===2?1.42:1.28,rest:q.J,blood:1,cuts:['hd','l0','l1'],tip:[0,.5],d:{},dispose(){if(s.userData.own)s.geometry.dispose();sk.dispose();mat.dispose()}}}
+export function buildBear(v=0){const mat=stdMat({side:2,cut:2}),{q,root,body,j,sk,s}=rig('bear',QP,mat);
+  return coat({root,body,j,mat,skins:[s],quad:1,scale:v===2?1.42:1.28,rest:q.J,blood:1,cuts:['hd','l0','l1'],tip:[0,.5],d:{},dispose(){if(s.userData.own)s.geometry.dispose();sk.dispose();mat.dispose()}},'bear',v)}
 // zwierzęta gospodarza: koń, jeleń, wilk
 let NA;export const needPets=()=>NA||(NA=Promise.all([...['horse','stag','wolf'].map(loadModel),needStrand()]).catch(e=>{NA=null;throw e}));
 const pet=(name,PR,k,o)=>{const mat=stdMat({side:2,cut:2}),{q,root,body,j,sk,s}=rig(name,PR,mat);return Object.assign({root,body,j,mat,skins:[s],quad:1,scale:k,rest:q.J,blood:1,cuts:['hd','l0','l1'],tip:[0,.5],d:{},dispose(){if(s.userData.own)s.geometry.dispose();sk.dispose();mat.dispose()}},o)};
-// grzywa, grzywka i ogon z pasm włosów: układają się na szyi i opadają, zamiast sterczeć
-let HG;function horseHair(){if(HG)return HG;const q=model('horse'),g=q.M[0].g,A=g.attributes.aMat,I=g.index.array,l=g.userData.lod,old=i=>Math.abs(A.getW(i)-7)<.15&&Math.abs(A.getX(i)-.75)<.025,keep=(a,n)=>{const o=[];for(let i=a;i<a+n;i+=3)if(!(old(I[i])&&old(I[i+1])&&old(I[i+2])))o.push(I[i],I[i+1],I[i+2]);return o},a=keep(0,l?l[0]:I.length),b=l?keep(l[0],l[1]):[];g.setIndex(new THREE.BufferAttribute(new I.constructor([...a,...b]),1));g.setDrawRange(0,a.length);if(l)g.userData.lod=[a.length,b.length];
-  const R=rng(11),J=q.J,mk=(j,F)=>{const P=[],N=[],U=[],X=[];F((path,wd,W,nr,sg=6)=>{const o=P.length/3,c=(R()*4|0)/4,fl=R()<.5;for(let i=0;i<=sg;i++){const t=i/sg,p=path(t),n=nr(t),w=W*(1-.25*t);for(const s of[-1,1]){P.push(p[0]+wd[0]*w*s*.5-J[j][0],p[1]+wd[1]*w*s*.5-J[j][1],p[2]+wd[2]*w*s*.5-J[j][2]);N.push(...n);U.push(c+.018+.214*((s>0)!==fl?1:0),1-t*.97)}if(i){const k=o+i*2;X.push(k-2,k-1,k,k-1,k+1,k)}}});const e=new THREE.BufferGeometry();e.setAttribute('position',new THREE.Float32BufferAttribute(P,3));e.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));e.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));e.setIndex(X);return e};
-  const ax=[0,.754,.656],mane=mk('n',add=>{for(let L=0;L<3;L++)for(let i=0;i<40;i++){const u=(i+R())/40,sd=L===2?-1:1,cy=lerp(1.60,2.10,u),cz=lerp(.40,.90,u),r0=lerp(.165,.120,u)+.010+.012*L+R()*.012,ln=(L===2?.17:.30)*(.75+R()*.5)*(1-.25*Math.pow(Math.abs(u-.45)*2,3)),jx=(R()-.5)*.03,sw=(R()-.5)*.10;
-      add(t=>{const s=t*ln+.012,f=Math.min(1.5,s/r0),x=r0*Math.sin(f),dn=s<1.5*r0?r0*(1-Math.cos(f)):r0*.93+(s-1.5*r0);return[sd*(x+t*t*.02)+jx*(1-t),cy+.012-dn*.90+Math.sin(t*3)*.004,cz+dn*.42+sw*t*t]},ax,.075+R()*.045,t=>{const f=Math.min(1.5,t*ln/r0);return[sd*Math.sin(f)*.9,Math.cos(f)*.8+.25,-.35*Math.cos(f)]})}});
-  const fore=mk('hd',add=>{for(let i=0;i<16;i++){const a=(R()-.5)*1.5,ln=.20+R()*.10;add(t=>[Math.sin(a)*(.03+.075*t),2.195-.03*t-ln*t*t*.85,1.05+.10*Math.sin(Math.min(1,t*1.4)*1.57)+ln*t*.42],[Math.cos(a),0,-Math.sin(a)],.06,()=>[Math.sin(a)*.5,.45,.75],5)}});
-  const tail=mk('tl',add=>{for(let i=0;i<54;i++){const a=R()*TAU,k=Math.sqrt(R()),ln=.78+R()*.30,cx=Math.cos(a)*k,sz=Math.sin(a)*k;add(t=>{const b=Math.sin(Math.min(1,t*1.15)*Math.PI)*.055+.028;return[cx*b,1.415-R()*.0-ln*Math.pow(t,1.12),-.935-.13*Math.sin(Math.min(1,t*2.2)*1.57)+sz*b-.02*t]},[-Math.sin(a),0,Math.cos(a)],.085,()=>[cx*.8,.35,-.45+sz*.5],7)}});
-  return HG={n:mane,hd:fore,tl:tail}}
-export const buildHorse=()=>{const G=horseHair(),r=pet('horse',HP,1.08,{seat:[0,1.70,.02],bh:2.5}),mt=hairMat('strand',0x1c1410,.32,.7),dis=r.dispose;for(const k in G){const m=new THREE.Mesh(G[k],mt);m.castShadow=k!=='hd';m.receiveShadow=true;r.j[k].add(m)}r.mat.color.setRGB(.50,.60,.66);r.dispose=()=>{dis();mt.dispose()};return r};export const buildStag=()=>pet('stag',HP,1.06,{seat:[0,1.70,.02],bh:2.9});export const buildWolf=(v=0)=>{const r=pet('wolf',QP,1.22,{bh:1.35});if(v)r.mat.color.setHex([0,0x6a6064,0xc8d0dc][v]);return r};
+export const buildHorse=()=>equine(pet('horse',HP,1.08,{seat:[0,1.70,.02],bh:2.5}));export const buildStag=()=>equine(pet('stag',HP,1.06,{seat:[0,1.70,.02],bh:2.9}),1);export const buildWolf=(v=0)=>coat(pet('wolf',QP,1.22,{bh:1.35}),'wolf',v);
 /* ---------- skrzydła: palce i błona na wspólnym szkielecie ---------- */
 const FD=[[5.3,.7,-1.6],[4.4,-1.5,-4.7],[2.1,-2.7,-6.9]],WG={};
 function wingGeo(name,S,c0,c1,cf){if(WG[name])return WG[name];const q=model(name),P=[],C=[],A=[],I=[],K=[],X=[];const c=new THREE.Color(),a0=col(c0),a1=col(c1);
@@ -83,13 +76,13 @@ export function buildMino(v=0){const r=assemble('mino',(j,add)=>{for(const m of 
 // król minotaurów: większy, złota korona rogów i naramienniki
 export function buildKing(){const r=buildMino(1);r.scale=(r.scale||1)*1.62;r.bh=5.3;r.mat.color.setHex(0xb8aca8);const b=new B();for(let i=0;i<7;i++){const a=(i-3)*.42;b.cone(0xd8a840,.022,.13+.05*(3-Math.abs(i-3))/3,[Math.sin(a)*.135,.20,Math.cos(a)*.10-.01],[Math.cos(a)*.25,0,-Math.sin(a)*.25],M.metal,6)}b.tor(0xd8a840,.135,.018,[0,.14,-.01],[Math.PI/2,0,0],M.metal);const m=b.mesh();m.castShadow=true;r.j.hd.add(m);const c=new B();for(const e of[-1,1]){c.half(0xb08a3a,[.16,.13,.17],[e*.27,.30,0],[0,0,-e*.5],M.metal,16);for(let i=0;i<3;i++)c.cone(0xe0d4b8,.025,.16,[e*(.24+i*.05),.42-i*.04,0],[0,0,-e*(.2+i*.3)],M.bone,7)}const n=c.mesh();n.castShadow=true;(r.j.t||r.j.h).add(n);return r}
 /* ---------- golem ---------- */
-export function buildGolem(v=0){const r=assemble('golem',(j,add)=>{for(const m of j.M)add(m)});r.tip=[0,.3];r.blood=0;r.cuts=['hd','aR','aL','t','lL','lR'];r.bh=3.1;return r}
+export function buildGolem(v=0){const r=assemble('golem',(j,add)=>{for(const m of j.M)add(m)});r.tip=[0,.3];r.blood=0;r.cuts=['hd','aR','aL','t','lL','lR'];r.bh=3.1;return golemKit(r,v)}
 /* gobliny: strażnicy obozu */
-const gob=(r,v)=>{for(const m of r.mats)if(m.map)m.color.setHex([0x8c9e62,0x7c8c72,0x9c8c54][v]).multiplyScalar(1.7);r.mat.color.setHex(0xd8c8a8);return r};
-export const buildGoblin=(v=0)=>gob(buildImp(1),v);export const buildGobarch=(v=0)=>gob(buildImparch(0),v);
+const gob=(r,v)=>{for(const m of r.mats)if(m.map&&m!==r.fur?.material)m.color.setHex([0x8c9e62,0x7c8c72,0x9c8c54][v]).multiplyScalar(1.7);r.mat.color.setHex(0xd8c8a8);return r};
+export const buildGoblin=(v=0)=>gob(buildImp(1,{gob:1}),v);export const buildGobarch=(v=0)=>gob(buildImparch(0,{gob:1}),v);
 /* ---------- glut ---------- */
 const SC=[[0x5f8238,0x18300f,0x8aa860],[0x4c7484,0x10262e,0x86a8b4],[0x6e5648,0x2c0f08,0xc8602a]],SB=[[0x4a6a2a,0x3a5a22,0x7a9a4a],[0x3a6272,0x2c5262,0x6a96a6],[0x6a3a24,0x4a2416,0xa8603a]];
-let SGm;const slimeG=()=>{if(SGm)return SGm;const g=new THREE.IcosahedronGeometry(1,14),P=g.attributes.position;for(let i=0;i<P.count;i++){let x=P.getX(i),y=P.getY(i),z=P.getZ(i);const b=clamp((.15-y)/1.15),k=1+.24*b*b;y=y<-.72?-.72-(y+.72)*-.12:y;P.setXYZ(i,x*k,(y+.72)*.62,z*k)}const H=new Map,ix=[],Q=[];for(let i=0;i<P.count;i++){const k=[P.getX(i),P.getY(i),P.getZ(i)].map(v=>Math.round(v*2e3)).join();let n=H.get(k);if(n===undefined){H.set(k,n=H.size);Q.push(P.getX(i),P.getY(i),P.getZ(i))}ix.push(n)}const o=new THREE.BufferGeometry();o.setAttribute('position',new THREE.Float32BufferAttribute(Q,3));o.setIndex(ix);o.computeVertexNormals();return SGm=o};
+let SGm;const slimeG=()=>{if(SGm)return SGm;const g=new THREE.IcosahedronGeometry(1,14),P=g.attributes.position;for(let i=0;i<P.count;i++){let x=P.getX(i),y=P.getY(i),z=P.getZ(i);const b=clamp((.15-y)/1.15),k=1+.24*b*b;y=y<-.72?-.72-(y+.72)*-.12:y;const an=Math.atan2(x,z),lb=b*b*(.10*Math.sin(an*5+.6)+.07*Math.sin(an*8+2)),bm=.026*Math.sin(x*5+1)*Math.sin(z*4.6)*Math.sin(y*4+2);P.setXYZ(i,x*(k+lb+bm),(y+.72)*.62*(1+bm*1.4),z*(k+lb+bm))}const H=new Map,ix=[],Q=[];for(let i=0;i<P.count;i++){const k=[P.getX(i),P.getY(i),P.getZ(i)].map(v=>Math.round(v*2e3)).join();let n=H.get(k);if(n===undefined){H.set(k,n=H.size);Q.push(P.getX(i),P.getY(i),P.getZ(i))}ix.push(n)}const o=new THREE.BufferGeometry();o.setAttribute('position',new THREE.Float32BufferAttribute(Q,3));o.setIndex(ix);o.computeVertexNormals();return SGm=o};
 export function buildSlime(v=0,big=0){const c=SC[v],root=new THREE.Group(),body=new THREE.Group(),j={},u={uFlash:{value:new THREE.Color(0)},uBlood:{value:0},uW:{value:0},uC:{value:col(c[1])},uE:{value:col(c[2])}};root.add(body);const h=j.h=new THREE.Group();body.add(h);
   const mat=new THREE.MeshStandardMaterial({color:c[0],roughness:.10,metalness:0,transparent:true,envMapIntensity:1.7});mat.userData.u=u;mat.onBeforeCompile=s=>{Object.assign(s.uniforms,u,{uT:W.t});
     s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nuniform float uT,uW;varying vec3 vL;').replace('#include <begin_vertex>','vec3 transformed=position;float w=uW+.35;transformed+=normal*(sin(position.x*5.+uT*3.1)*sin(position.z*4.3-uT*2.3)*.035+sin(position.y*9.-uT*4.2+position.x*2.)*.022)*w*smoothstep(0.,.35,position.y);vL=position;');
