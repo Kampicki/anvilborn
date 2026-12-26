@@ -21,7 +21,7 @@ const sledGeo=()=>{const b=new B(),W=[0x7a5a40,0x6a4c36,0x8a6848];
   limb(b,W[1],[.50,.45,1.0],[.56,1.95,1.12],.042,.030,WLD,8);limb(b,W[1],[.56,1.90,1.12],[.18,2.02,1.20],.028,.020,WLD,7);b.cyl(0x3c3a3c,.10,.13,.05,[.18,1.62,1.20],[0,0,0],M.rust,10);b.cone(0x3c3a3c,.15,.13,[.18,1.92,1.20],[0,0,0],M.rust,10);b.sph(0xffb050,[.09,.12,.09],[.18,1.76,1.20],[0,0,0],[.4,0,2.4,0],10);limb(b,0x5a5048,[.18,1.98,1.20],[.18,2.02,1.20],.012,.012,M.rust,5);
   return b};
 /* paszcza cienia: pionowo z wody, dwie szczęki, bursztynowe oczy; dn = dolna */
-const jaw=dn=>{const b=new B(),c=dn?0x2c4654:0x223a4a;
+export const jaw=dn=>{const b=new B(),c=dn?0x2c4654:0x223a4a;
   sheet(b,c,(u,v)=>{const a=(u-.5)*Math.PI*1.08,t=v,w=1.42*Math.pow(1-Math.pow(t,2.6),.5)+.02,d=(dn?.92:1.10)*Math.pow(1-Math.pow(t,2.2),.5);return[Math.sin(a)*w*(1+.03*Math.sin(t*19)),t*3.5-.3,Math.cos(a)*d+.05+(1-t)*.12+.035*Math.sin(u*31)*Math.sin(t*3.1)]},26,20,SKIN);
   sheet(b,0x7c2c38,(u,v)=>{const a=(u-.5)*Math.PI*1.04,w=1.30*Math.pow(1-Math.pow(v,2.6),.5),d=.80*Math.pow(1-Math.pow(v,2.2),.5);return[Math.sin(a)*w,v*3.36-.3,Math.cos(a)*d*(.72+.05*Math.sin(v*34))]},18,16,[.25,0,.05,0]);
   for(let i=0;i<15;i++){const s=(i/14-.5)*2,t=Math.sqrt(Math.max(0,1-Math.abs(s)))*.93,w=1.36*Math.pow(1-Math.pow(t,2.6),.5)*(Math.sign(s)||0),l=.30+.26*(i%2)+(Math.abs(s)<.2?.14:0);b.cone(0xf0e6cc,.075,l,[w,t*3.4-.3,-.02-l*.40],[-Math.PI/2+.12,0,-w*.15],BN,9)}
