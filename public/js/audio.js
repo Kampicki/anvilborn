@@ -56,6 +56,7 @@ const F={
   imp:()=>p('imp',{v:.6,r:1.45,j:.12}),spit:()=>{p('squish',{v:.7,r:.7});p('swF',{v:.35,r:.8})},crow:(v=1)=>{p('crow',{v:.75*v,r:.95,w:.35,j:.14});if(v>.4)p('crow',{v:.5*v,r:1.08,w:.4,t:.28+Math.random()*.3,j:.14})},chain:()=>{p('chain',{v:.8,i:1});p('chain',{v:.6,t:.3})},
   fanfare:()=>{p('draw',{v:.7,i:1,w:.4});p('clang',{v:.6,r:.85,t:.12,w:.7,i:1});p('drum',{v:.6,i:0,t:.1})},
   latch:(q=1)=>p('latch',{v:.5,r:q}),swF:(q=1)=>p('swF',{v:.6,r:q}),crack2:(q=1)=>{p('stone',{v:.7,r:.8*q});p('twig',{v:.8,r:.5*q})},
+  splash2:()=>{p('splash',{v:.95,r:.75});p('splash',{v:.6,r:1.15,t:.05});p('hiss',{v:.5,r:.8,w:.2})},steam:(k=1)=>{p('hiss',{v:.42*k,r:.62+.2*k,d:.7,w:.15});p('sizzle',{v:.34*k,r:.8,d:.6})},
   bell:()=>{p('bell',{v:.55,r:.55,w:.8});p('deepbell',{v:.95,r:.8,w:.9,i:0});p('clang',{v:.35,r:.6,w:.6})},deepb:()=>{p('deepbell',{v:1,r:.62,w:.9,i:0});p('deepbell',{v:.5,r:.42,w:.9,t:.18,i:1})},
   win:()=>{p('drum',{v:.9,i:1});p('deepbell',{v:.9,r:.6,w:.9,t:.05,i:0});p('draw',{v:.5,i:1,t:.3,w:.5})},
   squelch:(k=1)=>{p('squish',{v:.8,r:.8*k});p('splash',{v:.4,r:1.1*k})},growl:(q=1)=>{p('growl',{v:.95,r:.72*q,w:.2});p('roar',{v:.35,r:.75*q,d:.9})},thud2:()=>{p('slam',{v:.6,r:.8});p('swS',{v:.4,r:.8})},

@@ -1,6 +1,6 @@
 // Stół z mapą przy wrotach: dwie krainy jako makiety 3D, chorągiewki w miejscach startu
 import {THREE,B,M,stdMat,rng,TAU,clamp,lerp,smooth,fbm,noise,col,damp,rnd} from './util.js';
-import {S,MAPS,wpOk,mapOk} from './data.js';
+import {S,MAPS,wpOk,mapOk,seaOn} from './data.js';
 import {sfxPlay as sfx} from './audio.js';
 import {nextRun,theme,VR} from './los.js';
 import {STANCE,applyPose,locomote,quadPose} from './anim.js';
@@ -77,7 +77,7 @@ export class Atlas{
     U.forEach((u,i)=>{const k=ks[i%ks.length];let r;try{r=K[k].mk(0)}catch(e){return}const p=c.getPoint(u),t=c.getTangent(u),sd=R()<.5?-1:1,of=m===2?.55:.95+R()*.35,x=p.x-t.z*sd*of,z=p.z+t.x*sd*of,g=new THREE.Group(),b=new B(),s=SC[k]||.42;b.cyl(0x2c2018,.30,.33,.07,[0,.035,0],[0,0,0],M.wood,24);b.tor(0xb8924a,.31,.014,[0,.07,0],[Math.PI/2,0,0],M.metal);const bm=b.mesh(stdMat());bm.castShadow=bm.receiveShadow=true;r.body.scale.setScalar((r.scale||1.2)*s*1.25);r.root.position.y=.07;r.root.traverse(q=>{if(q.isMesh){q.castShadow=true;q.frustumCulled=false}if(q.isLight)q.visible=false});for(const q of new Set([r.mat,...(r.skins||[]).map(q=>q.material)]))q.color?.multiplyScalar(3.4);g.add(bm,r.root);g.position.set(x,this.h(m,x,z)+.01,z);g.rotation.y=Math.atan2(-x*.3,9-z)+(R()-.5)*.8;this.g[m].add(g);const f={g,r,bm,k,K:K[k],p:R()*9};L.push(f);for(let n=0;n<26;n++)this.pose(f,.03)})}
   pose(f,dt){const r=f.r,t=f.p+=dt;if(f.K.quad)(f.K.pose||quadPose)(r,0,0,t,{});else{r.sp=0;applyPose(r,locomote(r,STANCE[f.K.base],0,0,t,0),10,dt)}}
   show(){this.on=true;for(const m of[0,1,2,3]){const v=mapOk(m)?nextRun(m).vr:0,k=mapOk(m)?nextRun(m).sd:-1;if(v!==this.va[m]){this.va[m]=v;this.redo(m)}if(this.fk?.[m]!==k||!this.fg[m]){(this.fk??=[])[m]=k;this.figs(m)}}this.sel=mapOk(S.map)?S.map:0;if(!this.avail(this.sel,this.wp))this.wp=0;this.x=XS[this.sel];this.a=this.ta=.5;this.tilt=.66;this.z=1.12;this.idle=0;this.ex=this.G.exb;this.st=null;
-    for(const n of[1,2,3])for(const o of this.mats[n]){const d=mapOk(n)?1:.13;if(!o.userData.c0)o.userData.c0=o.color.clone();o.color.copy(o.userData.c0).multiplyScalar(d)}this.vl.intensity=mapOk(1)?14:2;for(const l of this.cl)l.intensity=mapOk(2)?7:.5;for(const n of[1,2,3])this.locks[n].visible=!mapOk(n);this.labels()}
+    for(const n of[1,2,3])for(const o of this.mats[n]){const d=mapOk(n)?1:.13;if(!o.userData.c0)o.userData.c0=o.color.clone();o.color.copy(o.userData.c0).multiplyScalar(d)}this.g[3].visible=seaOn();this.vl.intensity=mapOk(1)?14:2;for(const l of this.cl)l.intensity=mapOk(2)?7:.5;for(const n of[1,2,3])this.locks[n].visible=!mapOk(n);this.labels()}
   hide(){this.on=false;this.box.innerHTML='';this.lb=null}
   pick(m,i){if(m!==this.sel){this.sel=m;this.wp=0;this.labels();sfx('open')}if(i!==undefined&&this.avail(m,i)){this.wp=i;sfx('ui');this.labels()}else if(i!==undefined)sfx('no');this.G.ui.draw()}
   labels(){const m=this.sel;this.box.innerHTML='';this.lb=MAPS[m].st.map((s,i)=>{const e=document.createElement('button'),ok=this.avail(m,i);e.innerHTML=ok?`<b>${s[0]}</b>`:'<b>Nieodkryte</b>';e.className=(ok?'':'lock ')+(i===this.wp&&ok?'on':'');e.onclick=()=>this.pick(m,i);this.box.appendChild(e);return e});if(!mapOk(m)){for(const e of this.lb)e.style.display='none';const e=document.createElement('p');e.innerHTML='<b>Zamknięte</b>'+MAPS[m].lk;this.box.appendChild(e);this.lp=e}else this.lp=null}

@@ -175,7 +175,7 @@ export const CHARS={
 export const UPS={
  hp:{n:'Twarda skóra',d:'+10 życia',max:8,c:15,g:1.5},sta:{n:'Miechy w płucach',d:'+8 kondycji',max:6,c:15,g:1.5},dmg:{n:'Ciężka ręka',d:'+5% obrażeń',max:8,c:20,g:1.55},
  flask:{n:'Bukłak',d:'+1 łyk nalewki na wyprawę',max:4,c:40,g:2},heal:{n:'Mocniejsza nalewka',d:'+12 leczenia na łyk',max:4,c:30,g:1.7},
- furnace:{n:'Lepszy piec',d:'',max:6,c:35,g:2.1,hid:1},anvil:{n:'Równe kowadło',d:'+4% jakości kucia',max:5,c:30,g:1.7},bellow:{n:'Nowy miech',d:'Szersza strefa temperatury',max:4,c:20,g:1.6},
+ furnace:{n:'Lepszy piec',d:'',max:6,c:35,g:2.1,hid:1},anvil:{n:'Równe kowadło',d:'Szersze pola i więcej czasu na celny cios',max:5,c:30,g:1.7},bellow:{n:'Nowy miech',d:'Szersza strefa temperatury',max:4,c:20,g:1.6},
  pack:{n:'Juki',d:'Po śmierci o 12% więcej łupu wraca do grodu',max:4,c:25,g:1.7},luck:{n:'Nos do kruszcu',d:'+12% łupu z wrogów i żył',max:5,c:30,g:1.65}};
 export const upCost=(k,l)=>Math.round(UPS[k].c*Math.pow(UPS[k].g,l));
 const KEY='anvilborn-save-1';
@@ -185,6 +185,8 @@ export const PROTO=2;
 export const GFX={low:{res:85,aa:2,sh:1,ao:0,ray:0,bl:.8,gr:1,far:1,fog:1,tx:0},med:{res:100,aa:2,sh:2,ao:1,ray:1,bl:1,gr:2,far:2,fog:1,tx:1},high:{res:100,aa:4,sh:3,ao:1,ray:2,bl:1,gr:3,far:3,fog:1,tx:1}};
 const OPT=()=>({q:'med',...GFX.med,dyn:1,cap:0,br:1,fov:58,shk:1,blood:1,fps:0,wth:1,cross:1,arc:1,num:1,hpb:1,tips:1,mk:1,tele:1,hud:1,inv:0,vol:.7,mus:.5,sens:1});
 // krainy i poziomy trudności, wybierane na mapie przy wrotach
+// droga na północ: 0 zamyka ją do czasu, aż Zamarznięte Morze, nowy dom i Marzanna będą gotowe. Po zmianie na 1 ci, którzy pokonali Welmira, dostaną koronę przy wczytaniu
+export const NORTH=0,seaOn=()=>!!NORTH||S.north>0;
 export const DIFF=[{n:'Łatwy',hp:.8,dmg:.7,loot:1},{n:'Średni',hp:1.05,dmg:1,loot:1.25},{n:'Trudny',hp:1.4,dmg:1.4,loot:1.5}];
 // każda kraina ma własną drabinkę: boss na łatwym otwiera średni, na średnim trudny, a na trudnym kolejne kręgi
 export const dfMax=m=>Math.min(2,(S.df??=[0,0,0,0])[m]||0),lootK=(d=S.diff,c=S.cycle)=>DIFF[d].loot+(d===2?.4*c:0),bonus=(d,c=0)=>Math.round((lootK(d,c)-1)*100);
@@ -201,7 +203,7 @@ MAPS[1].lk='Pokonaj Grumhoga, a droga się otworzy';export const mapOk=m=>!m||(m
 export const fireSet=m=>((S.bf??=[[],[],[],[]])[m]??=[]);export const wpOk=(m,i)=>!i||fireSet(m).includes(i);
 const fresh=()=>({v:1,path:'',look:null,intro:0,mats:{wood:7,rag:7,hide:2},sparks:0,items:[{id:1,type:'tool',tier:0,q:1,plus:0}],eq:{weapon:1},nid:2,char:'bram',chars:['bram'],ups:{},rooms:{},know:{},cycle:0,maxCycle:0,bossKills:0,bossM:0,boss2:0,boss3:0,boss4:0,north:0,hub:0,sv:2,lb:null,tro:{},bf:[[],[],[],[]],out:{},pets:[],pet:0,seen:{},map:0,diff:0,df:[0,0,0,0],runs:0,deaths:0,kills:0,step:0,opt:OPT()});
 export const S=fresh();
-export function load(){try{const j=JSON.parse(localStorage.getItem(KEY));if(j&&j.v===1){if(!j.sv)try{localStorage.setItem(KEY+'-kopia',JSON.stringify(j))}catch{}const f=fresh();Object.assign(S,f,j);if(!j.path&&!j.intro&&(j.runs||j.items?.length>1||j.rooms?.hearth)){S.path='old';S.intro=9}S.opt={...f.opt,...GFX[j.opt?.q]||{},...j.opt};delete S.opt.tr;if(j.bossM===undefined&&j.boss2)S.bossM=1;if(!Array.isArray(j.df))S.df=[j.bossKills,j.boss2,j.boss3].map(n=>Math.min(2,n|0));if(!j.bf){S.bf=[[],[]];for(const m of[0,1]){const w=j['wp'+(m||'')]||0;if(w)S.bf[m].push(1,2);if(w>1)S.bf[m].push(3)}}if(!j.rooms){S.rooms={hearth:1};S.know={hammer:1,great:1};S.mats={wood:6,rag:6,...S.mats}}if(S.path==='old')for(const k of[...OLDK,'w_ryc','w_trp','w_gwi'])S.know[k]=1;else if(S.path&&PATHS[S.path])S.know['w_'+PATHS[S.path].set]=1;if(!S.north&&S.boss3>0)S.north=1;S.sv=2;for(const i of S.items)mkName(i);return true}}catch{}return false}
+export function load(){try{const j=JSON.parse(localStorage.getItem(KEY));if(j&&j.v===1){if(!j.sv)try{localStorage.setItem(KEY+'-kopia',JSON.stringify(j))}catch{}const f=fresh();Object.assign(S,f,j);if(!j.path&&!j.intro&&(j.runs||j.items?.length>1||j.rooms?.hearth)){S.path='old';S.intro=9}S.opt={...f.opt,...GFX[j.opt?.q]||{},...j.opt};delete S.opt.tr;if(j.bossM===undefined&&j.boss2)S.bossM=1;if(!Array.isArray(j.df))S.df=[j.bossKills,j.boss2,j.boss3].map(n=>Math.min(2,n|0));if(!j.bf){S.bf=[[],[]];for(const m of[0,1]){const w=j['wp'+(m||'')]||0;if(w)S.bf[m].push(1,2);if(w>1)S.bf[m].push(3)}}if(!j.rooms){S.rooms={hearth:1};S.know={hammer:1,great:1};S.mats={wood:6,rag:6,...S.mats}}if(S.path==='old')for(const k of[...OLDK,'w_ryc','w_trp','w_gwi'])S.know[k]=1;else if(S.path&&PATHS[S.path])S.know['w_'+PATHS[S.path].set]=1;if(NORTH&&!S.north&&S.boss3>0)S.north=1;S.sv=2;for(const i of S.items)mkName(i);return true}}catch{}return false}
 // na wspólnej wyprawie mapa, krąg i poziom są cudze: do zapisu idą własne
 export const hold={v:null};
 export function save(){try{localStorage.setItem(KEY,JSON.stringify(hold.v?{...S,...hold.v}:S))}catch{}}

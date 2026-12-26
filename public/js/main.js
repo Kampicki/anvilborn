@@ -4,7 +4,7 @@ import {ScenePass,FIN} from './post.js';
 import {ShaderPass} from 'three/addons/postprocessing/ShaderPass.js';
 import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
 import {liveIcon,picSet} from './icon.js';import {nextRun,rollRun,theme,VR,crew,roamer,ambushes,spots} from './los.js';import {rise} from './foes.js';
-import {S,load,save,TYPES,MATS,SETS,DYES,give,up,itemName,eq,SLOTS,ROOMS,has,knows,MAPS,DIFF,lootK,dfMax,fireSet,outN,OUT,RUNES,mapOk,TIERS,rk,mtl,topRk} from './data.js';import {LANDS} from './lands.js';import {HUBS} from './hubs.js';import {installFilm} from './film.js';
+import {S,load,save,TYPES,MATS,SETS,DYES,give,up,itemName,eq,SLOTS,ROOMS,has,knows,MAPS,DIFF,lootK,dfMax,fireSet,outN,OUT,RUNES,mapOk,TIERS,rk,mtl,topRk,NORTH} from './data.js';import {LANDS} from './lands.js';import {HUBS} from './hubs.js';import {installFilm} from './film.js';
 import {makeWeather} from './weather.js';
 import {makeCrypt,makeThrone} from './crypt.js';import {Lich} from './lich.js';
 import {runeIcon,runeMesh,boltTick,hangTrophies,trophyReady,dropRune,rndRune} from './runes.js';
@@ -232,10 +232,10 @@ let kb=0;G.keepBag=now=>{if(G.level?.lo||!G.stash&&!G.level?.wild&&!G.level?.are
 const BOSS={hog:{f:'bossKills',r:1,m:0,rk:2,t:'Wieprz padł',s:'Alaryk nauczy cię łuków i mieczy dwuręcznych. Otwarta droga na Szare Wyżyny',w:3600,heart:1,fang:5,n:9,coal:6,sp:8,x:[]},
  king:{f:'bossM',r:2,rk:2,t:'Król padł',s:'Alaryk nauczy cię halabard i kos. Wrota Martwej Kuźni stoją otworem',w:1800,heart:1,fang:5,n:6,coal:4,sp:10,x:[['shard',5],['hide',6],['feed',4]]},
  kowal:{f:'boss2',r:3,m:1,rk:3,t:'Kowal padł',s:'Pod kuźnią otworzyło się zejście do katakumb. Alaryk nauczy cię różdżek i kosturów, a uwolnione pisklę smoka idzie za tobą',w:5200,heart:2,fang:8,n:9,coal:6,sp:14,x:[['shard',8],['scale',5]]},
- lich:{f:'boss3',r:4,m:2,rk:4,t:'Król spoczął',s:'Została po nim Zimna Korona. Weź ją do kuźni',w:5200,heart:2,fang:8,n:9,coal:6,sp:14,x:[['shard',14],['bone',12]],rune:1},
+ lich:{f:'boss3',r:4,m:2,rk:4,t:'Król spoczął',s:NORTH?'Została po nim Zimna Korona. Weź ją do kuźni':'Kosa ucichła. Dzwony biją po raz ostatni',w:5200,heart:2,fang:8,n:9,coal:6,sp:14,x:[['shard',14],['bone',12]],rune:1},
  marz:{f:'boss4',r:5,m:3,rk:5,t:'Lód puścił',s:'Marzanna poszła na dno, a z kry wychodzą pierwsze kwiaty',w:5600,heart:2,fang:8,n:9,coal:6,sp:18,x:[['shard',16],['iheart',1],['fscale',4],['oil',6]],rune:1}};
 G.BOSS=BOSS;
-G.onBossDead=b=>{const c=S.cycle,id=b.isMarz?'marz':b.isLich?'lich':b.isKowal?'kowal':b.K?.king?'king':'hog',Q=BOSS[id],kg=id==='king',first=!S[Q.f],lt=lootK(),D0=S.diff,D1=kg?0:dfMax(Q.m);S[Q.f]=(S[Q.f]||0)+1;if(id==='lich'&&!S.north)S.north=1;let nw='';
+G.onBossDead=b=>{const c=S.cycle,id=b.isMarz?'marz':b.isLich?'lich':b.isKowal?'kowal':b.K?.king?'king':'hog',Q=BOSS[id],kg=id==='king',first=!S[Q.f],lt=lootK(),D0=S.diff,D1=kg?0:dfMax(Q.m);S[Q.f]=(S[Q.f]||0)+1;if(NORTH&&id==='lich'&&!S.north)S.north=1;let nw='';
   if(!kg){if(D0>=D1&&D0<2){(S.df??=[0,0,0,0])[Q.m]=D0+1;nw=`Odblokowany poziom: ${DIFF[D0+1].n.toLowerCase()}`}if(D0===2){const o=S.maxCycle;S.maxCycle=Math.min(6,Math.max(o,Math.min(c,o)+1));if(S.maxCycle>o)nw=`Otwarty krąg ${S.maxCycle+1}, w nim lepszy łup`}}save();if(nw)setTimeout(()=>{G.ui.note(nw);sfx('fanfare')},Q.w+2200);if(kg){G.boss=null;music('');G.slow(.25,1.4);setTimeout(()=>G.ui.boss(),2600)}
   if(first){const k=Object.values(SETS).find(q=>q.b===Q.r);setTimeout(()=>k&&G.ui.note(`Nowy wzór zbroi: ${k.n}`),Q.w+4200)}
   setTimeout(()=>{sfx('win');G.ui.title(Q.t,first?Q.s:nw,'win');const p=(b.lootAt||b.pos).clone();p.y=G.level.h(p.x,p.z)+1.6;const top=topRk(S.map),t=mtl(Math.min(top,Q.rk+c)),t2=mtl(Math.min(top,Q.rk+c+1));for(const[k,n]of[['heart',Q.heart],['fang',Q.fang],['ore'+t,Q.n],['ore'+t2,2+c*2],['coal',Q.coal],...Q.x])for(let i=0;i<Math.round(n*(['heart','scale','iheart'].includes(k)?1:lt));i++)G.picks.push(new Pickup(G,k,1,p));for(let i=0;i<8;i++)G.picks.push(new Pickup(G,'spark',Math.round(Q.sp*(1+c*.6)*lt*G.sparkK()),p));if(first||Math.random()<.5)dropRune(G,p);if(Q.rune)dropRune(G,p);if(id==='kowal'&&!(S.pets||[]).some(q=>q.k==='drake'))addPet('drake');if(kg)return;const s0=G.level.spawn;if(id==='lich'&&S.north===1)G.crownDrop(p);
