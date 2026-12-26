@@ -5,7 +5,7 @@ import {SETS,DYES} from './data.js';
 import {shapeW,edgeW,fitW,bladeOpts,bladeK,bowK} from './make.js';
 import {lookFiles,ownGeo,applyFace,fitBody,skinTex,TONES} from './look.js';
 import {coat,pigSkin} from './zwierz.js';
-import {impKit,skelKit,shroomKit,manKit} from './ludki.js';
+import {impKit,skelKit,shroomKit,manKit,trollKit} from './ludki.js';
 export const bodyOf=c=>CHARS[c]?.look?.b||c;
 const T=t=>TIERS[t];
 /* ---------- narzędzia kowalskie ---------- */
@@ -253,9 +253,9 @@ export function buildSkel(v=0,o={}){const r=assemble('skel',(j,add)=>{for(const 
   stick(r,'R',weaponB(v?'axe':'sword',0),1.08);const s=new THREE.Mesh(shieldB(Math.min(v,1)).geo(),r.mat);r.own.push(s.geometry);s.castShadow=true;s.position.set(.07,-.15,.02);s.rotation.y=Math.PI/2;s.scale.setScalar(.92);r.j.fL.add(s);
   r.tip=[.2,.95];r.blood=0;r.cuts=['hd','aR','aL','t','lL','lR'];return o.bare?r:skelKit(r,v)}
 export function buildShroom(v=0){const r=assemble('zar',(j,add)=>{for(const m of j.M)m.mat==='skin'?add(m,skinMat('zar',[0xffffff,0xffe2c4,0xb4c4d8][v])):add(m)});r.tip=[0,.4];r.blood=.6;r.cuts=['hd','aR','aL','t'];return shroomKit(r,v)}
-export function buildTroll(v=0){const r=assemble('troll',(j,add)=>{for(const m of j.M)m.mat==='skin'?add(m,skinMat('troll',[0xffffff,0xf0d8c0,0xb8c8e0][v])):add(m)});
+export function buildTroll(v=0,o={}){const r=assemble('troll',(j,add)=>{for(const m of j.M)m.mat==='skin'?add(m,skinMat('troll',[0xffffff,0xf0d8c0,0xb8c8e0][v])):add(m)});
   const b=new B(),R=rng(8);for(let i=0;i<9;i++){const t=i/8;b.cyl(i%2?0x4a3424:0x3e2b1e,lerp(.045,.135,Math.pow(t,1.5)),lerp(.040,.125,Math.pow(t,1.5)),.205,[(R()-.5)*.015*t,(R()-.5)*.02*t,-.28+i*.17],[Math.PI/2+(R()-.5)*.08,0,(R()-.5)*.08],M.bark,12)}for(const z of[.62,.86,1.06])b.tor(0x5a4e46,.128+.012*(z-.6),.018,[0,0,z],[0,0,0],M.rust);for(let i=0;i<22;i++){const a=i*2.4,z=.55+(i%8)*.075;b.cone(0x7a7068,.016,.13,[Math.cos(a)*.17,Math.sin(a)*.17,z],[0,0,a-Math.PI/2],M.rust,5)}stick(r,'R',b);
-  r.tip=[.5,1.2];r.blood=1;r.cuts=['hd','aR','aL','t'];return r}
+  r.tip=[.5,1.2];r.blood=1;r.cuts=['hd','aR','aL','t'];return o.bare?r:trollKit(r,v,o.grab)}
 /* ludzie: zbóje, kłusownik, kultysta, rycerz; łucznicy */
 const HL=[[0x3a2a1c,0x5a4a38,0x33302a],[0x1e1814,0x4a3a30,0x2a2420],[0x7a7068,0x3c4248,0x25282c]];
 const human=(v,eq,w,tip)=>{const h=HL[v%3],r=buildPlayer('orm',eq,{look:{hair:h[0],brow:'eyebrow001',eye:'ice',shirt:h[1],pants:h[2]}});r.setWeapon(w);r.tip=tip;r.cuts=['hd','aR','aL','t'];return r},wr=(q,...k)=>Object.fromEntries(k.map(n=>[n,{type:n,tier:q}]));

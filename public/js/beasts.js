@@ -4,7 +4,7 @@ import {loadModel,model,skinned} from './mesh.js';
 import {needStrand,assemble,stick,buildImp,buildImparch,plate,tube} from './models.js';
 import {skullAt} from './kit.js';
 import {W} from './world.js';
-import {coat,equine} from './zwierz.js';
+import {coat,equine} from './zwierz.js';import {golemKit} from './ludki.js';
 const V=THREE.Vector3;
 let NB;export const needBeasts=()=>NB||(NB=Promise.all(['bear','drake','mino','golem'].map(loadModel)).catch(e=>{NB=null;throw e}));
 /* ---------- rygle zwierząt ---------- */
@@ -76,13 +76,13 @@ export function buildMino(v=0){const r=assemble('mino',(j,add)=>{for(const m of 
 // król minotaurów: większy, złota korona rogów i naramienniki
 export function buildKing(){const r=buildMino(1);r.scale=(r.scale||1)*1.62;r.bh=5.3;r.mat.color.setHex(0xb8aca8);const b=new B();for(let i=0;i<7;i++){const a=(i-3)*.42;b.cone(0xd8a840,.022,.13+.05*(3-Math.abs(i-3))/3,[Math.sin(a)*.135,.20,Math.cos(a)*.10-.01],[Math.cos(a)*.25,0,-Math.sin(a)*.25],M.metal,6)}b.tor(0xd8a840,.135,.018,[0,.14,-.01],[Math.PI/2,0,0],M.metal);const m=b.mesh();m.castShadow=true;r.j.hd.add(m);const c=new B();for(const e of[-1,1]){c.half(0xb08a3a,[.16,.13,.17],[e*.27,.30,0],[0,0,-e*.5],M.metal,16);for(let i=0;i<3;i++)c.cone(0xe0d4b8,.025,.16,[e*(.24+i*.05),.42-i*.04,0],[0,0,-e*(.2+i*.3)],M.bone,7)}const n=c.mesh();n.castShadow=true;(r.j.t||r.j.h).add(n);return r}
 /* ---------- golem ---------- */
-export function buildGolem(v=0){const r=assemble('golem',(j,add)=>{for(const m of j.M)add(m)});r.tip=[0,.3];r.blood=0;r.cuts=['hd','aR','aL','t','lL','lR'];r.bh=3.1;return r}
+export function buildGolem(v=0){const r=assemble('golem',(j,add)=>{for(const m of j.M)add(m)});r.tip=[0,.3];r.blood=0;r.cuts=['hd','aR','aL','t','lL','lR'];r.bh=3.1;return golemKit(r,v)}
 /* gobliny: strażnicy obozu */
 const gob=(r,v)=>{for(const m of r.mats)if(m.map&&m!==r.fur?.material)m.color.setHex([0x8c9e62,0x7c8c72,0x9c8c54][v]).multiplyScalar(1.7);r.mat.color.setHex(0xd8c8a8);return r};
 export const buildGoblin=(v=0)=>gob(buildImp(1,{gob:1}),v);export const buildGobarch=(v=0)=>gob(buildImparch(0,{gob:1}),v);
 /* ---------- glut ---------- */
 const SC=[[0x5f8238,0x18300f,0x8aa860],[0x4c7484,0x10262e,0x86a8b4],[0x6e5648,0x2c0f08,0xc8602a]],SB=[[0x4a6a2a,0x3a5a22,0x7a9a4a],[0x3a6272,0x2c5262,0x6a96a6],[0x6a3a24,0x4a2416,0xa8603a]];
-let SGm;const slimeG=()=>{if(SGm)return SGm;const g=new THREE.IcosahedronGeometry(1,14),P=g.attributes.position;for(let i=0;i<P.count;i++){let x=P.getX(i),y=P.getY(i),z=P.getZ(i);const b=clamp((.15-y)/1.15),k=1+.24*b*b;y=y<-.72?-.72-(y+.72)*-.12:y;P.setXYZ(i,x*k,(y+.72)*.62,z*k)}const H=new Map,ix=[],Q=[];for(let i=0;i<P.count;i++){const k=[P.getX(i),P.getY(i),P.getZ(i)].map(v=>Math.round(v*2e3)).join();let n=H.get(k);if(n===undefined){H.set(k,n=H.size);Q.push(P.getX(i),P.getY(i),P.getZ(i))}ix.push(n)}const o=new THREE.BufferGeometry();o.setAttribute('position',new THREE.Float32BufferAttribute(Q,3));o.setIndex(ix);o.computeVertexNormals();return SGm=o};
+let SGm;const slimeG=()=>{if(SGm)return SGm;const g=new THREE.IcosahedronGeometry(1,14),P=g.attributes.position;for(let i=0;i<P.count;i++){let x=P.getX(i),y=P.getY(i),z=P.getZ(i);const b=clamp((.15-y)/1.15),k=1+.24*b*b;y=y<-.72?-.72-(y+.72)*-.12:y;const an=Math.atan2(x,z),lb=b*b*(.10*Math.sin(an*5+.6)+.07*Math.sin(an*8+2)),bm=.05*Math.sin(x*5+1)*Math.sin(z*4.6)*Math.sin(y*4+2);P.setXYZ(i,x*(k+lb+bm),(y+.72)*.62*(1+bm*1.4),z*(k+lb+bm))}const H=new Map,ix=[],Q=[];for(let i=0;i<P.count;i++){const k=[P.getX(i),P.getY(i),P.getZ(i)].map(v=>Math.round(v*2e3)).join();let n=H.get(k);if(n===undefined){H.set(k,n=H.size);Q.push(P.getX(i),P.getY(i),P.getZ(i))}ix.push(n)}const o=new THREE.BufferGeometry();o.setAttribute('position',new THREE.Float32BufferAttribute(Q,3));o.setIndex(ix);o.computeVertexNormals();return SGm=o};
 export function buildSlime(v=0,big=0){const c=SC[v],root=new THREE.Group(),body=new THREE.Group(),j={},u={uFlash:{value:new THREE.Color(0)},uBlood:{value:0},uW:{value:0},uC:{value:col(c[1])},uE:{value:col(c[2])}};root.add(body);const h=j.h=new THREE.Group();body.add(h);
   const mat=new THREE.MeshStandardMaterial({color:c[0],roughness:.10,metalness:0,transparent:true,envMapIntensity:1.7});mat.userData.u=u;mat.onBeforeCompile=s=>{Object.assign(s.uniforms,u,{uT:W.t});
     s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nuniform float uT,uW;varying vec3 vL;').replace('#include <begin_vertex>','vec3 transformed=position;float w=uW+.35;transformed+=normal*(sin(position.x*5.+uT*3.1)*sin(position.z*4.3-uT*2.3)*.035+sin(position.y*9.-uT*4.2+position.x*2.)*.022)*w*smoothstep(0.,.35,position.y);vL=position;');
