@@ -5,6 +5,7 @@ import {SETS,DYES} from './data.js';
 import {shapeW,edgeW,fitW,bladeOpts,bladeK,bowK} from './make.js';
 import {lookFiles,ownGeo,applyFace,fitBody,skinTex,TONES} from './look.js';
 import {coat,pigSkin} from './zwierz.js';
+import {impKit,skelKit} from './ludki.js';
 export const bodyOf=c=>CHARS[c]?.look?.b||c;
 const T=t=>TIERS[t];
 /* ---------- narzędzia kowalskie ---------- */
@@ -245,13 +246,12 @@ export const needMonsters=p=>{let k=0;return Promise.all([...HUM.map(n=>loadMode
 const skinMat=(n,tint)=>bodyMat(TEX(`mk_${n}_c`),TEX(`mk_${n}_n`),{tint:new THREE.Color(tint).multiplyScalar({ghoul:1.9,troll:1.7,zar:1.15}[n])});
 export const needKowal=()=>Promise.all([loadModel('kowal'),NT('mk_kowal_c'),NT('mk_kowal_n',false)]);export const kowalSkin=()=>bodyMat(TEX('mk_kowal_c'),TEX('mk_kowal_n'),{tint:new THREE.Color(1.5,1.5,1.5)});
 export const stick=(r,side,b,k=1,p,rot)=>{const m=new THREE.Mesh(b.geo(),r.mat);m.castShadow=true;r.own.push(m.geometry);r.hold(side,m,p,rot,k);return m};
-export function buildImp(v=0){const r=assemble('ghoul',(j,add)=>{for(const m of j.M){if(m.mat==='helm'){if(v===1)add(m)}else if(m.mat==='skin')add(m,skinMat('ghoul',[0xffffff,0xffd8c4,0xb8c8e0][v]));else add(m)}});
+export function buildImp(v=0,o={}){const r=assemble('ghoul',(j,add)=>{for(const m of j.M){if(m.mat==='helm'){if(v===1)add(m)}else if(m.mat==='skin')add(m,skinMat('ghoul',[0xffffff,0xffd8c4,0xb8c8e0][v]));else add(m)}});
   const b=new B();b.cyl(0x3e2a1c,.013,.016,.30,[0,0,.05],Z90,M.wood,8);for(let i=0;i<5;i++)b.tor(0x2a1a10,.0165,.004,[0,0,-.05+i*.022],[0,0,0],M.leather);if(v===2){blade(b,0x8a7a6c,[[.17,.012,.02,.005,0],[.30,.02,.05,.005,0],[.46,.012,.055,.004,0],[.60,.0,.03,.003,0]],M.rust,.006)}else blade(b,0x8a7a6c,[[.17,.018,.016,.0055,0],[.34,.026,.02,.005,0],[.48,.030,.014,.004,0],[.60,.002,.012,.002,0]],M.rust,.008);b.box(0x4a3a30,.022,.06,.018,[0,0,.175],[0,0,0],M.rust);stick(r,'R',b);
-  r.tip=[.15,.6];r.blood=1;r.cuts=['hd','aR','aL','t'];return r}
-export function buildSkel(v=0){const r=assemble('skel',(j,add)=>{for(const m of j.M){if(m.mat==='helm0'){if(v===0)add(m)}else if(m.mat==='helm1'){if(v>0)add(m)}else add(m)}});
-  const b=new B(),e=new B();for(const s of[-1,1])e.sph(v>1?0x4ab0ff:0xff4a10,.0085,[s*.0305,.135,.072],[0,0,0],[.4,0,1.6,0],8);const em=new THREE.Mesh(e.geo(),r.mat);r.j.hd.add(em);r.own.push(em.geometry);
+  r.tip=[.15,.6];r.blood=1;r.cuts=['hd','aR','aL','t'];return o.bare?r:impKit(r,v,{helm:v===1,...o})}
+export function buildSkel(v=0,o={}){const r=assemble('skel',(j,add)=>{for(const m of j.M){if(m.mat==='helm0'){if(v===0)add(m)}else if(m.mat==='helm1'){if(v>0)add(m)}else add(m)}});
   stick(r,'R',weaponB(v?'axe':'sword',0),1.08);const s=new THREE.Mesh(shieldB(Math.min(v,1)).geo(),r.mat);r.own.push(s.geometry);s.castShadow=true;s.position.set(.07,-.15,.02);s.rotation.y=Math.PI/2;s.scale.setScalar(.92);r.j.fL.add(s);
-  r.tip=[.2,.95];r.blood=0;r.cuts=['hd','aR','aL','t','lL','lR'];return r}
+  r.tip=[.2,.95];r.blood=0;r.cuts=['hd','aR','aL','t','lL','lR'];return o.bare?r:skelKit(r,v)}
 export function buildShroom(v=0){const r=assemble('zar',(j,add)=>{for(const m of j.M)m.mat==='skin'?add(m,skinMat('zar',[0xffffff,0xffe2c4,0xb4c4d8][v])):add(m)});r.tip=[0,.4];r.blood=.6;r.cuts=['hd','aR','aL','t'];return r}
 export function buildTroll(v=0){const r=assemble('troll',(j,add)=>{for(const m of j.M)m.mat==='skin'?add(m,skinMat('troll',[0xffffff,0xf0d8c0,0xb8c8e0][v])):add(m)});
   const b=new B(),R=rng(8);for(let i=0;i<9;i++){const t=i/8;b.cyl(i%2?0x4a3424:0x3e2b1e,lerp(.045,.135,Math.pow(t,1.5)),lerp(.040,.125,Math.pow(t,1.5)),.205,[(R()-.5)*.015*t,(R()-.5)*.02*t,-.28+i*.17],[Math.PI/2+(R()-.5)*.08,0,(R()-.5)*.08],M.bark,12)}for(const z of[.62,.86,1.06])b.tor(0x5a4e46,.128+.012*(z-.6),.018,[0,0,z],[0,0,0],M.rust);for(let i=0;i<22;i++){const a=i*2.4,z=.55+(i%8)*.075;b.cone(0x7a7068,.016,.13,[Math.cos(a)*.17,Math.sin(a)*.17,z],[0,0,a-Math.PI/2],M.rust,5)}stick(r,'R',b);
@@ -263,8 +263,8 @@ export const buildBandit=v=>{const a=Math.random()<.5;return human(v+(a?1:0),{..
 export const buildCultist=v=>{const r=human(2,wr(8,'helm','chest','hands','boots','cape'),{type:'staff',tier:9},[.5,1.3]);r.mat.color.setRGB(.95,.34,.80);return r};
 export const buildKnight=v=>human(v,wr(2,'helm','chest','hands','boots'),{type:'great',tier:v>1?2:0},[.3,1.45]);
 const quiver=(r,x)=>{const b=new B();b.cyl(0x3a2415,.052,.062,.42,[0,0,0],[0,0,0],M.leather,12);for(let i=0;i<5;i++){b.cyl(0x6a4a2c,.004,.004,.2,[Math.cos(i*1.3)*.025,.27,Math.sin(i*1.3)*.025],[0,0,0],M.wood,4);b.box(0x7a2a1c,.018,.07,.003,[Math.cos(i*1.3)*.025,.33,Math.sin(i*1.3)*.025],[0,i,0],M.cloth)}const m=new THREE.Mesh(b.geo(),r.mat);m.castShadow=true;r.own.push(m.geometry);m.position.set(...x);m.rotation.set(.12,0,.5);r.j.t.add(m)};
-export function buildSkarch(v=0){const r=assemble('skel',(j,add)=>{for(const m of j.M)if(!m.mat.startsWith('helm')||m.mat==='helm1'&&v>1)add(m)}),e=new B();for(const s of[-1,1])e.sph(v>1?0x4ab0ff:0xff4a10,.0085,[s*.0305,.135,.072],[0,0,0],[.4,0,1.6,0],8);const em=new THREE.Mesh(e.geo(),r.mat);r.j.hd.add(em);r.own.push(em.geometry);bowRig(r,{type:'bow',tier:v>1?0:9});quiver(r,[.03,.20,-.17]);r.tip=[0,.4];r.blood=0;r.cuts=['hd','aR','aL','t','lL','lR'];return r}
-export function buildImparch(v=0){const r=assemble('ghoul',(j,add)=>{for(const m of j.M){if(m.mat==='helm')continue;if(m.mat==='skin')add(m,skinMat('ghoul',[0xd8c8a0,0xe0b090,0x9ab0d0][v]));else add(m)}});bowRig(r,{type:'bow',tier:9});r.weapon.scale.setScalar(.78);quiver(r,[.03,.16,-.15]);r.tip=[0,.4];r.blood=1;r.cuts=['hd','aR','aL','t'];return r}
+export function buildSkarch(v=0){const r=assemble('skel',(j,add)=>{for(const m of j.M)if(!m.mat.startsWith('helm')||m.mat==='helm1'&&v>1)add(m)}),e=0;bowRig(r,{type:'bow',tier:v>1?0:9});quiver(r,[.03,.20,-.17]);r.tip=[0,.4];r.blood=0;r.cuts=['hd','aR','aL','t','lL','lR'];return skelKit(r,v,{arch:1})}
+export function buildImparch(v=0,o={}){const r=assemble('ghoul',(j,add)=>{for(const m of j.M){if(m.mat==='helm')continue;if(m.mat==='skin')add(m,skinMat('ghoul',[0xd8c8a0,0xe0b090,0x9ab0d0][v]));else add(m)}});bowRig(r,{type:'bow',tier:9});r.weapon.scale.setScalar(.78);quiver(r,[.03,.16,-.15]);r.tip=[0,.4];r.blood=1;r.cuts=['hd','aR','aL','t'];return impKit(r,v,{arch:1,...o})}
 export function buildBloat(v=0){const r=assemble('zar',(j,add)=>{for(const m of j.M)m.mat==='skin'?add(m,skinMat('zar',[0x9ad060,0xb0c040,0x70c0a0][v])):add(m)});r.j.t.scale.set(1.42,1.12,1.55);r.j.hd.scale.set(.8,.95,.75);r.mat.color.setHex(0xb8e08a);r.tip=[0,.4];r.blood=.6;r.cuts=['hd','aR','aL','t'];return r}
 /* czworonogi */
 const QP={h:'body',f:'h',hd:'f',l0:'f',l1:'f',l2:'h',l3:'h',k0:'l0',k1:'l1',k2:'l2',k3:'l3',tl:'h'};

@@ -78,8 +78,8 @@ export function buildKing(){const r=buildMino(1);r.scale=(r.scale||1)*1.62;r.bh=
 /* ---------- golem ---------- */
 export function buildGolem(v=0){const r=assemble('golem',(j,add)=>{for(const m of j.M)add(m)});r.tip=[0,.3];r.blood=0;r.cuts=['hd','aR','aL','t','lL','lR'];r.bh=3.1;return r}
 /* gobliny: strażnicy obozu */
-const gob=(r,v)=>{for(const m of r.mats)if(m.map)m.color.setHex([0x8c9e62,0x7c8c72,0x9c8c54][v]).multiplyScalar(1.7);r.mat.color.setHex(0xd8c8a8);return r};
-export const buildGoblin=(v=0)=>gob(buildImp(1),v);export const buildGobarch=(v=0)=>gob(buildImparch(0),v);
+const gob=(r,v)=>{for(const m of r.mats)if(m.map&&m!==r.fur?.material)m.color.setHex([0x8c9e62,0x7c8c72,0x9c8c54][v]).multiplyScalar(1.7);r.mat.color.setHex(0xd8c8a8);return r};
+export const buildGoblin=(v=0)=>gob(buildImp(1,{gob:1}),v);export const buildGobarch=(v=0)=>gob(buildImparch(0,{gob:1}),v);
 /* ---------- glut ---------- */
 const SC=[[0x5f8238,0x18300f,0x8aa860],[0x4c7484,0x10262e,0x86a8b4],[0x6e5648,0x2c0f08,0xc8602a]],SB=[[0x4a6a2a,0x3a5a22,0x7a9a4a],[0x3a6272,0x2c5262,0x6a96a6],[0x6a3a24,0x4a2416,0xa8603a]];
 let SGm;const slimeG=()=>{if(SGm)return SGm;const g=new THREE.IcosahedronGeometry(1,14),P=g.attributes.position;for(let i=0;i<P.count;i++){let x=P.getX(i),y=P.getY(i),z=P.getZ(i);const b=clamp((.15-y)/1.15),k=1+.24*b*b;y=y<-.72?-.72-(y+.72)*-.12:y;P.setXYZ(i,x*k,(y+.72)*.62,z*k)}const H=new Map,ix=[],Q=[];for(let i=0;i<P.count;i++){const k=[P.getX(i),P.getY(i),P.getZ(i)].map(v=>Math.round(v*2e3)).join();let n=H.get(k);if(n===undefined){H.set(k,n=H.size);Q.push(P.getX(i),P.getY(i),P.getZ(i))}ix.push(n)}const o=new THREE.BufferGeometry();o.setAttribute('position',new THREE.Float32BufferAttribute(Q,3));o.setIndex(ix);o.computeVertexNormals();return SGm=o};
