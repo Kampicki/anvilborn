@@ -30,7 +30,7 @@ export class Strips{constructor(){this.P=[];this.N=[];this.U=[];this.C=[];this.I
 const rgb=h=>{const c=new THREE.Color(h);return[c.r,c.g,c.b]};
 export const mixC=(a,b,t)=>[lerp(a[0],b[0],t),lerp(a[1],b[1],t),lerp(a[2],b[2],t)],mulC=(a,k)=>[a[0]*k,a[1]*k,a[2]*k],C3=rgb;
 // losowe punkty na skórze, równo według pola
-export function scatter(g,n,seed,ok){const R=rng(seed),P=g.attributes.position,N=g.attributes.normal,SI=g.attributes.skinIndex,SW=g.attributes.skinWeight,l=g.userData.lod,I=g.index.array,a0=0,a1=l?l[0]:I.length,cum=[],id=[];let s=0;const A=new V,Bq=new V,Cq=new V;
+export function scatter(g,n,seed,ok){const R=rng(seed),P=g.attributes.position,N=g.attributes.normal,SI=g.attributes.skinIndex,SW=g.attributes.skinWeight,l=g.userData.lod,I=g.index?g.index.array:Uint32Array.from({length:P.count},(_,i)=>i),a0=0,a1=l?l[0]:I.length,cum=[],id=[];let s=0;const A=new V,Bq=new V,Cq=new V;
   for(let i=a0;i<a1;i+=3){if(ok&&!ok(I[i],I[i+1],I[i+2]))continue;A.fromBufferAttribute(P,I[i]);Bq.fromBufferAttribute(P,I[i+1]).sub(A);Cq.fromBufferAttribute(P,I[i+2]).sub(A);s+=Bq.cross(Cq).length();cum.push(s);id.push(i)}
   const out=[];for(let k=0;k<n;k++){const v=(k+R())/n*s;let lo=0,hi=cum.length-1;while(lo<hi){const m=lo+hi>>1;cum[m]<v?lo=m+1:hi=m}const i=id[lo];let u=R(),w=R();if(u+w>1){u=1-u;w=1-w}const q=[1-u-w,u,w],p=[0,0,0],nn=[0,0,0];for(let e=0;e<3;e++){const z=I[i+e];p[0]+=P.getX(z)*q[e];p[1]+=P.getY(z)*q[e];p[2]+=P.getZ(z)*q[e];nn[0]+=N.getX(z)*q[e];nn[1]+=N.getY(z)*q[e];nn[2]+=N.getZ(z)*q[e]}const L=Math.hypot(...nn)||1,j=I[i];out.push({p,n:nn.map(x=>x/L),v:j,w:SI?[[0,1,2,3].map(c=>SI.getComponent(j,c)),[0,1,2,3].map(c=>SW.getComponent(j,c))]:null})}return out}
 // pole futra: fn(p,n,R,w) zwraca null albo {d,l,w,k,c0,c1,lift,drop}
@@ -55,6 +55,8 @@ export function reskin(m0,o){const g=m0,P=g.attributes.position,A=g.attributes.a
 export function wear(r,g,sk,names,mat){const m=mat||furMat(r),s=skinned({},sk,g,m);s.castShadow=false;Object.defineProperty(s,'castShadow',{get:()=>false,set(){}});s.userData.names=names;s.userData.n='fur';s.renderOrder=1;r.body.add(s);r.skins.push(s);r.mats&&!r.mats.includes(m)&&r.mats.push(m);const d=r.dispose;r.dispose=()=>{d.call(r);if(s.userData.own)s.geometry.dispose();m.dispose()};return s}
 // pasma na sztywno przy stawie (bez skórowania)
 export function pin(r,joint,g,mat){const m=new THREE.Mesh(g,mat);m.receiveShadow=true;m.renderOrder=1;(typeof joint==='string'?r.j[joint]:joint).add(m);return useLod(m)}
+// to samo z własnym materiałem, który błyska przy trafieniu razem z ciałem
+export function wearOn(r,joint,g){const m=furMat(r);pin(r,joint,g,m);return m}
 /* oko z życiem: powieka, tęczówka, źrenica i odblask; f = kierunek patrzenia */
 export function eye(b,p,r,iris,f=[0,0,1],o={}){const L=Math.hypot(...f),d=f.map(x=>x/L),at=k=>p.map((x,i)=>x+d[i]*r*k),e=new THREE.Euler().setFromQuaternion(new THREE.Quaternion().setFromUnitVectors(new V(0,0,1),new V(...d))),q=[e.x,e.y,e.z];
   b.sph(o.w??0x120c08,r,p,[0,0,0],[.12,0,0,0],10);b.sph(iris,[r*.80,r*.80,r*.42],at(.66),q,[.10,0,o.g??.55,0],10);b.sph(0x040303,[o.slit?r*.20:r*.40,r*.50,r*.22],at(.98),q,[.06,0,0,0],8);b.sph(0xffffff,r*.17,at(1.10).map((x,i)=>x+(i===1?r*.32:i===0?r*.18:0)),[0,0,0],[.2,0,1.6,0],5);
