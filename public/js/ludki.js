@@ -56,7 +56,7 @@ export function skelKit(r,v,o={}){const j=model('skel'),st=ri(4),arch=o.arch,key
     else if(v<2){sheet(H,CLO[st],(x,q)=>{const a=(x-.5)*Math.PI*1.45+Math.PI,z=.140*Math.sin(.10+q*2.0);return[Math.sin(a)*z,J.hd[1]+.275-q*.35-.04*q*q,J.hd[2]+.020+Math.cos(a)*z*1.12+(q<.25?.02:0)]},22,8,M.cloth)}});return r}
 
 /* ---------- zarodnik i purchawiec ---------- */
-const CAP=[[0x9a2a1c,0xe8d8b8,0xffb060],[0xb0702a,0x7a3a18,0xffd070],[0x4a5a9a,0xb8d0e8,0x70d8ff]],BCAP=[[0x7a9a3a,0xd0e080,0xb0ff50],[0xa0a03a,0xe8e090,0xf0ff50],[0x3a8a7a,0xa0e8d0,0x60ffd0]];
+const CAP=[[0x9a2a1c,0xe8d8b8,0xffb060],[0xb0702a,0x7a3a18,0xffd070],[0x566488,0xb8d0e8,0x70d8ff]],BCAP=[[0x7a9a3a,0xd0e080,0xb0ff50],[0xa0a03a,0xe8e090,0xf0ff50],[0x3a8a7a,0xa0e8d0,0x60ffd0]];
 const cap=(b,p,R,h,c,w,gl,o={})=>{const P=o.n||[0,1,0],q=new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),new THREE.Vector3(...P).normalize()),T=v=>{const x=new THREE.Vector3(...v).applyQuaternion(q);return[p[0]+x.x,p[1]+x.y,p[2]+x.z]},sg=o.sg||20,rs=o.sd||1,wv=a=>1+.05*Math.sin(a*3+rs)+.03*Math.sin(a*7+rs*2);
   const prof=[[.02,1],[.30,.96],[.58,.80],[.80,.54],[.95,.22],[1,.02],[.97,-.10]];sheet(b,c,(u,v)=>{const a=u*TAU,f=v*(prof.length-1),i=Math.min(prof.length-2,f|0),t=f-i,r=lerp(prof[i][0],prof[i+1][0],t)*R*wv(a),y=lerp(prof[i][1],prof[i+1][1],t)*h;return T([Math.sin(-a)*r,y,Math.cos(-a)*r])},sg,o.nv||8,[.42,0,0,5]);
   // spód i blaszki pod kapeluszem
