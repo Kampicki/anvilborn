@@ -200,6 +200,8 @@ export const MAPS=[{n:'Dolina Grumhoga',t:'Popielna Dolina',d:'Szeroka, mroczna 
  {n:'Zamarznięte Morze',t:'Brzeg Wraków',d:'Lód aż po horyzont, pod nim cień, a nad głową zorza. Gdzieś dalej bije zamarznięte serce.',boss:'Marzanna, Pani Lodu',in:'Wejdź do Serca Lewiatana',go:'Serce Lewiatana',z:['Brzeg Wraków','Las Masztów','Paszcza Lewiatana'],w:'Lód',lk:'Pokonaj Welmira, a jego korona wskaże drogę na północ',
   st:[['Molo pod Stępką','Całe morze, najwięcej łupu'],['Palenisko na Brzegu Wraków','Blisko mola'],['Palenisko w Lesie Masztów','Pomijasz pierwszą krainę'],['Palenisko w Paszczy','Blisko serca']],e:['Minogi, wielorybnicy, wydrzyki','Syreny, pustelniki, bałwany','Morsuny i latarnicy']}];
 MAPS[1].lk='Pokonaj Grumhoga, a droga się otworzy';export const mapOk=m=>!m||(m===3?S.north>1:(m===1?S.bossKills:S.boss2)>0);
+// korona już zdobyta: podpowiada następny krok zamiast znowu odsyłać do Welmira
+export const lockT=m=>m===3&&S.north===1?'Masz Zimną Koronę. Idź do kuźni i połóż ją w ogniu, a wskaże drogę na północ':MAPS[m].lk;
 export const fireSet=m=>((S.bf??=[[],[],[],[]])[m]??=[]);export const wpOk=(m,i)=>!i||fireSet(m).includes(i);
 const fresh=()=>({v:1,path:'',look:null,intro:0,mats:{wood:7,rag:7,hide:2},sparks:0,items:[{id:1,type:'tool',tier:0,q:1,plus:0}],eq:{weapon:1},nid:2,char:'bram',chars:['bram'],ups:{},rooms:{},know:{},cycle:0,maxCycle:0,bossKills:0,bossM:0,boss2:0,boss3:0,boss4:0,north:0,hub:0,sv:2,lb:null,tro:{},bf:[[],[],[],[]],out:{},pets:[],pet:0,seen:{},map:0,diff:0,df:[0,0,0,0],runs:0,deaths:0,kills:0,step:0,opt:OPT()});
 export const S=fresh();
