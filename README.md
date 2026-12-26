@@ -35,4 +35,4 @@ Od tej pory każda zmiana wrzucona na GitHub sama trafia na stronę.
 
 1. Jedna osoba: menu główne → **Drużyna** → **Załóż pokój**, potem **Kopiuj link do pokoju**.
 2. Reszta otwiera link i klika **Dołącz**.
-3. Ktoś rusza z bramy grodu. Reszta naciska **J** i dołącza do tej samej wyprawy.
+3. Ktoś rusza z bramy grodu, a reszta po 3 sekundach rusza razem z nim na tę samą mapę. Kto wraca później, dołącza klawiszem **J** albo przez bramę.
