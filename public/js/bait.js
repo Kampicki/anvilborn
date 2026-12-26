@@ -17,7 +17,7 @@ const sledGeo=()=>{const b=new B(),W=[0x7a5a40,0x6a4c36,0x8a6848];
   // ryby: pękate, z ogonem i okiem
   const FC=[0x5f8fa0,0x8a9aa8,0xc07858,0x4f7488,0xa8b4bc];for(let i=0;i<17;i++){const a=i*2.4,L=i<8?0:i<14?1:2,r=[.38,.24,.06][L],x=Math.cos(a)*r,z=-.05+Math.sin(a)*r*1.9,y=.62+L*.21,w=a*1.3+.4,k=.34+.07*(i%3),t=(i%2-.5)*.4,s=Math.sin(w),c=Math.cos(w);b.sph(FC[i%5],[.105,.125,k],[x,y,z],[t,w,.2],[.22,.25,0,5.1],12);b.sph(0xe4e6e0,[.085,.085,k*.86],[x,y-.045,z],[t,w,.2],[.28,.1,0,0],10);const T=e=>[x-s*k*e,y+Math.sin(t)*k*e,z-c*k*e];for(const e of[-1,1])limb(b,FC[(i+3)%5],T(.92),[T(1.35)[0]+c*.09*e*.3,T(1.35)[1]+.12*e,T(1.35)[2]-s*.09*e*.3],.034,.012,[.3,.1,0,0],6);const o=T(-.72);for(const e of[-1,1])b.sph(0x0c0c10,.018,[o[0]+c*e*.075,o[1]+.03,o[2]-s*e*.075],[0,0,0],[.1,0,0,0],7)}
   // siatka
-  for(let k=0;k<6;k++){let p=null;for(let i=0;i<=12;i++){const u=i/12*2-1,z=-.85+k*.33,q=[u*.60,.68+.62*Math.pow(Math.cos(u*1.45),.6)*(1-Math.abs(k-2.5)*.09),z+.16*u];if(p)limb(b,0xb8a274,p,q,.014,.014,M.cloth,4);p=q}}
+  for(let k=0;k<6;k++){let p=null;for(let i=0;i<=12;i++){const u=i/12*2-1,z=-.85+k*.33,q=[u*.60,.66+.40*Math.pow(Math.cos(u*1.45),.5)*(1-Math.abs(k-2.5)*.09),z+.16*u];if(p)limb(b,0xb8a274,p,q,.014,.014,M.cloth,4);p=q}}
   limb(b,W[1],[.50,.45,1.0],[.56,1.95,1.12],.042,.030,WLD,8);limb(b,W[1],[.56,1.90,1.12],[.18,2.02,1.20],.028,.020,WLD,7);b.cyl(0x3c3a3c,.10,.13,.05,[.18,1.62,1.20],[0,0,0],M.rust,10);b.cone(0x3c3a3c,.15,.13,[.18,1.92,1.20],[0,0,0],M.rust,10);b.sph(0xffb050,[.09,.12,.09],[.18,1.76,1.20],[0,0,0],[.4,0,2.4,0],10);limb(b,0x5a5048,[.18,1.98,1.20],[.18,2.02,1.20],.012,.012,M.rust,5);
   return b};
 /* paszcza cienia: pionowo z wody, dwie szczęki, bursztynowe oczy; dn = dolna */

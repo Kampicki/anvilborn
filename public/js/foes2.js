@@ -12,3 +12,6 @@ export const SEA={
   morsun:{n:'Morsun',mk:mk('buildMorsun'),pose:mk('morsunPose'),cor:hk('morsunCor'),hp:480,dmg:38,spd:3.1,r:1.3,poise:140,quad:1,hy:1.35,sp:20,elite:1,near:4.4,slc:0xd8f0ff,drop:[['fang',1],['fang',1],['seal',1],['seal',.7],['oil',1],['oil',1],['oil',.6],['ore2',1],['ore2',.7],['ore',1],['bone',1],['shard',.6]],atk:[{fx:'mzTusk',rg:15,mn:4.2,tl:mk('tlTusk'),big:1},{fx:'mzSlam',rg:3.6,tl:mk('tlSlam'),big:1},{fx:'mzSweep',rg:2.7,tl:mk('tlSweep'),big:1}],snd:'bull'}
 };
 Object.assign(KIND,SEA);
+// jeszcze bez własnych modeli: pod nową nazwą chodzi stary potwór
+const N={wielo:['bandit','Wielorybnik'],pustel:['spider','Pustelnik'],syrena:['zjawa','Syrena'],balwan:['golem','Bałwan'],wydrzyk:['bat','Wydrzyk'],latarnik:['troll','Latarnik']};
+for(const k in N)if(!KIND[k])KIND[k]={...KIND[N[k][0]],n:N[k][1]};
