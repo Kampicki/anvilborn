@@ -130,7 +130,7 @@ export class Player{
     else if(this.state==='dead'){this.vel.multiplyScalar(1-5*dt);pose=sample('kneel',.5,base);r.root.rotation.x=damp(r.root.rotation.x,this.t>.7?1.45:0,4,dt);r.root.position.y=this.pos.y}
     else if(this.state==='down'){this.vel.x=damp(this.vel.x,0,7,dt);this.vel.z=damp(this.vel.z,0,7,dt);pose=sample('kneel',.5,base);pose.t=[(pose.t?.[0]||0)+.18+.03*Math.sin(this.t*2.1),0,0];k=9}
     else if(this.state==='pray'){this.vel.set(0,0,0);pose=sample('pray',clamp(this.t/1.6),base)}
-    else if(this.state==='still'){this.vel.set(0,0,0)}
+    else if(this.state==='still'){const q=this.sc;if(q?.v)this.vel.set(q.v[0],0,q.v[1]);else this.vel.set(0,0,0);if(q?.p){pose=q.p(base);k=q.k||9}}
     this.sprE=I.sprint;
     if(this.pull){const d=this.pull.pos.clone().sub(this.pos);d.y=0;const l=d.length();if(l<this.pull.r+1.3||this.pull.dead)this.pull=null;else this.vel.copy(d.multiplyScalar(17/l))}
     if(this.vy!==undefined){this.air=(this.air||0)+this.vy*dt;this.vy-=22*dt;if(this.air<=0){this.air=0;this.vy=undefined}}else if(this.state==='atk'&&this.mv.leap&&u>.62)this.air=0;
@@ -144,6 +144,7 @@ export class Player{
       if(this.rev){const v=this.rev;v.u-=dt*3.4;if(v.u<=.02||this.state!=='free'&&this.state!=='block')this.rev=null;else{const q=sample(v.c,v.u,base),w=clamp(v.u*5),sh=this.state==='block'&&!eq('shield')?.35:1;for(const n of['aR','fR','hR','t','hd'])if(pose[n])for(let i=0;i<3;i++)pose[n][i]=lerp(pose[n][i],q[n][i],w*sh);k=34}}}else{this.freeT=0;if(!pose.foot)r.bob=0}
     if(this.state==='roll'&&!this.back){const q=clamp(this.t/.45);pose=locomote(r,base,0,0,G.time);pose.t[0]=1;pose.lL[0]=-1.7;pose.lR[0]=-1.5;pose.sL[0]=1.9;pose.sR[0]=1.8;pose.aL[0]=-1;pose.aR[0]=-.9;pose.y=-.42*Math.sin(q*Math.PI);k=30;delete pose.h;r.j.h.rotation.x=q<1?q*TAU:0}
     else if(this.state==='roll')pose.y=-.12;
+    if(this.sc?.o&&this.state==='still')Object.assign(pose,this.sc.o);
     applyPose(r,pose,k,dt);r.root.position.set(this.pos.x,this.pos.y+(this.air||0),this.pos.z);if(this.state!=='dead'){const sn=this.state==='atk'&&this.mv.spin?clamp((this.t/this.dur-.18)/.56):0;r.root.rotation.set(0,this.yaw-(sn>0&&sn<1?sn*sn*(3-2*sn)*TAU*2:0),0)}
     r.mat.userData.u.uBlood.value=this.blood*.8;if(r.weapon?.material)r.weapon.material.userData.u.uBlood.value=Math.min(1,this.blood*1.5);this.blood=Math.max(0,this.blood-dt*.006);
   }
