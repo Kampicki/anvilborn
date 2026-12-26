@@ -17,7 +17,7 @@ export const BLESS=[
 export function install(G){G.blessN=k=>BLESS.find(b=>b.k===k)?.n||'';
   // premie: błogosławieństwa wyprawy i zwierzę
   G.stats=()=>{const s=stats(),b=G.bless||{},p=G.pet?G.pet.state!=='down'?G.pet.k:null:G.petOut?.k;if(b.dmg)s.dmg*=1.18;if(b.hp)s.hp+=35;if(b.sta)s.sta+=35;if(b.def)s.def+=30;if(b.spd){s.spd*=1.10;s.aspd*=1.10}if(b.leech)s.aff.leech=(s.aff.leech||0)+1;if(s.wt.rng&&s.w?.rn?.includes('rn_fire'))s.aff.burn=1;let c=b.crit?.12:0;if(p==='horse')s.sta+=20;if(p==='boar')s.def+=15;if(p==='bear')s.hp+=30;if(p==='drake')s.aff.burn=1;if(p==='wolf')c+=.08;if(c)s.wt={...s.wt,crit:(s.wt.crit||.06)+c};return s};
-  G.sparkK=()=>(G.bless?.loot?1.35:1)*(G.pet?.k==='hen'?1.2:1);G.flaskM=()=>2+up('flask')+(S.out?.herb||0)+(G.bless?.flask?2:0);
+  G.sparkK=()=>(G.bless?.loot?1.35:1)*(G.level?.aur?.k>.3?1.4:1)*(G.pet?.k==='hen'?1.2:1);G.flaskM=()=>2+up('flask')+(S.out?.herb||0)+(G.bless?.flask?2:0);
   G.restat=()=>{const P=G.player,h=P.hp/P.hpM;P.st=G.stats();P.st.wt.type_=P.wtype.type;P.hpM=P.st.hp;P.staM=P.st.sta;P.hp=Math.max(1,P.hpM*h);G.ui.hud()};
   /* zwierzę u boku */
   G.setPet=(x,z,yaw)=>{G.pet?.rm();G.pet=null;const p=active();if(!p||G.level.arena||G.level.name==='hall'||G.level.name==='crypt'||G.level.lo||G.level.name==='forge'||G.petLost===p.id&&!G.level.safe){G.restat();return}const l=G.level;needPet(p.k).then(()=>{if(G.level!==l||G.pet)return;G.pet=new Pet(G,p,x,z);if(yaw!==undefined)G.pet.yaw=yaw;for(let i=0;i<4;i++)l.bound(G.pet.pos,G.pet.K.r);G.restat()}).catch(e=>G.ui.note(e.message))};
