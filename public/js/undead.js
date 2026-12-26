@@ -1,10 +1,10 @@
 // Zjawa i Grabarz: mieszkańcy katakumb
 import {THREE,B,M,rng,lerp} from './util.js';
 import {assemble,buildTroll,buildSkel,stick} from './models.js';
-import {limb} from './world.js';
+import {limb} from './world.js';import {lite} from './stroje.js';
 import {blk,sheet,skullAt} from './kit.js';
 /* zjawa: przezroczysty kościotrup w całunie, dłonie jak szpony */
-export function buildGhost(v=0){const r=assemble('skel',(j,add)=>{for(const m of j.M)if(!m.mat.startsWith('helm'))add(m)},{ghost:1}),own=(b,to,p)=>{const m=new THREE.Mesh(b.geo(),r.mat);if(p)m.position.set(...p);r.j[to].add(m);r.own.push(m.geometry);return m},C=[0x9ab8c4,0x9ac4b4,0x8ab4d0][v]??0x9ab8c4;
+export function buildGhost(v=0){const r=lite(assemble('skel',(j,add)=>{for(const m of j.M)if(!m.mat.startsWith('helm'))add(m)},{ghost:1}),['bones','gear']),own=(b,to,p)=>{const m=new THREE.Mesh(b.geo(),r.mat);if(p)m.position.set(...p);r.j[to].add(m);r.own.push(m.geometry);return m},C=[0x9ab8c4,0x9ac4b4,0x8ab4d0][v]??0x9ab8c4;
   {const b=new B();sheet(b,C,(u,q)=>{const a=(u-.5)*Math.PI*2,w=Math.sin(a*7+1)*.02*q,R=lerp(.20,.36,q)+w;return[Math.sin(a)*R,.16-q*(1.02+.16*Math.sin(a*5)),Math.cos(a)*R*.8]},30,9,M.cloth);own(b,'h')}
   {const b=new B();sheet(b,C,(u,q)=>{const a=(u-.5)*Math.PI*1.55+Math.PI,R=lerp(.10,.26,Math.pow(q,.6));return[Math.sin(a)*R*1.1,.50-q*.44+.02*Math.sin(a*6),Math.cos(a)*R*.85]},24,6,M.cloth);own(b,'t')}
   {const b=new B();sheet(b,C,(u,q)=>{const a=(u-.5)*Math.PI*1.5+Math.PI,R=.150*Math.sin(.02+q*2.0);return[Math.sin(a)*R,.275-q*.36-.05*q*q,Math.cos(a)*R+.004]},20,7,M.cloth);for(const s of[-1,1])b.sph(0x9af0ff,.012,[s*.0305,.135,.074],[0,0,0],[.4,0,3.2,0],8);own(b,'hd')}

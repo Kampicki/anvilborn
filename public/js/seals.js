@@ -5,11 +5,11 @@ import {blk} from './kit.js';
 import {ring} from './open.js';
 import {S,mtl} from './data.js';
 import {Enemy,KIND,Pickup} from './enemies.js';
-import {buildHog} from './models.js';
+import {buildHog} from './models.js';import {nadzKit} from './ludki.js';
 import {sfxPlay as sfx} from './audio.js';
 const V=THREE.Vector3;
 /* nadzorca: mniejszy wieprz z kółkiem kluczy i łańcuchem bramy na piersi */
-const buildNad=()=>{const r=buildHog();r.scale=.70;r.mat.color.setHex(0xb8a89c);for(const m of new Set(r.skins.map(q=>q.material)))if(m!==r.mat)m.color?.multiply(new THREE.Color(.78,.62,.56));const b=new B();for(let i=0;i<15;i++){const t=i/14,a=-1+t*2;b.tor(0x6a5f54,.062,.020,[a*.40,.56-.62*t,.40+.16*Math.cos(a*1.5)],[.3,i%2*1.4,.9],M.rust)}b.tor(0x9a7a3a,.13,.018,[.44,-.10,.42],[0,.4,0],M.metal);for(let i=0;i<4;i++)b.box(0x9a7a3a,.03,.17,.02,[.38+i*.04,-.27,.45],[0,0,(i-1.5)*.22],M.metal);const m=new THREE.Mesh(b.geo(),r.mat);m.castShadow=true;r.j.t.add(m);(r.own??=[]).push(m.geometry);return r};
+const buildNad=()=>{const r=buildHog();r.scale=.70;r.mat.color.setHex(0xb8a89c);for(const m of new Set(r.skins.map(q=>q.material)))if(m!==r.mat)m.color?.multiply(new THREE.Color(.78,.62,.56));const b=new B();for(let i=0;i<15;i++){const t=i/14,a=-1+t*2;b.tor(0x6a5f54,.062,.020,[a*.40,.56-.62*t,.40+.16*Math.cos(a*1.5)],[.3,i%2*1.4,.9],M.rust)}b.tor(0x9a7a3a,.13,.018,[.44,-.10,.42],[0,.4,0],M.metal);for(let i=0;i<4;i++)b.box(0x9a7a3a,.03,.17,.02,[.38+i*.04,-.27,.45],[0,0,(i-1.5)*.22],M.metal);const m=new THREE.Mesh(b.geo(),r.mat);m.castShadow=true;r.j.t.add(m);(r.own??=[]).push(m.geometry);return nadzKit(r)};
 KIND.nadz={n:'Nadzorca Rzeźni',mk:buildNad,hp:175,dmg:20,spd:3.0,r:.80,poise:80,base:'hog',sp:16,elite:1,near:3,drop:[['ore',1],['ore',1],['ore2',1],['hide',1],['hide',1],['fang',1],['fang',.6],['coal',1],['shard',1]],atk:[{c:'slashR',d:1.45,h:.5,rg:2.5,a:1.25,lg:4,big:1,nx:'slashL'},{c:'over',d:1.7,h:.55,rg:2.8,a:.7,lg:5,m:1.3,big:1,slam:1},{ch:1,rg:13,mn:4.5}],snd:'grunt'};
 const needZ=wp=>wp===3?[2]:wp===2?[1,2]:[0,1,2],TXT=[{t:'warden',n:'Nadzorca: trzyma łańcuch bramy',g:'Pokonaj nadzorców, żeby zerwać łańcuchy bramy',k:'Brama Rzeźni skuta łańcuchami: zostało',ok:'Łańcuch pękł',ok2:'Brama Rzeźni stoi otworem'},null,{t:'znicz',n:'Znicz: gasi pieczęć na wrotach',g:'Zapal znicze królów, żeby zgasić pieczęcie na wrotach',k:'Wrota trzymają pieczęcie: zostało',ok:'Znicz zapłonął',ok2:'Wrota Sali bez Grobu stoją otworem'}];
 export function install(G){
