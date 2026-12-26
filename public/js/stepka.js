@@ -33,12 +33,14 @@ export const rope=(b,a,e,sag=.4,r=.018,c=ROPE,n=6)=>tube(b,c,Array.from({length:
 export const coil=(b,x,y,z,R=.3,n=4,r=.028,c=ROPE)=>{for(let k=0;k<n;k++)for(let j=0;j<2+(k<2);j++)b.tor(c,R-j*r*1.9-.01*(k%2),r,[x+.01*(k%3),y+r+k*r*1.7,z-.008*(k%2)],[Math.PI/2,0,k],M.cloth)};
 // sieć rozpięta na płachcie f(u,v)
 export const net=(b,f,nu,nv,r=.007,c=0x8a7a58)=>{for(let i=0;i<=nu;i++)for(let j=0;j<nv;j++){const a=f(i/nu+(j%2)*.5/nu,j/nv),e=f(i/nu+((j+1)%2)*.5/nu,(j+1)/nv),d=f(i/nu+(j%2?1:0)/nu-(j%2?0:.0)/nu,(j+1)/nv);limb(b,c,a,e,r,r,M.cloth,3);if(j%2?i<nu:i>0)limb(b,c,a,j%2?d:f((i-.5)/nu,(j+1)/nv),r,r,M.cloth,3)}};
+// ogniwo łańcucha i szczelina klepki: tanie bryły, bo jest ich dużo
+const LK={};export const link=(b,c,R,r,p,ro,m=M.rust)=>b.put(LK[R+'_'+r]??=new THREE.TorusGeometry(R,r,4,9),c,p,ro,[1,1,1],m);const BX=new THREE.BoxGeometry(1,1,1);export const seam=(b,c,w,h,d,p,ro)=>b.put(BX,c,p,ro,[w,h,d],M.cloth);
 /* ---------- latarnia okrętowa ---------- */
-export function lantern(b,x,y,z,k=1,c=0xffb45a,chain=0,gl=3.4){const P=(a,h,e)=>[x+a*k,y+h*k,z+e*k],me=[.38,.85,0,6];for(let i=0;i<chain/.055;i++)b.tor(0x3a3430,.030,.008,[x,y+.40*k+.03+i*.055,z],[0,i%2*1.57,0],M.rust);b.cyl(0x7a5a30,.02*k,.19*k,.15*k,P(0,.27,0),[0,0,0],me,10);b.sph(0x8a6a38,.04*k,P(0,.36,0),[0,0,0],me,8);b.cyl(0x7a5a30,.17*k,.20*k,.06*k,P(0,-.16,0),[0,0,0],me,10);b.cyl(0x5a4224,.12*k,.16*k,.03*k,P(0,-.20,0),[0,0,0],me,10);for(let i=0;i<5;i++){const a=i*TAU/5;b.cyl(0x7a5a30,.010*k,.010*k,.34*k,P(Math.cos(a)*.155,.03,Math.sin(a)*.155),[0,0,0],me,5)}b.tor(0x7a5a30,.158*k,.010*k,P(0,.05,0),[Math.PI/2,0,0],me);b.sph(c,[.075*k,.125*k,.075*k],P(0,.0,0),[0,0,0],[.5,0,gl,0],10);b.sph(0xfff0c8,[.034*k,.07*k,.034*k],P(0,-.01,0),[0,0,0],[.5,0,gl*2.2,0],8)}
+export function lantern(b,x,y,z,k=1,c=0xffb45a,chain=0,gl=3.4){const P=(a,h,e)=>[x+a*k,y+h*k,z+e*k],me=[.38,.85,0,6];for(let i=0;i<chain/.055;i++)link(b,0x3a3430,.030,.008,[x,y+.40*k+.03+i*.055,z],[0,i%2*1.57,0]);b.cyl(0x7a5a30,.02*k,.19*k,.15*k,P(0,.27,0),[0,0,0],me,10);b.sph(0x8a6a38,.04*k,P(0,.36,0),[0,0,0],me,8);b.cyl(0x7a5a30,.17*k,.20*k,.06*k,P(0,-.16,0),[0,0,0],me,10);b.cyl(0x5a4224,.12*k,.16*k,.03*k,P(0,-.20,0),[0,0,0],me,10);for(let i=0;i<5;i++){const a=i*TAU/5;b.cyl(0x7a5a30,.010*k,.010*k,.34*k,P(Math.cos(a)*.155,.03,Math.sin(a)*.155),[0,0,0],me,5)}b.tor(0x7a5a30,.158*k,.010*k,P(0,.05,0),[Math.PI/2,0,0],me);b.sph(c,[.075*k,.125*k,.075*k],P(0,.0,0),[0,0,0],[.5,0,gl,0],10);b.sph(0xfff0c8,[.034*k,.07*k,.034*k],P(0,-.01,0),[0,0,0],[.5,0,gl*2.2,0],8)}
 /* ---------- beczka, skrzynka ---------- */
-export const keg=(b,x,y,z,r=.34,h=.9,o={})=>{const q=new B(),c=o.c||0x6a4a30,n=14;q.lathe(c,[[r*.84,0],[r*.95,h*.2],[r,h*.5],[r*.95,h*.8],[r*.84,h]],1,[0,0,0],[0,0,0],M.wood,0,20);for(let i=0;i<n;i++){const a=i/n*TAU;q.box(0x2a1c12,.010,h*.98,.012,[Math.cos(a)*r*.955,h/2,Math.sin(a)*r*.955],[0,-a,0],M.cloth)}for(const y1 of[.08,.30,.70,.92])q.tor(0x4a423c,r*(y1>.2&&y1<.8?.985:.885),.019,[0,h*y1,0],[Math.PI/2,0,0],M.rust);q.cyl(c,r*.82,r*.82,.03,[0,h-.03,0],[0,0,0],M.wood,16);const m=new THREE.Matrix4().compose(new V3(x,y,z),new THREE.Quaternion().setFromEuler(new THREE.Euler(o.rx||0,o.ry||0,o.rz||0,'YXZ')),new V3(1,1,1));for(const g of q.g){g.applyMatrix4(m);b.g.push(g)}};
+export const keg=(b,x,y,z,r=.34,h=.9,o={})=>{const q=new B(),c=o.c||0x6a4a30,n=14;q.lathe(c,[[r*.84,0],[r*.95,h*.2],[r,h*.5],[r*.95,h*.8],[r*.84,h]],1,[0,0,0],[0,0,0],M.wood,0,20);for(let i=0;i<n;i++){const a=i/n*TAU;seam(q,0x2a1c12,.010,h*.98,.012,[Math.cos(a)*r*.955,h/2,Math.sin(a)*r*.955],[0,-a,0])}for(const y1 of[.08,.30,.70,.92])q.tor(0x4a423c,r*(y1>.2&&y1<.8?.985:.885),.019,[0,h*y1,0],[Math.PI/2,0,0],M.rust);q.cyl(c,r*.82,r*.82,.03,[0,h-.03,0],[0,0,0],M.wood,16);const m=new THREE.Matrix4().compose(new V3(x,y,z),new THREE.Quaternion().setFromEuler(new THREE.Euler(o.rx||0,o.ry||0,o.rz||0,'YXZ')),new V3(1,1,1));for(const g of q.g){g.applyMatrix4(m);b.g.push(g)}};
 // szron i lód: czapa śniegu na przedmiocie i sople
-export const ICEM=[.10,.05,.10,0],SNOWM=[.9,0,.03,2.2],SNOWC=0xdfeaf2;
+export const ICEM=[.10,.05,.10,0],SNOWM=[.86,0,.05,0],SNOWC=0xdfeaf2;
 export const icicle=(b,x,y,z,l,r=.05,c=0x9fd8e4)=>{b.cone(c,r,l,[x,y-l/2,z],[Math.PI,0,0],ICEM,7);b.cone(c,r*.6,l*.55,[x+r*1.3,y-l*.27,z+r*.5],[Math.PI,0,0],ICEM,6)};
 /* ---------- zorza ---------- */
 export const SUNP=new V3(-.40,.115,-.91).normalize();
@@ -77,13 +79,16 @@ uniform vec4 uLm[ILMP];uniform vec3 uLc[ILMP];uniform float uHk;
 ${AUR}
 float iro,isn,icr;vec3 ive,iwn;
 float h21(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5);}
-float crk(vec2 p,float w){vec2 q=p+1.1*vec2(a3(vec3(p*.55,1.)),a3(vec3(p*.55,9.)));float a=abs(a3(vec3(q*.42,4.))-.5),b=abs(a3(vec3(q*.95+9.,2.))-.5);return max(smoothstep(w,0.,a),.6*smoothstep(w*1.3,0.,b)*step(.42,a3(vec3(p*.21,6.))));}
+// pęknięcia: krawędzie nierównych pól, miejscami urwane
+float vor(vec2 p){vec2 g=floor(p),f=fract(p);float a=9.,b=9.;for(int j=-1;j<=1;j++)for(int i=-1;i<=1;i++){vec2 o=vec2(float(i),float(j)),h=vec2(h21(g+o),h21(g+o+31.7)),r=o+h-f;float d=dot(r,r);if(d<a){b=a;a=d;}else if(d<b)b=d;}return sqrt(b)-sqrt(a);}
+float crk(vec2 p,float w){vec2 q=p+.34*vec2(a3(vec3(p*1.9,1.)),a3(vec3(p*1.9,9.)))+.10*vec2(a3(vec3(p*7.,3.)),a3(vec3(p*7.,5.)));float a=vor(q*.30),b=vor(q*.85+9.),m=a3(vec3(p*.24,6.)),n=a3(vec3(p*.5+7.,2.));return max(smoothstep(w*1.7,0.,a)*smoothstep(.34,.50,m),.55*smoothstep(w*1.6,0.,b)*smoothstep(.55,.66,n));}
 float fsh(vec2 p,float ph){p.y+=.10*sin(p.x*5.-t*7.+ph)*smoothstep(.25,-.9,p.x);float b=length(p*vec2(1.,2.9+1.4*max(-p.x,0.)))-.36;vec2 q=p+vec2(.46,0.);float tl=max(abs(q.y)*1.1+q.x*.9-.02,-q.x-.20);return min(b,tl);}`)
     .replace('#include <color_fragment>',`#include <color_fragment>
 {vec3 V=normalize(cameraPosition-iw);vec2 pr=V.xz/max(V.y,.16)*.72;vec2 P=iw.xz;float sn=0.,fr=0.;vec3 w=iw;${o.SN||''}
  isn=clamp(sn,0.,1.);float dk=a3(vec3(P*.16,3.));
  // głębia: im dalej w dół, tym ciemniej i bardziej turkusowo
  vec3 c=mix(vec3(.0025,.020,.032),vec3(.006,.085,.105),smoothstep(.25,.75,a3(vec3((P-pr*2.2)*.22,t*.02))*.7+dk*.3));
+ float dkf=0.;
  // pęknięcia jako pionowe tafle w głąb
  float ck=0.;for(int i=0;i<4;i++){float d=float(i)*.11;ck=max(ck,crk(P-pr*d,.013+.004*float(i))*(1.-float(i)*.24));}
  c+=vec3(.16,.42,.47)*ck*.36;float c0=crk(P,.010);icr=c0;
@@ -92,8 +97,8 @@ float fsh(vec2 p,float ph){p.y+=.10*sin(p.x*5.-t*7.+ph)*smoothstep(.25,-.9,p.x);
  c+=vec3(.20,.42,.46)*bb*.32;
  #ifdef IFISH
  // ryby pod lodem i wielki cień, który co jakiś czas przepływa
- {vec2 Q=P-pr*1.5;float fd=1e3,sl=0.;for(int i=0;i<IFISH;i++){float f=float(i),a=t*(.10+.035*h21(vec2(f,2.)))*(mod(f,2.)<.5?1.:-1.)+f*2.4,R=1.8+3.6*h21(vec2(f,5.));vec2 ce=vec2(sin(a)*R,cos(a*1.0)*R*1.9-3.)+vec2(1.2*sin(a*2.3+f),.9*cos(a*1.7));float a2=a+.02;vec2 c2=vec2(sin(a2)*R,cos(a2)*R*1.9-3.)+vec2(1.2*sin(a2*2.3+f),.9*cos(a2*1.7));vec2 dr=normalize(c2-ce)*(mod(f,2.)<.5?1.:-1.),q=Q-ce;q=vec2(dot(q,dr),dot(q,vec2(-dr.y,dr.x)))/(.62+.5*h21(vec2(f,9.)));float e=fsh(q,f*3.);fd=min(fd,e);sl=max(sl,smoothstep(.02,-.05,e)*smoothstep(.10,.0,abs(q.y-.04))*(.5+.5*sin(t*3.+f*2.+q.x*6.)));}
-  c*=1.-.86*smoothstep(.05,-.05,fd);c+=vec3(.05,.22,.24)*sl*.55;}
+ {vec2 Q=P-pr*.95;float fd=1e3,sl=0.;for(int i=0;i<IFISH;i++){float f=float(i),a=t*(.10+.035*h21(vec2(f,2.)))*(mod(f,2.)<.5?1.:-1.)+f*2.4,R=1.6+3.0*h21(vec2(f,5.));vec2 ce=vec2(sin(a)*R,cos(a*1.0)*R*1.9-3.)+vec2(1.2*sin(a*2.3+f),.9*cos(a*1.7));float a2=a+.02;vec2 c2=vec2(sin(a2)*R,cos(a2)*R*1.9-3.)+vec2(1.2*sin(a2*2.3+f),.9*cos(a2*1.7));vec2 dr=normalize(c2-ce)*(mod(f,2.)<.5?1.:-1.),q=Q-ce;q=vec2(dot(q,dr),dot(q,vec2(-dr.y,dr.x)))/(1.0+.75*h21(vec2(f,9.)));float e=fsh(q,f*3.);fd=min(fd,e);sl=max(sl,smoothstep(.02,-.05,e)*smoothstep(.10,.0,abs(q.y-.04))*(.5+.5*sin(t*3.+f*2.+q.x*6.)));}
+  c*=1.-.86*smoothstep(.05,-.05,fd);c+=vec3(.35,.75,.70)*sl*.5;dkf=smoothstep(.05,-.05,fd);}
  #endif
  {vec2 Q=P-pr*3.6-uSh.xy;float L=1.;Q=vec2(dot(Q,vec2(cos(uSh.z),sin(uSh.z))),dot(Q,vec2(-sin(uSh.z),cos(uSh.z))));Q.y+=.8*sin(Q.x*.35-t*.9)*smoothstep(3.,-7.,Q.x);float wd=1.75*smoothstep(-9.5,1.5,Q.x)*smoothstep(6.2,3.4,Q.x)+.12;float e=max(abs(Q.y)-wd,abs(Q.x+1.2)-8.3);float fn=max(abs(Q.x-1.1-abs(Q.y)*-.45)-.65,abs(Q.y)-3.6);float tl=max(abs(Q.x+9.2+abs(Q.y)*.5)-.5,abs(Q.y)-2.1);e=min(e,min(fn,tl));c*=1.-uSh.w*.93*smoothstep(.55,-.55,e);c+=uSh.w*vec3(.02,.20,.20)*smoothstep(.9,.0,abs(e))*.35;}
  // przeręble: ciemna woda
@@ -102,7 +107,7 @@ float fsh(vec2 p,float ph){p.y+=.10*sin(p.x*5.-t*7.+ph)*smoothstep(.25,-.9,p.x);
  vec3 sc=vec3(.60,.71,.80)*(.80+.40*a3(vec3(P*2.3,5.)));float gr=a3(vec3(P*9.,1.));isn=smoothstep(.18,.82,isn+(gr-.5)*.30*step(.01,isn)*step(isn,.99));fr=clamp(fr,0.,1.)*(1.-isn)*(1.-ho);
  // rysy od płóz i nóg
  float scr=smoothstep(.985,1.,a3(vec3(P.x*31.+P.y*7.,P.y*2.2-P.x*.7,3.)))*.5;c+=vec3(.10,.17,.19)*(scr*.6+fr*(.45+.55*gr)*1.1);c+=vec3(.30,.55,.60)*c0*.22;
- diffuseColor.rgb=mix(c*.8+vec3(.012,.022,.026),sc,isn);ive=(c*1.15+uGl*(.05+.10*dk))*(1.-isn);
+ fr*=1.-.75*dkf;diffuseColor.rgb=mix(c*.52+vec3(.008,.016,.020)*(1.-dkf),sc,isn);ive=(c*1.15+uGl*(.05+.10*dk))*(1.-isn);
  iro=mix(mix(.055+.10*a3(vec3(P*1.1,8.))+.35*c0,.42,fr*.8),.92,isn);iro=mix(iro,.03,ho);
  // drobne falowanie tafli
  vec2 e2=vec2(.03,0.);float s1=mix(1.1,3.4,ho),n0=a3(vec3(P*s1,8.+ho*t*1.2)),n1=a3(vec3((P+e2.xy)*s1,8.+ho*t*1.2)),n2=a3(vec3((P+e2.yx)*s1,8.+ho*t*1.2));float sg=mix(.010,.05,ho)+.09*isn;float g0=isn*a3(vec3(P*1.7,2.)),g1=isn*a3(vec3((P+e2.xy)*1.7,2.)),g2=isn*a3(vec3((P+e2.yx)*1.7,2.));iwn=normalize(vec3(-(n1-n0)*sg/.03-(g1-g0)*.12/.03,1.,-(n2-n0)*sg/.03-(g2-g0)*.12/.03));}`)
@@ -113,7 +118,7 @@ float fsh(vec2 p,float ph){p.y+=.10*sin(p.x*5.-t*7.+ph)*smoothstep(.25,-.9,p.x);
       #endif
       #ifdef ILMP
       // odbicia lamp i paleniska: jak blisko źródła przechodzi odbity promień
-      {vec3 r=normalize(reflect(-V,normalize(N*vec3(2.2,1.,2.2))));r.y=abs(r.y);float g=(.10+.9*pow(1.-clamp(dot(V,N),0.,1.),3.))*(1.-isn)*(1.-.6*smoothstep(.2,.6,iro));for(int i=0;i<ILMP;i++){vec3 d=uLm[i].xyz-iw;float a=dot(d,r);if(a>0.){float q=length(d-r*a);totalEmissiveRadiance+=uLc[i]*g*(exp(-q*q*uLm[i].w)*2.6+exp(-q*1.6)*.10)*(i==0?1.+uHk:1.);}}
+      {vec3 r=normalize(reflect(-V,normalize(N*vec3(2.2,1.,2.2))));r.y=abs(r.y);float g=(.10+.9*pow(1.-clamp(dot(V,N),0.,1.),3.))*(1.-isn)*(1.-.6*smoothstep(.2,.6,iro));for(int i=0;i<ILMP;i++){vec3 d=uLm[i].xyz-iw;float a=dot(d,r);if(a>0.){float q=length(d-r*a);totalEmissiveRadiance+=uLc[i]*g*(exp(-q*q*uLm[i].w)*2.4+exp(-q*2.2)*.05)*(i==0?1.+uHk:1.);}}
        float up=a3(vec3(iw.x+r.x/max(r.y,.08)*3.5,1.,iw.z+r.z/max(r.y,.08)*3.5)*vec3(.35,1.,1.1));totalEmissiveRadiance+=vec3(.030,.022,.016)*up*g*2.;}
       #endif
       }`)
