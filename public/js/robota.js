@@ -1,3 +1,4 @@
+import {isMetal} from './data.js';
 // Decyzje kowala podczas pracy: co wybierzesz, to zobaczysz na broni i poczujesz w walce
 const BLD=['sword','great','dagger','rapier','saber','spear','cleaver'],BLUNT=['mace','hammer','wyrm'],ROD=['wand','staff'];
 const fam=t=>BLD.includes(t)?'b':t==='bow'?'l':ROD.includes(t)?'r':'g';
@@ -17,7 +18,7 @@ const GP={dmg:'M4 20l3-3m-2-1l3 3M7 17L18 6l2-2-1 4L9 18z',reach:'M3 12h17m-4-4l
 const GN={dmg:'Obrażenia',reach:'Zasięg',spd:'Szybkość',poise:'Siła uderzenia',sta:'Wytrzymałość ręki',crit:'Krytyczne ciosy',bleed:'Krwawienie'};
 export const gly=(e,min=.02)=>{const L=Object.entries(e).map(([k,v])=>[k,k==='sta'?-v:v]).filter(([,v])=>Math.abs(v)>=min).sort((a,b)=>b[1]-a[1]);return L.length?`<div class="gly">${L.map(([k,v])=>{const a=Math.abs(v),n=a<.07?1:a<.15?2:3,t=`${GN[k]} ${v>0?'+':'−'}${Math.round(a*100)}%`;return`<span class="${v>0?'gu':'gd'}" title="${t}" aria-label="${t}"><svg viewBox="0 0 24 24"><path d="${GP[k]}"/></svg><i>${'<u></u>'.repeat(n)}</i></span>`}).join('')}</div>`:''};
 // hartowanie i wykończenie dobiera sam kowal: każda sztuka wychodzi trochę inna
-export const autoMk=it=>{const k=it.mk,t=it.type;if(!k||!(it.tier<5&&MEL.includes(t)))return;const R=n=>{k.r=((k.r||k.sd||1)*16807+11)%2147483647;return k.r%n};k.quen??=['wod','olj','krw'][R(3)];k.edge??=(BLUNT.includes(t)?['kol','ryf','gla']:['brz','zab','sur'])[R(3)];delete k.r};
+export const autoMk=it=>{const k=it.mk,t=it.type;if(!k||!(isMetal(it.tier)&&MEL.includes(t)))return;const R=n=>{k.r=((k.r||k.sd||1)*16807+11)%2147483647;return k.r%n};k.quen??=['wod','olj','krw'][R(3)];k.edge??=(BLUNT.includes(t)?['kol','ryf','gla']:['brz','zab','sur'])[R(3)];delete k.r};
 const LAB={dmg:'obrażeń',reach:'zasięgu',spd:'szybkości',poise:'łamania postawy',sta:'zużycia kondycji',crit:'szansy na krytyka',bleed:'szansy na krwawienie'};
 export const effText=e=>Object.entries(e).map(([k,v])=>`${v>0?'+':'−'}${Math.round(Math.abs(v)*100)}% ${LAB[k]}`).join(', ');
 // suma decyzji i jakości etapów
@@ -26,5 +27,5 @@ const WQ=['krzywo','nierówno','porządnie','równo','bezbłędnie'];
 export const mkLines=i=>{const k=i.mk;if(!k)return[];const v=k.v||[2,2,2],w={form:v[0],quen:v[1],edge:v[2]};return Object.keys(NAMEK).filter(q=>k[q]).map(q=>[NAMEK[q],optOf(q,k[q],i.type).n,w[q]===undefined?'':WQ[w[q]]])};
 const MEL=['sword','great','dagger','rapier','saber','axe','gaxe','halberd','scythe','spear','cleaver','mace','hammer','wyrm'];
 // wplata wybory w kolejność pracy
-export const withPicks=(q,it)=>{const t=it.type,metal=it.tier<5&&MEL.includes(t),L=[...q];if(metal&&!L.includes('quench')){const g=L.findIndex(x=>/^grind/.test(x));L.splice(g<0?L.length:g,0,'quench')}
+export const withPicks=(q,it)=>{const t=it.type,metal=isMetal(it.tier)&&MEL.includes(t),L=[...q];if(metal&&!L.includes('quench')){const g=L.findIndex(x=>/^grind/.test(x));L.splice(g<0?L.length:g,0,'quench')}
   const f=L.findIndex(x=>/^(hammer|draw|charge|pour|bend|carve)/.test(x));L.splice(f<0?0:f,0,'p_form');L.push('p_fit');return L};

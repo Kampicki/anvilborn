@@ -29,7 +29,7 @@ export class Door{
   rig(to,m){const g=this.G.player.rig.root;this.sv={p:g.parent,o:g.position.clone(),y:g.rotation.y};to.scene.add(g);g.position.applyMatrix4(m);g.rotation.y+=Math.PI}
   back(){const g=this.G.player.rig.root,s=this.sv;s.p.add(g);g.position.copy(s.o);g.rotation.y=s.y}
   // zwraca, którą scenę i z jakiej kamery rysować jako główną
-  render(r,cam,sz,sh,LOOK){const G=this.G,L=G.level,X=L.name==='forge'?this.O:this.F,T=L.name==='forge'?F2O:O2F,use=(l,k)=>{G.look(l.name)};cam.updateMatrixWorld();if(X.aim){// słońce na podwórzu celuje tam, gdzie będzie po przejściu progu
+  render(r,cam,sz,sh,LOOK){const LK=l=>typeof l.look==='object'?l.look:LOOK[l.look||l.name];const G=this.G,L=G.level,X=L.name==='forge'?this.O:this.F,T=L.name==='forge'?F2O:O2F,use=(l,k)=>{G.look(l.look||l.name)};cam.updateMatrixWorld();if(X.aim){// słońce na podwórzu celuje tam, gdzie będzie po przejściu progu
       const w=W.cd,p=this.pm.copy(G.player.pos).applyMatrix4(T);p.y=0;w.negate();X.aim(p);w.negate()}const cs=this.side(L,cam.position.z),thru=cs>0&&(L.name==='forge'||Math.abs(cam.position.x)<9.4);
     let main=L,other=X,mc=cam;if(thru){main=X;other=L;mc=this.cm;mc.matrixWorld.multiplyMatrices(T,cam.matrixWorld);mc.matrixWorldInverse.copy(mc.matrixWorld).invert();mc.projectionMatrix.copy(cam.projectionMatrix);mc.projectionMatrixInverse.copy(cam.projectionMatrixInverse)}
     // światło idące za graczem świeci po obu stronach progu
@@ -42,12 +42,12 @@ export class Door{
       if(bad)b=[-1,-1,1,1];b=b.map(e=>clamp(e,-1,1));vis=b[2]-b[0]>.002&&b[3]-b[1]>.002;const camZ=mc.matrixWorld.elements[14];if(vis&&camZ<z){const W=sz.width,H=sz.height;if(this.rt.width!==W||this.rt.height!==H)this.rt.setSize(W,H);this.mat.uniforms.s.value.set(W,H);
         const Tm=main.name==='forge'?F2O:O2F,c=this.cb;if(thru)c.matrixWorld.copy(cam.matrixWorld);else c.matrixWorld.multiplyMatrices(Tm,mc.matrixWorld);c.matrixWorldInverse.copy(c.matrixWorld).invert();c.projectionMatrix.copy(mc.projectionMatrix);this.clip(c,other.name==='forge'?PF:PO,-1);
         const x0=Math.floor((b[0]*.5+.5)*W)-2,y0=Math.floor((b[1]*.5+.5)*H)-2;this.rt.scissorTest=true;this.rt.scissor.set(Math.max(0,x0),Math.max(0,y0),Math.min(W,Math.ceil((b[2]-b[0])*.5*W)+4),Math.min(H,Math.ceil((b[3]-b[1])*.5*H)+4));
-        const own=other===L,tk=!own&&near;if(tk)this.rig(other,T);use(other);r.shadowMap.needsUpdate=sh&&(this.fresh||near||own||(this.fr=(this.fr||0)+1)%4===0);this.fresh=0;r.setRenderTarget(this.rt);r.clear();r.render(other.scene,c);if(tk)this.back();this.mat.uniforms.k.value=LOOK[other.name].ex/LOOK[main.name].ex;main.dq.visible=true}}
+        const own=other===L,tk=!own&&near;if(tk)this.rig(other,T);use(other);r.shadowMap.needsUpdate=sh&&(this.fresh||near||own||(this.fr=(this.fr||0)+1)%4===0);this.fresh=0;r.setRenderTarget(this.rt);r.clear();r.render(other.scene,c);if(tk)this.back();this.mat.uniforms.k.value=LK(other).ex/LK(main).ex;main.dq.visible=true}}
     use(main);this.mv=null;if(main!==L&&near){this.rig(main,T);this.mv=1}return{scene:main.scene,cam:mc,name:main.name}}
   // przy wczytywaniu rysuje próg z obu stron, żeby pierwsze otwarcie drzwi nie przycięło gry
   warm(r,LOOK){if(!this.on)return;const G=this.G,P=G.player,g=P.rig.root,p0=P.pos.clone(),q0=g.position.clone(),a0=this.a,c=new THREE.PerspectiveCamera(75,1.6,.08,700),t=new THREE.WebGLRenderTarget(64,40,{type:THREE.HalfFloatType,samples:2}),F=G.level.name==='forge';this.a=1;P.pos.set(0,0,F?9.6:6.9);g.position.copy(P.pos);
     for(const[z,y]of F?[[5.2,12],[14.2,8]]:[[2.6,9],[12,4]]){c.position.set(0,2.4,z);c.lookAt(0,1.3,y);c.updateMatrixWorld();this.fresh=1;const q=this.render(r,c,{width:64,height:40},true,LOOK);q.scene.add(G.fx.group);r.shadowMap.needsUpdate=true;r.setRenderTarget(t);r.render(q.scene,q.cam);this.done()}
-    G.level.scene.add(G.fx.group);r.setRenderTarget(null);t.dispose();for(const q of r.info.programs)if(!q.kp){q.kp=1;q.usedTimes++}this.a=a0;P.pos.copy(p0);g.position.copy(q0);G.look(G.level.name)}
+    G.level.scene.add(G.fx.group);r.setRenderTarget(null);t.dispose();for(const q of r.info.programs)if(!q.kp){q.kp=1;q.usedTimes++}this.a=a0;P.pos.copy(p0);g.position.copy(q0);G.look(G.level.look||G.level.name)}
   done(){if(this.mv){this.back();this.mv=null}}
   /* ramię kamery na podwórzu: do środka tylko przez otwarte drzwi, nigdy przez ścianę */
   yardCam(){let ck=null,cv=0,cap=16;const F=()=>this.F,okk=(x,z)=>{const w=Math.abs(x);if(z<6.45||w>19.4)return 1;if(z<8.75)return w<1.12?2:(w>9.4&&z<10)?1:0;if(z<PO+PF-7.2+7.2+.0&&w<1.12&&z<PO+PF-8.6)return 2;if(w>9.4)return z<9.9?1:0;return z<PO+PF+6.6?2:0};

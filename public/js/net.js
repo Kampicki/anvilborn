@@ -1,7 +1,7 @@
 // Wspólna wyprawa: pokój, gracze, potwory i bossowie. Jedna osoba (ta, która ruszyła pierwsza) prowadzi potwory,
 // reszta widzi ich kopie. Każdy sam liczy, czy cios trafił w jego postać, więc uniki i parady działają od razu.
 import {THREE,damp,dampAng,clamp,rnd,TAU} from './util.js';
-import {S,save,eq,hold,TYPES,SETS,CHARS,MAPS,PATHS,KEYS} from './data.js';
+import {S,save,eq,hold,TYPES,SETS,CHARS,MAPS,PATHS,KEYS,PROTO} from './data.js';
 import {Enemy,KIND} from './enemies.js';
 import {buildPlayer,needPlayer,glowOf} from './models.js';
 import {applyPose} from './anim.js';
@@ -18,9 +18,9 @@ const BST={isKowal:['walk','rage','combo','upper','slam','stomp','fan','flail','
 const CODE='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 /* cudze dane: przechodzi tylko to, co gra zna */
 const LEN={dl:1,sz:1,le:1},one=(v,L,d)=>L.includes(v)?v:d;
-const cleanItem=i=>{if(!i||typeof i!=='object'||!own(TYPES,i.type))return null;const o={id:0,type:i.type,tier:int(i.tier,0,9),q:int(i.q,1,4,1),plus:0};if(typeof i.s==='string'&&own(SETS,i.s))o.s=i.s;if(i.d!==undefined)o.d=int(i.d,0,30);if(i.mk&&typeof i.mk==='object'){const m={};for(const k of['form','quen','edge','fit'])if(typeof i.mk[k]==='string'&&/^[a-z]{2,4}$/.test(i.mk[k]))m[k]=i.mk[k];if(m.form&&!LEN[m.form])delete m.form;if(m.fit&&!['ryc','skr','kos','zak','prz'].includes(m.fit))delete m.fit;if(m.quen&&!['wod','olj','krw'].includes(m.quen))delete m.quen;if(Array.isArray(i.mk.v))m.v=[0,1,2].map(n=>num(i.mk.v[n],0,4,2));m.sd=int(i.mk.sd,1,1e6,1);o.mk=m}return o};
+const cleanItem=i=>{if(!i||typeof i!=='object'||!own(TYPES,i.type))return null;const o={id:0,type:i.type,tier:int(i.tier,0,12),q:int(i.q,1,4,1),plus:0};if(typeof i.s==='string'&&own(SETS,i.s))o.s=i.s;if(i.d!==undefined)o.d=int(i.d,0,30);if(i.mk&&typeof i.mk==='object'){const m={};for(const k of['form','quen','edge','fit'])if(typeof i.mk[k]==='string'&&/^[a-z]{2,4}$/.test(i.mk[k]))m[k]=i.mk[k];if(m.form&&!LEN[m.form])delete m.form;if(m.fit&&!['ryc','skr','kos','zak','prz'].includes(m.fit))delete m.fit;if(m.quen&&!['wod','olj','krw'].includes(m.quen))delete m.quen;if(Array.isArray(i.mk.v))m.v=[0,1,2].map(n=>num(i.mk.v[n],0,4,2));m.sd=int(i.mk.sd,1,1e6,1);o.mk=m}return o};
 const cleanLook=l=>{const o=defLook();if(!l||typeof l!=='object')return o;const F=(k,L)=>{o[k]=one(l[k],L.map(q=>q[0]),o[k])},C=k=>{o[k]=int(l[k],0,0xffffff,o[k])};F('b',BODY);F('sk',SKINS);F('ht',HAIRS);F('bd',BEARDS);F('eye',EYES);F('mark',MARKS);o.brow=one(l.brow,['eyebrow001','eyebrow010'],o.brow);o.tone=int(l.tone,0,TONES.length-1,1);for(const k of['hair','mc','shirt','pants'])C(k);o.h=num(l.h,-1,1);o.w=num(l.w,-1,1);if(l.m&&typeof l.m==='object')for(const[k]of FACE)if(own(l.m,k))o.m[k]=num(l.m[k],-1.2,1.2);return o};
-const cleanRun=c=>{if(!c||typeof c!=='object')return null;const m=int(c.m,0,2),r=c.run||{},o={m,wp:int(c.wp,0,3),cy:int(c.cy,0,6),df:int(c.df,0,2,1),n:int(c.n,0,99999),w:one(c.w,['clear','mist','rain','storm'],'clear'),run:{sd:int(r.sd,1,1e7,1),th:int(r.th,0,TH[m].length-1),vr:int(r.vr,0,VR[m].length-1),mo:int(r.mo,0,(HOUR[m]?.length||1)-1)},out:{}};if(c.out&&typeof c.out==='object')for(const k of Object.keys(c.out).slice(0,20))if(/^[a-z]{2,10}$/.test(k))o.out[k]=int(c.out[k],0,9);return o};
+const cleanRun=c=>{if(!c||typeof c!=='object')return null;const m=int(c.m,0,3),r=c.run||{},o={m,wp:int(c.wp,0,3),cy:int(c.cy,0,6),df:int(c.df,0,2,1),n:int(c.n,0,99999),w:one(c.w,['clear','mist','rain','storm'],'clear'),run:{sd:int(r.sd,1,1e7,1),th:int(r.th,0,TH[m].length-1),vr:int(r.vr,0,VR[m].length-1),mo:int(r.mo,0,(HOUR[m]?.length||1)-1)},out:{}};if(c.out&&typeof c.out==='object')for(const k of Object.keys(c.out).slice(0,20))if(/^[a-z]{2,10}$/.test(k))o.out[k]=int(c.out[k],0,9);return o};
 const isTr=q=>q?.t==='altar'||q?.t==='znicz';const ZERO={aff:{},wt:{},dmg:0};
 /* ---------- drugi gracz ---------- */
 class Ally{
@@ -52,7 +52,7 @@ export function installNet(G){
   const N=G.net={on:false,id:0,code:'',peers:new Map,run:null,inv:null,E:new Map,seq:0,avail:undefined,died:0,err:'',max:4,pend:new Set};G.pup=false;
   let ws=null,Q={},tF=0,tP=0,tK=0,tB=0,hb=0,sig='',L0=null,busy=0,rt=0,rn=0;
   const here=()=>[...N.peers.values()].filter(p=>p.here),inRun=()=>N.run?[...N.peers.values()].filter(p=>p.lv.startsWith('r'+N.run.rid+':')):[],nameOf=i=>i===N.id?N.name:N.peers.get(i)?.name||'Ktoś';
-  N.key=()=>{const l=G.level;if(!l||G.mode!=='play'||l.lo)return'';if(l.name==='forge')return'f';if(l.name==='grod')return'g';return N.run?`r${N.run.rid}:${l.wild?0:1}`:''};
+  N.key=()=>{const l=G.level;if(!l||G.mode!=='play'||l.lo)return'';if(l.name==='forge')return S.hub?'f1':'f';if(l.name==='grod')return S.hub?'g1':'g';return N.run?`r${N.run.rid}:${l.wild?0:1}`:''};
   N.many=()=>!!N.run&&N.peers.size>0;
   /* łączność */
   const tx=(m,to='*')=>{if(N.on)(Q[to]??=[]).push(m)};
@@ -76,11 +76,11 @@ export function installNet(G){
   // schowana karta: przeglądarka wstrzymuje rysowanie, więc świat popychają wiadomości od reszty
   let bt=0;const bg=()=>{if(!document.hidden||!N.run||G.test&&!G.testBg)return;const t=now();let d=Math.min(.5,(t-(bt||t))/1000);bt=t;while(d>.008){const q=Math.min(.05,d);d-=q;G.frame(q,false)}};document.addEventListener('visibilitychange',()=>{bt=now()});
   /* kto jak wygląda */
-  const sendInfo=to=>{const e={};for(const k in S.eq){const i=eq(k);if(i)e[k]={type:i.type,tier:i.tier,q:i.q,s:i.s,d:i.d,mk:i.mk}}const j={c:S.char,l:S.char==='me'?S.look:null,e},s=JSON.stringify(j);if(!to&&s===sig)return;sig=s;tx(['i',j],to)};
+  const sendInfo=to=>{const e={};for(const k in S.eq){const i=eq(k);if(i)e[k]={type:i.type,tier:i.tier,q:i.q,s:i.s,d:i.d,mk:i.mk}}const j={v:PROTO,c:S.char,l:S.char==='me'?S.look:null,e},s=JSON.stringify(j);if(!to&&s===sig)return;sig=s;tx(['i',j],to)};
   /* ---------- wyprawa ---------- */
   // ktoś z pokoju rusza: reszta dostaje te same ustawienia i buduje tę samą krainę
   N.begin=c=>{N.run=null;G.pup=false;N.E.clear();N.pend.clear();N.rdy=0;N.pop=null;N.last={...c,cy:S.cycle,df:S.diff,n:S.runs,out:{...S.out}};if(N.on)open(0)};
-  const open=ad=>{const rid=1+(Math.random()*1e9|0),cf=N.last;N.run={rid,own:N.id,cf,k:1,got:1,t:now(),ad};N.inv=null;N.auto=0;tx(['run',rid,cf]);flush();N.draw()};
+  const open=ad=>{const rid=1+(Math.random()*1e9|0),cf=N.last;N.run={rid,own:N.id,cf,k:1,got:1,t:now(),ad};N.inv=null;N.auto=0;tx(['run2',rid,cf]);flush();N.draw()};
   // pokój powstał albo połączenie wróciło w środku wyprawy: ta wyprawa staje się wspólna
   const adopt=()=>{if(!N.on||N.run||N.inv||!N.last||G.mode!=='play'||G.fading||!G.level?.wild||G.level.lo||G.player.dead)return;N.E.clear();for(const e of G.enemies){e.nid=0;e.xs=0;e.np=null}N.rdy=1;open(1);N.draw()};
   // ta sama kraina, w której już stoję: wystarczy przejąć potwory od gospodarza
@@ -129,9 +129,9 @@ export function installNet(G){
   /* ---------- odbieranie ---------- */
   const mineRun=(p,rid)=>N.run&&N.run.rid===rid,fromOwn=id=>N.run&&G.pup&&N.run.own===id,E=n=>n===0?G.enemies.find(e=>e.isBoss):N.E.get(n);
   const H={
-    i(p,m){p.setInfo(m[1])},
+    i(p,m){p.setInfo(m[1]);const v=int(m[1]?.v,0,999);if(v!==PROTO&&!p.vn){p.vn=1;G.ui.note(v>PROTO?'Masz starszą wersję gry niż drużyna. Odśwież stronę':`${p.name} ma starszą wersję gry i musi odświeżyć stronę`)}},
     p(p,m){p.take(m)},
-    run(p,m,id){const cf=cleanRun(m[2]),rid=int(m[1],1,1e9);if(!cf||!rid)return;const i={rid,own:id,cf,t:now()},r=N.run,L=N.last;
+    run2(p,m,id){const cf=cleanRun(m[2]),rid=int(m[1],1,1e9);if(!cf||!rid)return;const i={rid,own:id,cf,t:now()},r=N.run,L=N.last;
       // stoję już w tej samej krainie (na przykład po zerwanym połączeniu)
       if(G.level?.wild&&!G.level.lo&&!G.fading&&L&&L.m===cf.m&&L.run.sd===cf.run.sd&&(!r||r.own===N.id&&id<N.id&&!inRun().length)){link(i);return}
       if(r){// dwie osoby ruszyły w tej samej chwili: zostaje wyprawa tej, która jest w pokoju wyżej na liście
@@ -152,8 +152,8 @@ export function installNet(G){
         else if(st==='chase'){if(['idle','mim','rise','exec'].includes(e.state))e.state='chase';e.mim=0}
         else if(st==='idle'){if(e.state==='chase')e.state='idle'}}},
     b(p,m,id){const b=E(0);if(!fromOwn(id)||!b||b.dead)return;const t=now(),x=num(m[1],-6e3,6e3)/100,z=num(m[2],-6e3,6e3)/100,o=b.np,dt=o?(t-o.t)/1000:9,n={x,z,y:num(m[3],-1e5,1e5)/100,t,vx:0,vz:0};if(o&&dt<.3&&dt>.02){n.vx=clamp((x-o.x)/dt,-14,14)*.6;n.vz=clamp((z-o.z)/dt,-14,14)*.6}b.np=n;b.sc=1;const hp=num(m[4],0,1e8,b.hp);b.hpM=num(m[5],1,1e8,b.hpM);if(hp<b.hp-1&&t-(b.mh||0)>400)b.fl=.6;if(!(hp>b.hp&&t-(b.mh||0)<350))b.hp=Math.max(1,hp);b.ti=int(m[10],-1,7,-1);if(b.ti<0)b.ti=undefined;G.ui.boss();
-      if(b.sq===m[7])return;b.sq=m[7];const st=one(m[6],BST[b.isKowal?'isKowal':b.isLich?'isLich':'hog'],''),tt=num(m[8],0,3e3)/100+.04,ph=int(m[9],1,2,1);if(!st)return;
-      if(st==='dead'){b.hp=0;b.die();return}if(ph>1&&b.phase<2&&st!=='rage'){b.phase=2;if(b.isKowal)G.level.hv=1;if(b.isLich)G.level.hv=0}
+      if(b.sq===m[7])return;b.sq=m[7];const st=one(m[6],b.ST||BST[b.isKowal?'isKowal':b.isLich?'isLich':'hog'],''),tt=num(m[8],0,3e3)/100+.04,ph=int(m[9],1,3,1);if(!st)return;
+      if(st==='dead'){b.hp=0;b.die();return}if(b.phaseTo){if(ph>b.phase&&!(b.SHIFT||[]).includes(st))b.phaseTo(ph)}else if(ph>1&&b.phase<2&&st!=='rage'){b.phase=2;if(b.isKowal)G.level.hv=1;if(b.isLich)G.level.hv=0}
       if(st==='sleep'||st==='intro')return;if(st==='walk'){if((b.state==='sleep'||b.state==='intro')&&!G.cut){b.state='walk';b.cd=9}return}b.net=1;if(st==='stun'){b.stun(num(m[11],50,900,300)/100);b.t=tt}else if(st==='stag'){b.state='stag';b.t=tt;b.trail.on=false}else{b.begin(st);b.t=tt;b.fd=0}b.net=0},
     x(p,m,id){if(!fromOwn(id))return;const e=N.E.get(m[1]);if(!e||e.dead)return;const d=new V(num(m[2],-300,300)/100,.3,num(m[3],-300,300)/100).normalize();e.hp=0;e.die({dir:d,heavy:!!m[4],net:1},new V(d.x,0,d.z).normalize())},
     h(p,m){if(!N.run||G.pup)return;const e=E(m[1]);if(!e||e.dead)return;const f=int(m[4],0,127),d=num(m[2],0,1e7),dir=new V(num(m[5],-400,400),num(m[6],-400,400),num(m[7],-400,400)).divideScalar(100),fr=new V(num(m[8],-4e4,4e4)/100,e.pos.y,num(m[9],-4e4,4e4)/100);if(dir.lengthSq()<.01)dir.set(0,1,0);dir.normalize();if(e.isBoss&&(e.state==='sleep'||e.state==='intro'))return;
@@ -168,7 +168,7 @@ export function installNet(G){
     tw(p,m,id){if(!fromOwn(id))return;const q=G.level.poi?.[int(m[1],0,200)];if(isTr(q)&&!q.done){N.tr=null;G.reward?.(q)}},
     ld(p,m){if(N.run&&p.here&&G.level?.arena)G.dropLoad?.(int(m[1],0,9),1)},
     pl(p,m,id){if(!fromOwn(id))return;const l=G.level,q=l.pillars?.[int(m[1],0,60)];if(q?.on){N.fp=1;l.breakPillar(q,G.fx,new V(num(m[2],-200,200)/100,0,num(m[3],-200,200)/100));N.fp=0;sfx('slam');G.shake(.6)}},
-    sh(p,m){if(!p.here)return;const d=new V(num(m[5],-200,200),num(m[6],-200,200),num(m[7],-200,200)).divideScalar(100);if(d.lengthSq()<.1||G.shots.length>80)return;G.shots.push(fireShot(G,{p:new V(num(m[2],-4e4,4e4)/100,num(m[3],-6e3,2e4)/100,num(m[4],-4e4,4e4)/100),dir:d.normalize(),sp:num(m[8],5,60,20),kind:one(m[1],['arrow','bolt','fire'],'arrow'),tier:int(m[9],0,9),c:int(m[10],0,0xffffff),g:num(m[11],0,20),r:num(m[12],0,4),dmg:0,poise:0,vis:1}));if(p.pos.distanceTo(G.player.pos)<25)sfx(m[1]==='arrow'?'loose':m[1]==='fire'?'fire':'cast',.6)},
+    sh(p,m){if(!p.here)return;const d=new V(num(m[5],-200,200),num(m[6],-200,200),num(m[7],-200,200)).divideScalar(100);if(d.lengthSq()<.1||G.shots.length>80)return;G.shots.push(fireShot(G,{p:new V(num(m[2],-4e4,4e4)/100,num(m[3],-6e3,2e4)/100,num(m[4],-4e4,4e4)/100),dir:d.normalize(),sp:num(m[8],5,60,20),kind:one(m[1],['arrow','bolt','fire'],'arrow'),tier:int(m[9],0,12),c:int(m[10],0,0xffffff),g:num(m[11],0,20),r:num(m[12],0,4),dmg:0,poise:0,vis:1}));if(p.pos.distanceTo(G.player.pos)<25)sfx(m[1]==='arrow'?'loose':m[1]==='fire'?'fire':'cast',.6)},
     bo(p,m){if(!mineRun(p,m[1]))return;const go=()=>{if(!N.run||!G.level.wild)return;if(G.fading||!N.rdy)return setTimeout(go,300);if(G.ui.cur)G.ui.close();if(G.player.down>0)N.up(.4);if(!G.player.dead)G.toBoss(1)};go()},
     ow(p,m){const id=int(m[2],0,7);if(N.inv?.rid===m[1])N.inv.own=id;if(!mineRun(p,m[1]))return;if(id===N.id){if(N.run.own!==N.id||G.pup)take()}else{N.run.own=id;if(!G.pup){G.pup=true;for(const e of G.enemies){e.tg=undefined;e.ti=undefined;e.sq=undefined}G.amb=[];if(G.trial){N.tr=G.trial;G.trial=null}}}},
     rv(p,m){if(int(m[1],0,7,-1)===N.id&&p.here){N.up(.4);G.ui.note(`${p.name} stawia cię na nogi`)}}
@@ -201,7 +201,7 @@ export function installNet(G){
   const banner=()=>{const on=N.canJoin()&&!G.fading;inv.classList.toggle('on',on);if(on){inv.firstChild.textContent=`${nameOf(N.inv.own)}: ${MAPS[N.inv.cf.m].n}`;inv.lastChild.innerHTML=N.auto&&G.smith?.on?'Dokończ kucie, potem ruszasz':N.auto?`Ruszacie razem za ${Math.max(1,Math.ceil(3-(N.at||0)))}`:'<kbd>J</kbd> Dołącz do wyprawy'}};
   addEventListener('keydown',e=>{if(e.code==='KeyJ'&&!e.repeat&&!e.target.matches?.('input,textarea')&&N.canJoin()&&!G.smith?.on)N.join()});
   const v3=new V;N.over=(cam,W,Hh)=>{const show=N.on&&G.mode==='play'&&!G.cut&&G.ui.cur!=='gate';party.classList.toggle('on',show&&N.peers.size>0);if(!N.on||!N.peers.size){if(party.firstChild)party.innerHTML='';if(dn.className)dn.className='';if(!N.on&&inv.className)inv.className='';return}
-    for(const p of N.peers.values()){let c=p.card;if(!c||c.parentNode!==party){c=p.card=document.createElement('div');c.innerHTML='<b></b><u><i></i></u><small></small>';c.firstChild.textContent=p.name;party.appendChild(c)}const w=p.lv===''?'w menu':p.lv==='g'?'w grodzie':p.lv==='f'?'w kuźni':N.run&&!p.lv.startsWith('r'+N.run.rid+':')?'inna wyprawa':p.lv.endsWith(':1')?'u bossa':'na wyprawie',s=p.down?'powalony':p.dead?'poległ':p.here&&!G.level.safe?Math.round(p.pos.distanceTo(G.player.pos))+' m':w;if(c.t!==s){c.t=s;c.lastChild.textContent=s}c.className=p.down?'dn':p.dead?'dd':'';c.children[1].firstChild.style.width=p.hp*100+'%';
+    for(const p of N.peers.values()){let c=p.card;if(!c||c.parentNode!==party){c=p.card=document.createElement('div');c.innerHTML='<b></b><u><i></i></u><small></small>';c.firstChild.textContent=p.name;party.appendChild(c)}const w=p.lv===''?'w menu':p.lv==='g'?'w grodzie':p.lv==='g1'?'na molo':p.lv[0]==='f'?'w kuźni':N.run&&!p.lv.startsWith('r'+N.run.rid+':')?'inna wyprawa':p.lv.endsWith(':1')?'u bossa':'na wyprawie',s=p.down?'powalony':p.dead?'poległ':p.here&&!G.level.safe?Math.round(p.pos.distanceTo(G.player.pos))+' m':w;if(c.t!==s){c.t=s;c.lastChild.textContent=s}c.className=p.down?'dn':p.dead?'dd':'';c.children[1].firstChild.style.width=p.hp*100+'%';
       let g=p.tag;if(!g){g=p.tag=document.createElement('div');g.className='ptag';g.innerHTML='<b></b><u><i></i></u>';g.firstChild.textContent=p.name;document.body.appendChild(g)}let on=show&&p.here&&!p.hid&&!!p.rig&&!G.ui.cur;if(on){v3.copy(p.pos);v3.y+=p.down?1.3:p.mount?2.9:2.15;v3.project(cam);on=v3.z<1&&Math.abs(v3.x)<1.1&&Math.abs(v3.y)<1.1}g.style.display=on?'':'none';if(on){g.style.transform=`translate(${(v3.x*.5+.5)*W}px,${(-v3.y*.5+.5)*Hh}px) translate(-50%,-100%)`;g.classList.toggle('dn',!!p.down);g.lastChild.firstChild.style.width=p.hp*100+'%'}}
     for(const c of[...party.children])if(![...N.peers.values()].some(p=>p.card===c))c.remove();
     const P=G.player,a=P.down>0?P.down/30:N.rv>0?N.rv/2.4:0;dn.className=a?'on':'';if(a){dn.firstChild.textContent=P.down>0?`Czekasz na pomoc: ${Math.ceil(P.down)}`:'Podnosisz';dn.lastChild.style.width=a*100+'%'}};
@@ -214,10 +214,10 @@ export function installNet(G){
   const copy=async(t,box)=>{try{await Promise.race([navigator.clipboard.writeText(t),new Promise((_,n)=>setTimeout(n,900))]);return true}catch{if(box){box.value=t;box.focus();box.select();try{return document.execCommand('copy')}catch{}}return false}};
   N.cmd=async c=>{if(c==='make'||c==='join'){const n=document.querySelector('#panel.on #conm')||$('#conm'),k=document.querySelector('#panel.on #cocd')||$('#cocd');nm0=n?.value||'';N.connect(c==='make',k?.value,nm0)}else if(c==='quit')N.quit();else if(c==='link'){const u=`${location.origin}${location.pathname}?pokoj=${N.code}`;G.ui.note(await copy(u)?'Link skopiowany':'Kod pokoju: '+N.code)}};
   const gz=async(b,S_)=>new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(new S_('gzip'))).arrayBuffer());
-  const packSv=async()=>{save();const j=localStorage.getItem(KEYS)||JSON.stringify(S),u=await gz(new TextEncoder().encode(j),CompressionStream);let s='';for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode(...u.subarray(i,i+8192));return'ANV1.'+btoa(s)};
+  const packSv=async()=>{save();const j=localStorage.getItem(KEYS)||JSON.stringify(S),u=await gz(new TextEncoder().encode(j),CompressionStream);let s='';for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode(...u.subarray(i,i+8192));return(S.north>1||S.items.some(i=>i.tier>9)?'ANV2.':'ANV1.')+btoa(s)};
   N.saveOut=async box=>{const t=await packSv();if(box)box.value=t;return await copy(t,box)?'Kod skopiowany. Wklej go w grze na drugim urządzeniu.':'Zaznacz kod i skopiuj go ręcznie.'};
   N.saveFile=async()=>{const u=URL.createObjectURL(new Blob([await packSv()],{type:'text/plain'})),a=document.createElement('a'),d=new Date(),n=String(S.look?.name||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ł/g,'l').replace(/Ł/g,'L').replace(/[^\w-]+/g,'-').replace(/^-+|-+$/g,'');a.href=u;a.download=`anvilborn-${n?n+'-':''}${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}.txt`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2e4);return self!==top?'Plik powinien być w pobranych. Jeśli go nie ma, użyj kodu poniżej.':'Plik jest w pobranych. Wczytaj go w grze na drugim urządzeniu.'};
-  N.saveIn=async t=>{try{t=String(t||'').replace(/\s+/g,'');if(!t.startsWith('ANV1.')||t.length>4e5)throw 0;const s=atob(t.slice(5)),u=Uint8Array.from(s,c=>c.charCodeAt(0)),j=JSON.parse(new TextDecoder().decode(await gz(u,DecompressionStream)));if(j?.v!==1||!Array.isArray(j.items)||!j.eq||!j.mats)throw 0;return j}catch{return null}};
+  N.saveIn=async t=>{try{t=String(t||'').replace(/\s+/g,'');if(!/^ANV[12]\./.test(t)||t.length>4e5)throw 0;const s=atob(t.slice(5)),u=Uint8Array.from(s,c=>c.charCodeAt(0)),j=JSON.parse(new TextDecoder().decode(await gz(u,DecompressionStream)));if(j?.v!==1||!Array.isArray(j.items)||!j.eq||!j.mats)throw 0;return j}catch{return null}};
   if(location.hostname==='localhost')N.kick=()=>ws?.close(4009);
   N.saveUse=j=>{hold.v=null;try{localStorage.setItem(KEYS,JSON.stringify(j))}catch{}N.bye=1;ws?.close(1000);location.href=location.pathname};
   // czy ktokolwiek z drużyny podszedł do tego miejsca

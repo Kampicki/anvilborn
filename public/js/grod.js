@@ -36,4 +36,4 @@ export function makeGrod(R,out){
   L.bound=(p,r=.38)=>{collide(L,p,r);const d=Math.hypot(p.x,p.z),m=HR-.9;if(d>m&&!(p.z<-HR+3&&Math.abs(p.x)<2.6)){p.x*=m/d;p.z*=m/d}if(p.z<-HR-1.4)p.z=-HR-1.4};
   // kamera zostaje po tej stronie częstokołu
   L.petZ=5.4;L.camFix=(p,o,dt=1/60)=>{if(o&&L.yc)L.yc.fix(p,o,dt);const d=Math.hypot(p.x,p.z),m=HR-.7;if(d>m&&!(p.z<-HR+4&&Math.abs(p.x)<2.4)){p.x*=m/d;p.z*=m/d}p.y=Math.max(p.y,h(p.x,p.z)+.3)};L.camReset=()=>L.yc?.reset();
-  L.camps=[{x:0,z:-52},{x:44,z:-30},{x:-46,z:-24}];L.pt=i=>({x:3*Math.sin(-(34+i*.25)*.05),z:-34-i*.25});L.towers.push([0,24,14],[-46,22,-46],[50,24,-30]);L.spawn=[0,-3.2,Math.PI];L.gateP=[0,-HR+3.4,0];L.birds=crows(L,s);return L}
+  L.camps=[{x:0,z:-52},{x:44,z:-30},{x:-46,z:-24}];L.pt=i=>({x:3*Math.sin(-(34+i*.25)*.05),z:-34-i*.25});L.towers.push([0,24,14],[-46,22,-46],[50,24,-30]);L.spawn=[0,-3.2,Math.PI];L.sled=[-4.9,-25.2];L.gateP=[0,-HR+3.4,0];L.birds=crows(L,s);return L}

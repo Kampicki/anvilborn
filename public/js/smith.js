@@ -1,7 +1,7 @@
 // Wytwarzanie: każda rzecz ma własną kolejność prac, a każda praca to inna zręcznościówka
 import {THREE,B,M,stdMat,clamp,lerp,damp,rnd,rng,smooth,TAU} from './util.js';
 import {itemMesh} from './models.js';
-import {has,pay,MATS,mkName,S,TYPES,TIERS,up} from './data.js';
+import {has,pay,MATS,mkName,S,TYPES,TIERS,up,isMetal} from './data.js';
 import {sfxPlay as sfx} from './audio.js';
 import {STANCE,applyPose} from './anim.js';
 const V=THREE.Vector3,$=s=>document.querySelector(s),NS='http://www.w3.org/2000/svg';
@@ -16,7 +16,7 @@ const WOOD={mace:['carve:3','charge:3'],sword:['carve:5','wind'],dagger:['carve:
 const CLOTH={5:{helm:['cut:1','sew:8'],chest:['cut:2','sew:12'],hands:['wind','sew:7'],boots:['sew:8','wind'],cape:['cut:1','sew:9']},6:{helm:['cut:1','rivet:5'],chest:['cut:2','rivet:6','sew:8'],hands:['cut:1','sew:8'],boots:['cut:1','sew:7','rivet:5'],cape:['cut:2','sew:8']},
  7:{helm:['cut:1','quilt:8'],chest:['cut:2','quilt:10','sew:8'],hands:['quilt:7','sew:7'],boots:['cut:1','quilt:7'],cape:['cut:2','quilt:9']},8:{helm:['cut:1','sew:7','rune:2'],chest:['cut:1','sew:9','rune:3'],hands:['wind','rune:2'],boots:['sew:7','rune:2'],cape:['cut:2','rune:3']}};
 import {withPicks,optsFor,gly,autoMk,NAMEK} from './robota.js';
-export const steps=(it,upg)=>{const t=it.tier;let q=[...(t===9?WOOD:t>4?CLOTH[t]:METAL)[it.type]||METAL.sword];if(upg){const m=q.filter(x=>!/^(heat|melt|quench|pour)/.test(x)),k=m[(it.plus+it.id)%m.length];q=t<5&&!/^(carve|rune|wind|sew)/.test(k)?['heat',k]:[k]}else if(TYPES[it.type].slot==='weapon'&&it.type!=='tool')q=withPicks(q,it);return q};
+export const steps=(it,upg)=>{const t=it.tier;let q=[...(t===9?WOOD:!isMetal(t)?CLOTH[t]||CLOTH[8]:METAL)[it.type]||METAL.sword];if(upg){const m=q.filter(x=>!/^(heat|melt|quench|pour)/.test(x)),k=m[(it.plus+it.id)%m.length];q=isMetal(t)&&!/^(carve|rune|wind|sew)/.test(k)?['heat',k]:[k]}else if(TYPES[it.type].slot==='weapon'&&it.type!=='tool')q=withPicks(q,it);return q};
 export const STEPN={heat:'Rozgrzewanie',melt:'Topienie',pour:'Odlew',hammer:'Kucie',draw:'Wyciąganie',charge:'Mocne uderzenia',rivet:'Nitowanie',quench:'Hartowanie',grind:'Ostrzenie',grindw:'Szlif',bend:'Gięcie',wind:'Owijanie',carve:'Struganie',cut:'Krojenie',sew:'Szycie',quilt:'Pikowanie',rune:'Rycie run'};
 const swing=(p,k)=>{p.t=[lerp(.08,.4,k),-.12,0];p.hd=[.4,0,0];p.aR=[lerp(-2.35,-1.0,k),.12,0];p.fR=[lerp(-1.05,-.32,k),0,0];p.hR=[lerp(.5,1.12,k),0,0];p.aL=[-.75,-.25,0];p.fL=[-.75,0,0]},fine=(p,x=0,y=0)=>{p.t=[.42,0,0];p.hd=[.35,0,0];p.aR=[-1.05+y*.16,-.15+x*.4,.05];p.fR=[-.85-y*.2,0,0];p.hR=[.4,0,0];p.aL=[-1.02,.28,0];p.fL=[-.85,0,0]};
 /* ---------- prace ---------- */
@@ -30,7 +30,7 @@ const W={
   up(s,dt,p){s.tilt=damp(s.tilt,s.hold&&s.st===1?1:0,s.hold?3:4.5,dt);const r=s.tilt*s.tilt*.46*(1+.4*s.pi);if(s.st===1){s.lv+=r*dt;if(s.lv>.02&&!s.hold&&s.tilt<.06||s.lv>=1){const d=Math.abs(s.lv-s.tg),v=s.lv>=1?.1:d<.045?1:d<.09?.8:d<.16?.5:.2;s.sum+=v;s.judge(s.lv>=1?'Przelane':v===1?'Co do kropli':v>=.8?'Dobrze':s.lv>s.tg?'Za dużo':'Za mało',v>=.8);s.st=2;s.pz=.75;sfx('sizzle');s.pi++;s.pips()}}else if(s.st===2&&(s.pz-=dt)<0){if(s.pi>=s.cnt)return s.end(s.sum/s.cnt);s.st=0;s.lv=0;s.tg=.5+Math.random()*.36}
    s.zone(s.tg,.045);s.fill(s.lv,Math.abs(s.lv-s.tg)<.045,s.lv>s.tg+.05);s.castPose(s.tilt,s.lv,(s.pi+s.lv*(s.st===1?1:0))/s.cnt);if(s.tilt>.3&&s.st===1&&Math.random()<dt*50)s.G.fx.sparks.add(s.mold.x+rnd(-.05,.05),.95,s.mold.z+rnd(-.05,.05),rnd(-.7,.7),rnd(.4,1.4),rnd(-.7,.7),.010,.5,0xffa040,6,1);p.t=[.25,.1,0];p.aR=[-1.25,.25,0];p.fR=[-.35+s.tilt*.2,0,0];p.aL=[-1.2,-.25,0];p.fL=[-.4,0,0]}},
  hammer:{at:'work',n:'Kuj',d:'Uderz w znak, gdy obręcz się domknie.',html:'<div id="notes"></div><div class="jud"></div><div class="prog"><i></i></div>',
-  in(s){const R=rng(s.job.item.id*13+s.pi0*7+s.job.item.tier),bpm=94+(s.soft?0:s.job.item.tier*7),q=60/bpm;let t=1.4,last=0;s.notes=[];for(let i=0;i<s.cnt;i++){let u;do u=(R()*2-1)*Math.min(.42,s.len*.85);while(Math.abs(u-last)<.12&&i);last=u;s.notes.push({t,u,z:(R()-.5)*.07});const half=i>2&&R()<.18+.07*(s.soft?1:s.job.item.tier);t+=half?q*.5:q*(i%4===3?1.5:1)}s.endT=t+.35;s.res=0},
+  in(s){const R=rng(s.job.item.id*13+s.pi0*7+s.job.item.tier),bpm=94+(s.soft?0:Math.min(6,s.lvl)*7),q=60/bpm;let t=1.4,last=0;s.notes=[];for(let i=0;i<s.cnt;i++){let u;do u=(R()*2-1)*Math.min(.42,s.len*.85);while(Math.abs(u-last)<.12&&i);last=u;s.notes.push({t,u,z:(R()-.5)*.07});const half=i>2&&R()<.18+.07*(s.soft?1:s.job.item.tier);t+=half?q*.5:q*(i%4===3?1.5:1)}s.endT=t+.35;s.res=0},
   down(s){s.beat(110)},up(s,dt,p){s.notesTick(dt,.95);s.workPose(p);if(s.t>s.endT)s.end(s.res/s.cnt)}},
  draw:{at:'work',n:'Wyciągaj',d:'Płomyk biegnie wzdłuż sztaby. Uderzaj, kiedy mija kreskę.',html:'<div id="notes"></div><div class="run"></div><div class="jud"></div><div class="prog"><i></i></div>',
   in(s){s.half=Math.min(.46,s.len*.9);s.passes=s.cnt*2;s.notes=[];s.T=[];let t=1.0;for(let q=0;q<s.passes;q++){const D=2.0-.22*q,dir=q%2?-1:1,n=4,R=[];for(let i=0;i<n;i++)R.push(-1+2*(i+.5+(Math.random()-.5)*.62)/n);R.forEach(u=>s.notes.push({t:t+(dir*u+1)/2*D,u:u*s.half,z:0,q}));s.T.push([t,D,dir]);t+=D+.28}s.notes.sort((a,b)=>a.t-b.t);s.cnt=s.notes.length;s.endT=t+.1;s.res=0},
@@ -72,7 +72,7 @@ for(const k in PICKT)W['p_'+k]={at:'pick',tool:null,n:PICKT[k][0],d:PICKT[k][1],
 W.melt={...W.heat,n:'Stop kruszec',d:'Pompuj miech i idź za jasnym polem, bo ogień co chwila zmienia siłę.'};W.quilt={...W.hammer,at:'bench',tool:null,n:'Pikuj',d:'Wbij igłę, gdy obręcz się domknie.'};W.grindw={...W.grind,at:'bench',tool:'dagger',n:'Szlifuj',d:'Trzymaj, żeby docisnąć, i ruszaj myszą, żeby iść za jasnym polem.'};
 export class Smith{
   constructor(G){this.G=G;this.on=false;this.el=$('#smith')}
-  start(job){const G=this.G,L=G.level,it=job.item;this.soft=!!TIERS[it.tier].soft;this.sew=this.soft&&it.tier!==9;this.lvl=[0,1,2,3,4,0,1,2,3,0][it.tier];this.job=job;this.on=true;document.body.classList.add('smithing');this.temp=this.soft?0:.12;this.hold=false;this.str=9;this.sta={wheel:L.wheelAt};this.mold=L.mold;
+  start(job){const G=this.G,L=G.level,it=job.item;this.soft=!!TIERS[it.tier].soft;this.sew=this.soft&&it.tier!==9;this.lvl=[0,1,2,3,4,0,1,2,3,0,5,6,4][it.tier];this.job=job;this.on=true;document.body.classList.add('smithing');this.temp=this.soft?0:.12;this.hold=false;this.str=9;this.sta={wheel:L.wheelAt};this.mold=L.mold;
     this.mk(it);this.rig=G.player.rig;G.player.hot=0;G.player.tool=null;G.player.state='still';G.player.lock=null;
     if(job.up){this.wt.fill(1);this.cur.fill(1);this.morph(1);this.mesh.geometry.attributes.normal.array.set(this.nrm)}
     this.seq=steps(it,job.up).map(q=>{const[w,c]=q.split(':');return{w,c:+c||1}});this.form=this.seq.filter(q=>!/^(heat|melt|quench|p_.*)$/.test(q.w)).length;this.fd=0;this.i=-1;this.sc=[];this.next()}

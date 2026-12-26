@@ -9,22 +9,31 @@ export const TIERS=[
  {n:'Skóra',ad:'ze skóry',c:0x7a4e2c,c2:0x3a2415,trim:0x8a6a3a,m:[.6,0,0],mt:[.4,.8,0],mul:.85,soft:1,sta:2},
  {n:'Pikowane płótno',ad:'pikowane',c:0x8d8a78,c2:0x4d2622,trim:0xa08a52,m:[.95,0,0],mt:[.4,.8,0],mul:1.5,soft:1,sta:6},
  {n:'Runiczne płótno',ad:'runiczne',c:0x4a5a94,c2:0x171b30,trim:0x8fb4ff,m:[.95,0,0],mt:[.3,0,2],mul:2.5,soft:1,sta:8,mag:.06},
- {n:'Drewno',ad:'z drewna',c:0x7d5a3a,c2:0x4a3322,trim:0x6b5b45,m:[.85,0,0],mt:[.9,0,0],mul:.8,soft:1}];
-export const ORD=[9,5,6,7,8,0,1,2,3,4];
+ {n:'Drewno',ad:'z drewna',c:0x7d5a3a,c2:0x4a3322,trim:0x6b5b45,m:[.85,0,0],mt:[.9,0,0],mul:.8,soft:1},
+ // akt drugi: metale z Zamarzniętego Morza dostają numery od 10, bo stare zapisy trzymają numer materiału
+ {n:'Lodostal',ad:'z lodostali',c:0x9fd4e2,c2:0x3f6f86,trim:0xd8f6ff,m:[.16,.92,0],mt:[.25,.4,.5],mul:5.4},
+ {n:'Bursztynostal',ad:'z bursztynostali',c:0x6a4a34,c2:0x33231c,trim:0xffb038,m:[.26,.94,0],mt:[.2,.1,1.6],mul:7.2},
+ {n:'Żaglowe płótno',ad:'żaglowe',c:0xc9bfa6,c2:0x274a5c,trim:0xe0a040,m:[.92,0,0],mt:[.4,.7,0],mul:3.5,soft:1,sta:10,mag:.09}];
+// metale po kolei, od najsłabszego; rk = miejsce metalu w tej kolejce
+export const METALS=[0,1,2,3,4,10,11],isMetal=t=>METALS.includes(t),rk=t=>METALS.indexOf(t),mtl=r=>METALS[Math.max(0,Math.min(METALS.length-1,r|0))];
+// najlepszy metal, jaki daje kraina
+export const topRk=m=>m===3?6:4;
+export const ORD=[9,5,6,7,8,12,0,1,2,3,4,10,11];
 export const MATS={
- ore0:{n:'Złom',tier:0,d:'Zardzewiałe resztki. Topi się w byle piecu.'},ore1:{n:'Ruda miedzi',tier:1,d:'Czerwonawe żyły w szarym kamieniu.'},ore2:{n:'Ruda żelaza',tier:2,d:'Ciężka i uczciwa.'},ore3:{n:'Ruda srebra',tier:3,d:'Zimna nawet przy ogniu.'},ore4:{n:'Żarokruszec',tier:4,d:'Tli się od środka.'},
- ing0:{n:'Sztabka złomu',tier:0},ing1:{n:'Sztabka brązu',tier:1},ing2:{n:'Sztabka stali',tier:2},ing3:{n:'Sztabka srebra',tier:3},ing4:{n:'Sztabka żarostali',tier:4},
+ ore0:{n:'Złom',tier:0,d:'Zardzewiałe resztki. Topi się w byle piecu.'},ore1:{n:'Ruda miedzi',tier:1,d:'Czerwonawe żyły w szarym kamieniu.'},ore2:{n:'Ruda żelaza',tier:2,d:'Ciężka i uczciwa.'},ore3:{n:'Ruda srebra',tier:3,d:'Zimna nawet przy ogniu.'},ore4:{n:'Żarokruszec',tier:4,d:'Tli się od środka.'},ore10:{n:'Zimnoruda',tier:10,d:'Parzy mrozem przez rękawice.'},ore11:{n:'Bursztyn',tier:11,d:'Ciepły, choć leżał pod lodem.'},
+ ing0:{n:'Sztabka złomu',tier:0},ing1:{n:'Sztabka brązu',tier:1},ing2:{n:'Sztabka stali',tier:2},ing3:{n:'Sztabka srebra',tier:3},ing4:{n:'Sztabka żarostali',tier:4},ing10:{n:'Sztabka lodostali',tier:10},ing11:{n:'Sztabka bursztynostali',tier:11},
  coal:{n:'Węgiel',d:'Bez niego nic nie stopisz.'},hide:{n:'Skóra',d:'Paski, rękojeści, podszewki.'},bone:{n:'Kość',d:'Okładziny i nity.'},fang:{n:'Kieł',d:'Z dzików. Do lepszych rzeczy.'},heart:{n:'Serce bestii',d:'Wciąż bije. Mają je tylko najwięksi.'},scale:{n:'Żużlowa stal',d:'Z paleniska Morgrana. Nigdy do końca nie stygnie.'},
- wood:{n:'Drewno',d:'Z powalonych pni w dolinie.'},rag:{n:'Szmaty',d:'Chochliki noszą ich całe tobołki.'},shard:{n:'Odłamek mocy',d:'Nuci, kiedy trzymasz go przy uchu.'},feed:{n:'Pasza',d:'Zwierzęta rosną na niej w siłę.'}};
+ wood:{n:'Drewno',d:'Z powalonych pni w dolinie.'},rag:{n:'Szmaty',d:'Chochliki noszą ich całe tobołki.'},shard:{n:'Odłamek mocy',d:'Nuci, kiedy trzymasz go przy uchu.'},feed:{n:'Pasza',d:'Zwierzęta rosną na niej w siłę.'},
+ seal:{n:'Focza skóra',d:'Nie przepuszcza wody ani mrozu.'},oil:{n:'Tran',d:'Pali się jasno nawet na lodzie.'},feather:{n:'Pióro wydrzyka',d:'Lekkie jak wiatr nad krą.'},fscale:{n:'Łuska syreny',d:'Twarda i zimna, mieni się jak zorza.'},iheart:{n:'Serce Lodu',d:'Bije raz na minutę.'}};
 /* runy bojowe: do dwóch w jednej broni (od stali w górę), wkuwane na kowadle, dają się wyjąć */
 export const RUNES={
  rn_fire:{n:'Runa Żaru',c:0xff6a1a,d:'Mocny cios puszcza po ziemi falę ognia.',dr:'Każdy pocisk podpala.'},rn_storm:{n:'Runa Burzy',c:0x7ab4ff,d:'Co czwarte trafienie ściąga piorun, który przeskakuje na trzech wrogów.'},
  rn_frost:{n:'Runa Mrozu',c:0x9ae4ff,d:'Trafienia spowalniają, a trzecie z rzędu zamraża. Bossów tylko spowalnia.'},rn_blood:{n:'Runa Krwi',c:0xff2a2a,d:'Zabicie oddaje 5% życia, a dobicie 10%.'},
  rn_ghost:{n:'Runa Cienia',c:0xb48aff,d:'Cios zadany tuż po uniku bije o połowę mocniej.'},rn_quake:{n:'Runa Wstrząsu',c:0xd8a860,d:'Mocny cios rozchodzi się po ziemi i przewraca wrogów dookoła.'}};
 for(const k in RUNES)MATS[k]={n:RUNES[k].n,d:RUNES[k].d,rune:1};
-export const slots=i=>TYPES[i.type].dmg?i.tier>=2&&i.tier<5?2:1:0;
+export const slots=i=>TYPES[i.type].dmg?rk(i.tier)>=2?2:1:0;
 /* trofea na ścianie kuźni */
-export const TROPHY=[{k:'hog',n:'Głowa Grumhoga',need:'bossKills',b:'+15 życia'},{k:'king',n:'Głowa Asteriona',need:'bossM',b:'+6% obrażeń',s:1.35},{k:'kowal',n:'Hełm Morgrana',need:'boss2',b:'+20 pancerza',s:1.45},{k:'lich',n:'Czaszka Welmira',need:'boss3',b:'+15% obrażeń od dobić i +10 kondycji',s:.9}];
+export const TROPHY=[{k:'hog',n:'Głowa Grumhoga',need:'bossKills',b:'+15 życia'},{k:'king',n:'Głowa Asteriona',need:'bossM',b:'+6% obrażeń',s:1.35},{k:'kowal',n:'Hełm Morgrana',need:'boss2',b:'+20 pancerza',s:1.45},{k:'lich',n:'Czaszka Welmira',need:'boss3',b:'+15% obrażeń od dobić i +10 kondycji',s:.9},{k:'marz',n:'Maska Marzanny',need:'boss4',b:'+25 życia i +8% siły magii',s:1}];
 export const SLOTS={weapon:'Broń',shield:'Tarcza',helm:'Hełm',chest:'Zbroja',hands:'Rękawice',boots:'Buty',cape:'Płaszcz'};
 // czas ciosu, zasięg, obuch (łamanie postawy), koszt kondycji
 export const TYPES={
@@ -53,10 +62,10 @@ export const TYPES={
  boots:{slot:'boots',n:'Buty',def:5,cost:{ing:2,hide:1},d:'Okute, na błoto.'},
  cape:{slot:'cape',n:'Płaszcz',def:4,cost:{rag:4},softOnly:1,d:'Grzeje, zasłania plecy i ładnie faluje.'}};
 // co powstaje na warsztacie: typ -> tworzywo -> koszt
-export const SOFT={9:{mace:{wood:3},sword:{wood:4,rag:1},dagger:{wood:2,rag:1},spear:{wood:5,rag:1},shield:{wood:5,hide:1},bow:{wood:7,hide:1,rag:2},wand:{wood:2,bone:1,shard:2},staff:{wood:5,rag:2,shard:3}},
+export const SOFT={12:{helm:{rag:8,seal:2,shard:2},chest:{rag:15,seal:4,shard:5},hands:{rag:6,seal:1,shard:1},boots:{rag:6,seal:2,shard:2},cape:{rag:10,seal:2,shard:3}},9:{mace:{wood:3},sword:{wood:4,rag:1},dagger:{wood:2,rag:1},spear:{wood:5,rag:1},shield:{wood:5,hide:1},bow:{wood:7,hide:1,rag:2},wand:{wood:2,bone:1,shard:2},staff:{wood:5,rag:2,shard:3}},
  5:{helm:{rag:3},chest:{rag:6},hands:{rag:2},boots:{rag:2},cape:{rag:4}},6:{helm:{hide:2,rag:1},chest:{hide:5,rag:2},hands:{hide:2,rag:1},boots:{hide:3,rag:1},cape:{hide:4,rag:2}},
  7:{helm:{rag:6,hide:1},chest:{rag:12,hide:3},hands:{rag:4,hide:1},boots:{rag:5,hide:1},cape:{rag:9,hide:1}},8:{helm:{rag:7,shard:2},chest:{rag:13,shard:5},hands:{rag:5,shard:1},boots:{rag:5,shard:2},cape:{rag:9,shard:3}}};
-const NAME={9:{mace:'Pałka',sword:'Drewniany miecz',dagger:'Drewniany kolec',spear:'Zaostrzony kij',shield:'Drewniana tarcza',bow:'Łuk z gałęzi',wand:'Różdżka z gałęzi',staff:'Kostur wędrowca'},
+const NAME={12:{helm:'Żaglowy kaptur',chest:'Żaglowa szata',hands:'Żaglowe rękawice',boots:'Żaglowe trzewiki',cape:'Żaglowa peleryna'},9:{mace:'Pałka',sword:'Drewniany miecz',dagger:'Drewniany kolec',spear:'Zaostrzony kij',shield:'Drewniana tarcza',bow:'Łuk z gałęzi',wand:'Różdżka z gałęzi',staff:'Kostur wędrowca'},
  5:{helm:'Szmaciany kaptur',chest:'Szmaciany kaftan',hands:'Owijki na dłonie',boots:'Onuce',cape:'Łachman'},6:{helm:'Skórzana czapka',chest:'Skórzany kubrak',hands:'Skórzane rękawice',boots:'Skórzane buty',cape:'Futrzana opończa'},
  7:{helm:'Pikowany kapalin',chest:'Przeszywanica',hands:'Pikowane rękawice',boots:'Pikowane nogawice',cape:'Wełniany płaszcz'},8:{helm:'Runiczny kaptur',chest:'Runiczna szata',hands:'Runiczne owijki',boots:'Runiczne onuce',cape:'Runiczna peleryna'}};
 /* rozbudowa kuźni: s = iskry, c = materiał */
@@ -65,17 +74,26 @@ export const ROOMS={
  sage:{n:'Izba uczonego',d:'Zamieszka tu Alaryk. Nauczy cię lepszych materiałów, nowych ruchów i nowych broni.',c:{wood:10,rag:8},s:20},
  yard:{n:'Sala ćwiczeń',d:'Kukły, strzelnica i sparingi: zawalczysz tu z każdym stworem, którego już pokonałeś, bez utraty łupu.',c:{wood:12,rag:6},s:25},
  loom:{n:'Pracownia krawiecka',d:'Krosno i manekiny. Uszyjesz tu pikowane ubrania, a każde ubranie wychodzi lepszej jakości.',c:{wood:14,hide:6,ore1:4},s:70},
- rune:{n:'Komnata run',d:'Krąg, w którym za odłamki mocy nadasz rzeczom właściwości.',c:{wood:10,ore2:5,shard:6},s:140}};
+ rune:{n:'Komnata run',d:'Krąg, w którym za odłamki mocy nadasz rzeczom właściwości.',c:{wood:10,ore2:5,shard:6},s:140},
+ // hub 1: Kuźnia pod Stępką
+ kociol:{hub:1,n:'Kocioł Bursztynu',d:'Topisz tu bursztyn i wlewasz go w rowek na ostrzu. Broń świeci i dostaje jedną cechę na zawsze.',c:{wood:20,ing4:2,oil:3},s:160},
+ zagl:{hub:1,n:'Żaglownia',d:'Szyjesz tu ubrania z żaglowego płótna i każde wychodzi lepszej jakości.',c:{wood:24,rag:20,seal:3},s:220},
+ galion:{hub:1,n:'Galion',d:'Drewniana syrena z dziobu. Wyrzeźbisz w niej nowe runy: Przypływu, Soli i Zorzy.',c:{wood:16,shard:12,ing10:2},s:320}};
 /* budynki w grodzie: l = kolejne poziomy */
 export const OUT={
  stable:{n:'Stajnia',d:'Dom dla oswojonych zwierząt. Bez niej utrzymasz tylko jedno.',l:[{d:'Miejsce dla 3 zwierząt',c:{wood:12,hide:4},s:25},{d:'Miejsce dla 5 zwierząt, są o 25% silniejsze',c:{wood:20,ing1:4,hide:8},s:90},{d:'Miejsce dla 8 zwierząt, są o 50% silniejsze',c:{wood:30,ing2:6,shard:4},s:220}]},
  pen:{n:'Zagroda',d:'Kury i świnie. Po każdej wyprawie czeka tu pasza.',l:[{d:'2 pasze po każdej wyprawie i pierwsza kura',c:{wood:8,rag:4},s:15},{d:'4 pasze po każdej wyprawie',c:{wood:16,hide:4},s:60},{d:'7 pasz po każdej wyprawie',c:{wood:24,ing2:3},s:150}]},
  herb:{n:'Ogród zielarki',d:'Z tych ziół robi się nalewkę.',l:[{d:'+1 łyk nalewki',c:{wood:8,bone:3,rag:4},s:35},{d:'+2 łyki nalewki',c:{wood:18,shard:4,ing1:3},s:130}]},
  watch:{n:'Strażnica',d:'Zwiadowca wypatruje okolicę, zanim ruszysz.',l:[{d:'Pierwsza kraina każdej mapy jest od razu odkryta',c:{wood:16,ore1:3},s:45},{d:'Wszystkie miejsca na mapie są od razu widoczne',c:{wood:28,ing2:4,coal:6},s:160}]},
- pal:{n:'Częstokół',d:'Mocniejsze wały ściągają osadników, a ci płacą za ochronę.',l:[{d:'+10% iskier z każdej wyprawy',c:{wood:20,ore0:6},s:30},{d:'+20% iskier i wieże przy bramie',c:{wood:34,ing1:6},s:110},{d:'+30% iskier, kamienny fundament i cztery wieże',c:{wood:48,ing2:8,coal:8},s:260}]}};
+ pal:{n:'Częstokół',d:'Mocniejsze wały ściągają osadników, a ci płacą za ochronę.',l:[{d:'+10% iskier z każdej wyprawy',c:{wood:20,ore0:6},s:30},{d:'+20% iskier i wieże przy bramie',c:{wood:34,ing1:6},s:110},{d:'+30% iskier, kamienny fundament i cztery wieże',c:{wood:48,ing2:8,coal:8},s:260}]},
+ // hub 1: wraki wyciągane z lodu kołowrotem
+ lat:{hub:1,n:'Latarnia',d:'Jej światło widać z daleka, a z góry widać całe morze.',l:[{d:'Pierwsza strefa morza jest od razu odkryta',c:{wood:20,oil:3},s:60},{d:'Widać od razu wszystkie przeręble',c:{wood:30,ing4:2,oil:5},s:180},{d:'Wszystkie miejsca na morzu są od razu widoczne',c:{wood:40,ing10:3,oil:8},s:420}]},
+ wedz:{hub:1,n:'Wędzarnia',d:'Ryby spod lodu. Przed wyprawą zjesz coś ciepłego.',l:[{d:'+15 życia na każdą wyprawę',c:{wood:18,seal:2},s:60},{d:'+30 życia i +10 kondycji na każdą wyprawę',c:{wood:28,seal:4,coal:8},s:180},{d:'+45 życia i +20 kondycji na każdą wyprawę',c:{wood:38,ing10:3,seal:6},s:420}]},
+ foki:{hub:1,n:'Zagroda fok',d:'Foki lubią ciebie, a cień pod lodem lubi ryby, które im przynosisz.',l:[{d:'Sanie z przynętą są lżejsze o jedną czwartą',c:{wood:18,feed:6},s:60},{d:'Sanie są lżejsze o połowę',c:{wood:26,feed:12,oil:3},s:180},{d:'Cień ugryzie bossa o jeden raz więcej',c:{wood:36,feed:18,oil:6},s:420}]},
+ przyst:{hub:1,n:'Przystań',d:'Tu cumuje bojer, żaglówka na płozach.',l:[{d:'Bojer czeka na początku każdej wyprawy na morze',c:{wood:24,rag:12},s:60},{d:'Bojer pływa o 25% szybciej',c:{wood:32,rag:18,ing4:2},s:180},{d:'Kuty dziób: bojer rani o połowę mocniej',c:{wood:40,ing10:4},s:420}]}};
 export const outN=k=>S.out?.[k]||0;
 // którego bossa trzeba pokonać, żeby odblokować broń
-export const BOSSES=['Grumhoga','Asteriona','Morgrana'];export const bossOk=n=>!n||[S.bossKills,S.bossM,S.boss2][n-1]>0;
+export const BOSSES=['Grumhoga','Asteriona','Morgrana','Welmira','Marzannę'];export const bossN=n=>[S.bossKills,S.bossM,S.boss2,S.boss3,S.boss4][n-1]||0,bossOk=n=>!n||bossN(n)>0;
 /* fachy: co kowal umie od początku. Reszty uczy Alaryk, część dopiero po bossach */
 export const PATHS={
  war:{n:'Płatnerz',set:'ryc',s:'Miecze, topory i kute zbroje',d:'Stajesz blisko i przyjmujesz ciosy na blachę.',k:['sword','axe','plate'],w:'sword',p:'Zbroje chronią o 12% lepiej',m:{wood:6,rag:9,hide:2,ore0:2},l:['shield','saber','spear','great']},
@@ -95,9 +113,9 @@ export const SETS={
  gwi:{n:'Szata Gwiazd',fam:'s',d:1,sh:0x14142a,o:'mag',s:50,b3:'+10% siły magii',e:{mag:.10}}};
 const SNM={"ryc": ["Hełm rycerski", "Zbroja rycerska", "Rękawice rycerskie", "Nagolenice rycerskie", "Płaszcz rycerski"], "byk": ["Rogaty hełm", "Zbroja Asteriona", "Karwasze Asteriona", "Nagolenice Asteriona", "Płaszcz Asteriona"], "mor": ["Przyłbica Morgrana", "Zbroja Morgrana", "Rękawice Morgrana", "Buty Morgrana", "Płaszcz Morgrana"], "wel": ["Korona Welmira", "Żebra Welmira", "Szpony Welmira", "Nagolenice Welmira", "Całun Welmira"], "trp": ["Kaptur tropiciela", "Kurtka tropiciela", "Karwasze tropiciela", "Buty tropiciela", "Płaszcz tropiciela"], "dzk": ["Czaszka dzika", "Kubrak z kłami", "Kościane karwasze", "Futrzane buty", "Dzicza skóra"], "kru": ["Maska Kruka", "Strój Kruka", "Szpony Kruka", "Buty Kruka", "Skrzydła Kruka"], "gwi": ["Kapelusz gwiazd", "Szata gwiazd", "Rękawiczki gwiazd", "Trzewiki gwiazd", "Peleryna gwiazd"]};
 export const SHS={zw:'Zwykła',okr:'Okrągła',mig:'Migdałowa',wie:'Pawęż'};const ARM=['helm','chest','hands','boots','cape'];export const isArm=t=>ARM.includes(t);
-export const setOk=k=>{const s=SETS[k];return s.b?[S.bossKills,S.bossM,S.boss2,S.boss3][s.b-1]>0:!!S.know['w_'+k]};
+export const setOk=k=>{const s=SETS[k];return s.b?bossOk(s.b):!!S.know['w_'+k]};
 // które wzory pasują do rodzaju i materiału
-export const patt=(type,tier)=>type==='shield'?Object.keys(SHS).map(k=>[k,SHS[k],1,'']):isArm(type)?[['','Zwykły',1,''],...Object.keys(SETS).filter(k=>type==='cape'||(SETS[k].fam==='m')===(tier<5)).filter(()=>tier!==5||type==='cape').map(k=>[k,SETS[k].n,setOk(k),SETS[k].b?`po pokonaniu ${['Grumhoga','Asteriona','Morgrana','Welmira'][SETS[k].b-1]}`:'uczy Alaryk'])]:[];
+export const patt=(type,tier)=>type==='shield'?Object.keys(SHS).map(k=>[k,SHS[k],1,'']):isArm(type)?[['','Zwykły',1,''],...Object.keys(SETS).filter(k=>type==='cape'||(SETS[k].fam==='m')===isMetal(tier)).filter(()=>tier!==5||type==='cape').map(k=>[k,SETS[k].n,setOk(k),SETS[k].b?`po pokonaniu ${['Grumhoga','Asteriona','Morgrana','Welmira','Marzanny'][SETS[k].b-1]}`:'uczy Alaryk'])]:[];
 export const costS=(type,tier,s)=>{const c={...cost(type,tier)};if(s&&s!=='zw'){c.rag=(c.rag||0)+2;if(SETS[s]?.b)c.bone=(c.bone||0)+2}return c};
 // mistrzowskie rzeczy dostają imię; gracz może je zmienić
 const N1=['Cichy','Ostatni','Zimny','Wierny','Popielny','Krwawy','Stary','Ślepy','Złoty','Nocny','Szary','Głodny'],N2=['Świt','Dąb','Kruk','Wilk','Żar','Grom','Mróz','Cień','Szept','Kieł','Płomień','Strażnik'];
@@ -105,7 +123,7 @@ export const mkName=i=>{if(i.q>=4&&!i.nm&&i.type!=='tool')i.nm=`${N1[Math.random
 export const setCount=()=>{const o={};for(const s of ARM){const i=eq(s);if(i?.s&&SETS[i.s])o[i.s]=(o[i.s]||0)+1}return o};
 export const lesB=k=>k==='staff'&&S.path==='mag'?1:LESSONS[k]?.b;
 // zbroje mają osobną naukę: blacha, skóra, pikowane i runiczne płótno
-export const armK=t=>t<5?'plate':[0,'leather','cloth','runic'][t-5]||'';
+export const armK=t=>isMetal(t)?'plate':t===12?'sail':[0,'leather','cloth','runic'][t-5]||'';
 export const canMake=(k,t)=>canType(k)&&(!TYPES[k].def||k==='shield'||!armK(t)||!!S.know[armK(t)]);
 /* nauki u Alaryka */
 export const LESSONS={
@@ -113,6 +131,8 @@ export const LESSONS={
  m2:{g:'mat',n:'Stal',d:'Żelazo, węgiel i cierpliwość.',s:80,c:{ore2:3},f:2},
  m3:{g:'mat',n:'Srebro',d:'Topi się chętnie, twardnieje tylko z odpowiednim słowem.',s:170,c:{ore3:3},f:3},
  m4:{g:'mat',n:'Żarostal',d:'Kruszec, który pamięta ogień.',s:340,c:{ore4:3},f:4},
+ m5:{g:'mat',b:4,n:'Lodostal',d:'Kruszec z dna morza. Kuje się go szybko, zanim zamarznie z powrotem.',s:520,c:{ore10:3},f:5},
+ m6:{g:'mat',b:4,n:'Bursztynostal',d:'Stal, w której płynie stopiony bursztyn.',s:800,c:{ore11:3},f:6},
  plate:{g:'arm',n:'Zbroje z metalu',d:'Hełmy, napierśniki, rękawice i buty z blachy.',s:30,c:{ore0:4},i:0,room:'hearth'},
  leather:{g:'arm',n:'Zbroje ze skóry',d:'Lekkie i ciche. Każda część dodaje kondycji.',s:18,c:{hide:3},i:6},
  cloth:{g:'arm',n:'Pikowane płótno',d:'Przeszywanice i kapaliny. Szyje się je w pracowni krawieckiej.',s:25,c:{rag:5},i:7},
@@ -121,6 +141,7 @@ export const LESSONS={
  w_gwi:{g:'arm',w:'gwi',i:8,n:'Wzór: Szata Gwiazd',d:'Kapelusz z gwiazdą na czubku i szata z wyszytym gwiazdozbiorem.',s:50,c:{rag:6}},
  w_kru:{g:'arm',w:'kru',i:7,n:'Wzór: Kruk',d:'Maska z dziobem i płaszcz z kilkuset piór.',s:55,c:{hide:4,bone:4}},
  runic:{g:'arm',i:8,n:'Tkanie run',d:'Runiczne ubrania. Wzmacniają różdżki i kostury.',s:120,c:{shard:4},room:'loom'},
+ sail:{g:'arm',b:4,i:12,n:'Żaglowe płótno',d:'Płótno, które przetrwało sztormy. Najlepsze szaty i kaptury.',s:300,c:{seal:3},room:'loom'},
  sword:{g:'wpn',n:'Miecze',d:'Szybkie i równe. Podstawa rzemiosła.',s:14},
  axe:{g:'wpn',n:'Topory',d:'Rozcinają głęboko, wróg krwawi.',s:16},
  dagger:{g:'wpn',n:'Sztylety',d:'Najszybsze ostrza. Często trafiają krytycznie.',s:12},
@@ -154,29 +175,33 @@ export const CHARS={
 export const UPS={
  hp:{n:'Twarda skóra',d:'+10 życia',max:8,c:15,g:1.5},sta:{n:'Miechy w płucach',d:'+8 kondycji',max:6,c:15,g:1.5},dmg:{n:'Ciężka ręka',d:'+5% obrażeń',max:8,c:20,g:1.55},
  flask:{n:'Bukłak',d:'+1 łyk nalewki na wyprawę',max:4,c:40,g:2},heal:{n:'Mocniejsza nalewka',d:'+12 leczenia na łyk',max:4,c:30,g:1.7},
- furnace:{n:'Lepszy piec',d:'',max:4,c:35,g:2.1,hid:1},anvil:{n:'Równe kowadło',d:'+4% jakości kucia',max:5,c:30,g:1.7},bellow:{n:'Nowy miech',d:'Szersza strefa temperatury',max:4,c:20,g:1.6},
+ furnace:{n:'Lepszy piec',d:'',max:6,c:35,g:2.1,hid:1},anvil:{n:'Równe kowadło',d:'+4% jakości kucia',max:5,c:30,g:1.7},bellow:{n:'Nowy miech',d:'Szersza strefa temperatury',max:4,c:20,g:1.6},
  pack:{n:'Juki',d:'Po śmierci o 12% więcej łupu wraca do grodu',max:4,c:25,g:1.7},luck:{n:'Nos do kruszcu',d:'+12% łupu z wrogów i żył',max:5,c:30,g:1.65}};
 export const upCost=(k,l)=>Math.round(UPS[k].c*Math.pow(UPS[k].g,l));
 const KEY='anvilborn-save-1';
+// numer wersji gry: tylko ten sam numer gra razem w drużynie
+export const PROTO=2;
 // zestawy grafiki; każdą rzecz można też ustawić osobno (wtedy q = 'own')
 export const GFX={low:{res:85,aa:2,sh:1,ao:0,ray:0,bl:.8,gr:1,far:1,fog:1,tx:0},med:{res:100,aa:2,sh:2,ao:1,ray:1,bl:1,gr:2,far:2,fog:1,tx:1},high:{res:100,aa:4,sh:3,ao:1,ray:2,bl:1,gr:3,far:3,fog:1,tx:1}};
 const OPT=()=>({q:'med',...GFX.med,dyn:1,cap:0,br:1,fov:58,shk:1,blood:1,fps:0,wth:1,cross:1,arc:1,num:1,hpb:1,tips:1,mk:1,tele:1,hud:1,inv:0,vol:.7,mus:.5,sens:1});
 // krainy i poziomy trudności, wybierane na mapie przy wrotach
 export const DIFF=[{n:'Łatwy',hp:.8,dmg:.7,loot:1},{n:'Średni',hp:1.05,dmg:1,loot:1.25},{n:'Trudny',hp:1.4,dmg:1.4,loot:1.5}];
 // każda kraina ma własną drabinkę: boss na łatwym otwiera średni, na średnim trudny, a na trudnym kolejne kręgi
-export const dfMax=m=>Math.min(2,(S.df??=[0,0,0])[m]||0),lootK=(d=S.diff,c=S.cycle)=>DIFF[d].loot+(d===2?.4*c:0),bonus=(d,c=0)=>Math.round((lootK(d,c)-1)*100);
+export const dfMax=m=>Math.min(2,(S.df??=[0,0,0,0])[m]||0),lootK=(d=S.diff,c=S.cycle)=>DIFF[d].loot+(d===2?.4*c:0),bonus=(d,c=0)=>Math.round((lootK(d,c)-1)*100);
 export const fixDiff=m=>{S.diff=Math.max(0,Math.min(S.diff|0,dfMax(m)));S.cycle=S.diff===2?Math.max(0,Math.min(S.cycle|0,S.maxCycle,6)):0};
 export const MAPS=[{n:'Dolina Grumhoga',t:'Popielna Dolina',d:'Szeroka, mroczna dolina od bram grodu po mury Rzeźni.',boss:'Grumhog, Pan Rzeźni',in:'Wejdź do Rzeźni',go:'Rzeźnia',z:['Popielna Dolina','Krwawy Las','Mroczne Moczary'],w:'Dolina',
   st:[['Brama grodu','Cała dolina, najwięcej łupu'],['Palenisko w Popielnej Dolinie','Blisko grodu'],['Palenisko w Krwawym Lesie','Pomijasz pierwszą krainę'],['Palenisko pod Rzeźnią','Blisko drzwi bossa']],e:['Chochliki, zbóje, dziki','Kościeje, pająki, kultyści','Trolle i upadli rycerze']},
  {n:'Szare Wyżyny',t:'Obóz jeńców',d:'Uciekasz z klatki w obozie minotaurów i idziesz na mroźną przełęcz, do kuźni, w której dawno zgasł ogień.',boss:'Asterion, Król Marmurowego Kręgu, a po nim Morgran, Ostatni Kowal',in:'Wejdź do Martwej Kuźni',go:'Martwa Kuźnia',z:['Szare Wrzosowiska','Rdzawy Bór','Mroźna Przełęcz'],w:'Wyżyna',
   st:[['Klatka w obozie','Ucieczka od początku, najwięcej łupu'],['Palenisko na wrzosowiskach','Zaraz za obozem'],['Palenisko w Rdzawym Borze','Niedaleko kręgu Asteriona'],['Palenisko na przełęczy','Blisko Martwej Kuźni']],e:['Gobliny, gluty, niedźwiedzie','Minotaury, młode smoki i ich król','Golemy z żużlu']},
  {n:'Katakumby',t:'Krypta Strażników',d:'Pod Martwą Kuźnią ciągną się groby starszych królów. Komnaty układają się za każdym razem inaczej, a w podłodze czekają kolce.',boss:'Welmir, Król bez Grobu',in:'Wejdź do Sali bez Grobu',go:'Sala bez Grobu',z:['Krypta Strażników','Kostnica','Zatopione Grobowce'],w:'Krypta',lk:'Pokonaj Morgrana, a znajdziesz zejście',
-  st:[['Zejście do krypty','Całe katakumby, najwięcej łupu'],['Palenisko w Krypcie','Druga komnata'],['Palenisko w Kostnicy','Pomijasz pierwszą krainę'],['Palenisko w Grobowcach','Blisko sali Welmira']],e:['Kościeje, pająki, upadli rycerze','Zjawy i Grabarze','Zjawy, rycerze, kultyści']}];
-MAPS[1].lk='Pokonaj Grumhoga, a droga się otworzy';export const mapOk=m=>!m||(m===1?S.bossKills:S.boss2)>0;
-export const fireSet=m=>((S.bf??=[[],[],[]])[m]??=[]);export const wpOk=(m,i)=>!i||fireSet(m).includes(i);
-const fresh=()=>({v:1,path:'',look:null,intro:0,mats:{wood:7,rag:7,hide:2},sparks:0,items:[{id:1,type:'tool',tier:0,q:1,plus:0}],eq:{weapon:1},nid:2,char:'bram',chars:['bram'],ups:{},rooms:{},know:{},cycle:0,maxCycle:0,bossKills:0,bossM:0,boss2:0,boss3:0,tro:{},bf:[[],[],[]],out:{},pets:[],pet:0,seen:{},map:0,diff:0,df:[0,0,0],runs:0,deaths:0,kills:0,step:0,opt:OPT()});
+  st:[['Zejście do krypty','Całe katakumby, najwięcej łupu'],['Palenisko w Krypcie','Druga komnata'],['Palenisko w Kostnicy','Pomijasz pierwszą krainę'],['Palenisko w Grobowcach','Blisko sali Welmira']],e:['Kościeje, pająki, upadli rycerze','Zjawy i Grabarze','Zjawy, rycerze, kultyści']},
+ {n:'Zamarznięte Morze',t:'Brzeg Wraków',d:'Lód aż po horyzont, pod nim cień, a nad głową zorza. Gdzieś dalej bije zamarznięte serce.',boss:'Marzanna, Pani Lodu',in:'Wejdź do Serca Lewiatana',go:'Serce Lewiatana',z:['Brzeg Wraków','Las Masztów','Paszcza Lewiatana'],w:'Lód',lk:'Pokonaj Welmira, a jego korona wskaże drogę na północ',
+  st:[['Molo pod Stępką','Całe morze, najwięcej łupu'],['Palenisko na Brzegu Wraków','Blisko mola'],['Palenisko w Lesie Masztów','Pomijasz pierwszą krainę'],['Palenisko w Paszczy','Blisko serca']],e:['Minogi, wielorybnicy, wydrzyki','Syreny, pustelniki, bałwany','Morsuny i latarnicy']}];
+MAPS[1].lk='Pokonaj Grumhoga, a droga się otworzy';export const mapOk=m=>!m||(m===3?S.north>1:(m===1?S.bossKills:S.boss2)>0);
+export const fireSet=m=>((S.bf??=[[],[],[],[]])[m]??=[]);export const wpOk=(m,i)=>!i||fireSet(m).includes(i);
+const fresh=()=>({v:1,path:'',look:null,intro:0,mats:{wood:7,rag:7,hide:2},sparks:0,items:[{id:1,type:'tool',tier:0,q:1,plus:0}],eq:{weapon:1},nid:2,char:'bram',chars:['bram'],ups:{},rooms:{},know:{},cycle:0,maxCycle:0,bossKills:0,bossM:0,boss2:0,boss3:0,boss4:0,north:0,hub:0,sv:2,lb:null,tro:{},bf:[[],[],[],[]],out:{},pets:[],pet:0,seen:{},map:0,diff:0,df:[0,0,0,0],runs:0,deaths:0,kills:0,step:0,opt:OPT()});
 export const S=fresh();
-export function load(){try{const j=JSON.parse(localStorage.getItem(KEY));if(j&&j.v===1){const f=fresh();Object.assign(S,f,j);if(!j.path&&!j.intro&&(j.runs||j.items?.length>1||j.rooms?.hearth)){S.path='old';S.intro=9}S.opt={...f.opt,...GFX[j.opt?.q]||{},...j.opt};delete S.opt.tr;if(j.bossM===undefined&&j.boss2)S.bossM=1;if(!Array.isArray(j.df))S.df=[j.bossKills,j.boss2,j.boss3].map(n=>Math.min(2,n|0));if(!j.bf){S.bf=[[],[]];for(const m of[0,1]){const w=j['wp'+(m||'')]||0;if(w)S.bf[m].push(1,2);if(w>1)S.bf[m].push(3)}}if(!j.rooms){S.rooms={hearth:1};S.know={hammer:1,great:1};S.mats={wood:6,rag:6,...S.mats}}if(S.path==='old')for(const k of[...OLDK,'w_ryc','w_trp','w_gwi'])S.know[k]=1;else if(S.path&&PATHS[S.path])S.know['w_'+PATHS[S.path].set]=1;for(const i of S.items)mkName(i);return true}}catch{}return false}
+export function load(){try{const j=JSON.parse(localStorage.getItem(KEY));if(j&&j.v===1){if(!j.sv)try{localStorage.setItem(KEY+'-kopia',JSON.stringify(j))}catch{}const f=fresh();Object.assign(S,f,j);if(!j.path&&!j.intro&&(j.runs||j.items?.length>1||j.rooms?.hearth)){S.path='old';S.intro=9}S.opt={...f.opt,...GFX[j.opt?.q]||{},...j.opt};delete S.opt.tr;if(j.bossM===undefined&&j.boss2)S.bossM=1;if(!Array.isArray(j.df))S.df=[j.bossKills,j.boss2,j.boss3].map(n=>Math.min(2,n|0));if(!j.bf){S.bf=[[],[]];for(const m of[0,1]){const w=j['wp'+(m||'')]||0;if(w)S.bf[m].push(1,2);if(w>1)S.bf[m].push(3)}}if(!j.rooms){S.rooms={hearth:1};S.know={hammer:1,great:1};S.mats={wood:6,rag:6,...S.mats}}if(S.path==='old')for(const k of[...OLDK,'w_ryc','w_trp','w_gwi'])S.know[k]=1;else if(S.path&&PATHS[S.path])S.know['w_'+PATHS[S.path].set]=1;if(!S.north&&S.boss3>0)S.north=1;S.sv=2;for(const i of S.items)mkName(i);return true}}catch{}return false}
 // na wspólnej wyprawie mapa, krąg i poziom są cudze: do zapisu idą własne
 export const hold={v:null};
 export function save(){try{localStorage.setItem(KEY,JSON.stringify(hold.v?{...S,...hold.v}:S))}catch{}}
@@ -184,25 +209,27 @@ export const KEYS=KEY;
 export function wipe(){const o=S.opt;Object.assign(S,fresh());S.opt=o;save()}
 export const setPath=p=>{S.path=p;S.know['w_'+PATHS[p].set]=1;for(const k of PATHS[p].k)S.know[k]=1;S.mats={...PATHS[p].m}};
 export const item=id=>S.items.find(i=>i.id===id);
-export const eq=s=>S.eq[s]?item(S.eq[s]):null;
+// tarcza schodzi na bok, gdy broń zajmuje obie ręce
+export const twoH=()=>{const w=S.eq.weapon&&item(S.eq.weapon);return!!(w&&TYPES[w.type].two)};
+export const eq=s=>S.eq[s]&&!(s==='shield'&&twoH())?item(S.eq[s]):null;
 export const up=k=>S.ups[k]||0;
 export const knows=k=>!!S.know[k];
-export const canType=k=>{const t=TYPES[k];return!t.hid&&(!t.need||(t.need==='dragon'?S.boss2:S.bossKills))&&(!t.learn||S.know[k])};
+export const canType=k=>{const t=TYPES[k];return!t.hid&&(!t.need||({dragon:S.boss2,marz:S.boss4}[t.need]??S.bossKills))&&(!t.learn||S.know[k])};
 import {wmod} from './robota.js';
 export const itemPow=i=>{const t=TYPES[i.type];return (t.dmg||t.def)*(i.mk?1+wmod(i).dmg:1)*TIERS[i.tier].mul*QUAL[i.q].m*(1+.09*i.plus)};
-const base0=i=>i.type==='tool'?TYPES.tool.n:i.s&&i.s!=='zw'&&(SETS[i.s]||SHS[i.s])?(i.type==='shield'?`${i.s==='wie'?'Pawęż':SHS[i.s]+' tarcza'} ${TIERS[i.tier].ad}`:`${SNM[i.s][ARM.indexOf(i.type)]} ${i.tier<5?TIERS[i.tier].ad:i.type==='cape'?'':'('+TIERS[i.tier].n.toLowerCase()+')'}`.trim())+(i.plus?' +'+i.plus:''):(NAME[i.tier]?.[i.type]||`${TYPES[i.type].n} ${i.type==='cleaver'||i.type==='wyrm'?'':TIERS[i.tier].ad}`)+(i.plus?' +'+i.plus:'');
+const base0=i=>i.type==='tool'?TYPES.tool.n:i.s&&i.s!=='zw'&&(SETS[i.s]||SHS[i.s])?(i.type==='shield'?`${i.s==='wie'?'Pawęż':SHS[i.s]+' tarcza'} ${TIERS[i.tier].ad}`:`${SNM[i.s][ARM.indexOf(i.type)]} ${isMetal(i.tier)?TIERS[i.tier].ad:i.type==='cape'?'':'('+TIERS[i.tier].n.toLowerCase()+')'}`.trim())+(i.plus?' +'+i.plus:''):(NAME[i.tier]?.[i.type]||`${TYPES[i.type].n} ${i.type==='cleaver'||i.type==='wyrm'?'':TIERS[i.tier].ad}`)+(i.plus?' +'+i.plus:'');
 const FEMN=['mace','spear','halberd','saber','scythe','wand'];
 export const baseName=base0,itemName=i=>{let b=base0(i);if(i.mk?.form){const f=FEMN.includes(i.type)&&!(i.type==='spear'&&i.tier===9);b=({dl:f?'Długa ':'Długi ',sz:f?'Ciężka ':'Ciężki ',le:f?'Lekka ':'Lekki '})[i.mk.form]+b[0].toLowerCase()+b.slice(1)}return i.nm?`„${i.nm}”, ${b[0].toLowerCase()+b.slice(1)}`:b};
 export function stats(){
   const c=CHARS[S.char],r={mag:1,hp:c.hp+up('hp')*10,sta:c.sta+up('sta')*8,def:0,aff:{},spd:c.spd};
   for(const s in SLOTS){const i=eq(s);if(!i)continue;if(s!=='weapon'){r.def+=itemPow(i);const T=TIERS[i.tier];if(T.sta)r.sta+=T.sta;if(T.mag)r.mag+=T.mag}if(i.aff)r.aff[i.aff]=(r.aff[i.aff]||0)+1}
-  const tr=S.tro||{};if(tr.hog)r.hp+=15;if(tr.kowal)r.def+=20;if(tr.lich)r.sta+=10;
+  const tr=S.tro||{};if(tr.hog)r.hp+=15;if(tr.kowal)r.def+=20;if(tr.lich)r.sta+=10;if(tr.marz){r.hp+=25;r.mag+=.08}
   if(S.path==='war')r.def*=1.12;if(S.path==='mag'){r.mag+=.12;r.sta+=10}
   let sdm=1;const sc=setCount();r.set=sc;for(const k in sc)if(sc[k]>=3){const e=SETS[k].e;if(e.def)r.def*=1+e.def;if(e.hp)r.hp+=e.hp;if(e.sta)r.sta+=e.sta;if(e.mag)r.mag+=e.mag;if(e.spd)r.spd*=1+e.spd;if(e.dmg)sdm+=e.dmg}
   r.hp+=(r.aff.vigor||0)*12;r.sta+=(r.aff.wind||0)*12;
   const w=eq('weapon')||S.items[0];r.w=w;r.wt=TYPES[w.type];if(w.mk){const m=wmod(w),t=r.wt;r.wt={...t,spd:t.spd*(1+m.spd),reach:t.reach*(1+m.reach),poise:t.poise*(1+m.poise),sta:t.sta*Math.max(.6,1+m.sta),crit:(t.crit||0)+m.crit,bleed:(t.bleed||0)+m.bleed}}r.dmg=itemPow(w)*c.dmg*(1+.05*up('dmg'))*sdm*(tr.king?1.06:1)*(r.wt.rng&&r.wt.rng!=='bow'?r.mag:1)*(S.path==='bow'&&r.wt.rng==='bow'?1.12:1);r.aspd=r.wt.spd*(r.aff.swift?1.08:1)*(S.char==='iga'?1.04:1);
   r.poise=r.wt.poise*(r.aff.crush?1.4:1);return r}
-export const cost=(type,tier)=>{if(TIERS[tier].soft)return{...SOFT[tier][type]};const o={};for(const[k,v]of Object.entries(TYPES[type].cost))o[k==='ing'?'ing'+tier:k]=v;if(tier>=2&&!o.fang)o.fang=tier-1;return o};
+export const cost=(type,tier)=>{if(TIERS[tier].soft)return{...SOFT[tier][type]};const o={};for(const[k,v]of Object.entries(TYPES[type].cost))o[k==='ing'?'ing'+tier:k]=v;const R=rk(tier);if(R>=2&&!o.fang)o.fang=Math.min(3,R-1);if(R>4)o.ing4=(o.ing4||0)+R-4;return o};
 export const has=o=>Object.entries(o).every(([k,v])=>(S.mats[k]||0)>=v);
 export const pay=o=>{for(const k in o)S.mats[k]-=o[k]};
 export const give=(k,n)=>{S.mats[k]=(S.mats[k]||0)+n};
