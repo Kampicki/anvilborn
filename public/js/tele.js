@@ -26,7 +26,7 @@ export class Tele{
 let SQ=0;const mode=()=>S.opt.tele??1;
 /* zwykłe potwory */
 export function foeTele(G,e,d,qd){const o=+mode();if(!o||qd>26||G.level.lo&&0)return;const a=e.a,K=e.K,t=e.t,T=G.tele,strong=a.big||a.slam||K.elite||K.king||a.bm||a.ch&&K.elite||a.mh;if(o===2&&!strong)return;const id=(e.tid??='e'+ ++SQ),x=e.pos.x,z=e.pos.z,y=e.yaw,c=strong?HOT:AMB,w=strong?1:.7,sec=(R,A,k,q={})=>k<=1.04&&T.put(id,{x,z,yaw:y,R:e.r+R,A,k,c,w,...q}),line=(R,H,k,q={})=>k<=1.04&&T.put(id,{x,z,yaw:y,R,H,r0:e.r*.6,k,c,w,...q});
-  if(a.fx){const D=t;if(a.fx==='scream')sec(6-e.r,4,t/.55,{c:HOT});else if(a.fx==='bones')sec(6.4-e.r,.95,t/1.07,{c:RED,w:1});else if(a.fx==='roots'){const n=e.zone>1?3:e.zone?2:1;for(let l=0;l<n;l++)if(D<1.05)T.put(id+l,{x,z,yaw:y+(n===1?0:(l-(n-1)/2)*.42),R:14.4,H:.8,r0:2.6,k:t/1,c:RED})}return}
+  if(a.tl)return a.tl(G,e,{T,id,x,z,y,d,qd,sec,line,c,w});if(a.fx){const D=t;if(a.fx==='scream')sec(6-e.r,4,t/.55,{c:HOT});else if(a.fx==='bones')sec(6.4-e.r,.95,t/1.07,{c:RED,w:1});else if(a.fx==='roots'){const n=e.zone>1?3:e.zone?2:1;for(let l=0;l<n;l++)if(D<1.05)T.put(id+l,{x,z,yaw:y+(n===1?0:(l-(n-1)/2)*.42),R:14.4,H:.8,r0:2.6,k:t/1,c:RED})}return}
   if(a.ch)return line(Math.min(K.spd*2.75+e.r,13),e.r+.7,t/.75);
   if(a.qm)return sec(a.rg,a.a,t/(a.w+a.f*.5));
   if(a.fb){if(t<2.1)T.put(id,{x,z,yaw:y,R:a.rg,A:.36,r0:e.r,k:t/.85,c:HOT,w:t<.85?1:.5});return}
