@@ -21,8 +21,10 @@ export const gly=(e,min=.02)=>{const L=Object.entries(e).map(([k,v])=>[k,k==='st
 export const autoMk=it=>{const k=it.mk,t=it.type;if(!k||!(isMetal(it.tier)&&MEL.includes(t)))return;const R=n=>{k.r=((k.r||k.sd||1)*16807+11)%2147483647;return k.r%n};k.quen??=['wod','olj','krw'][R(3)];k.edge??=(BLUNT.includes(t)?['kol','ryf','gla']:['brz','zab','sur'])[R(3)];delete k.r};
 const LAB={dmg:'obrażeń',reach:'zasięgu',spd:'szybkości',poise:'łamania postawy',sta:'zużycia kondycji',crit:'szansy na krytyka',bleed:'szansy na krwawienie'};
 export const effText=e=>Object.entries(e).map(([k,v])=>`${v>0?'+':'−'}${Math.round(Math.abs(v)*100)}% ${LAB[k]}`).join(', ');
+// bursztynowa żyła: jedna cecha na zawsze, mniej więcej +10%
+export const ZYLA={kiel:{dmg:.10},iskra:{crit:.10},pioro:{spd:.10},luska:{poise:.10,sta:-.10}};
 // suma decyzji i jakości etapów
-export const wmod=i=>{const m={dmg:0,reach:0,spd:0,poise:0,sta:0,crit:0,bleed:0},k=i.mk;if(!k)return m;for(const q in TAB)if(k[q]){const e=optOf(q,k[q],i.type)?.e;for(const a in e)m[a]+=e[a]}const v=k.v;if(v){m.dmg+=(v[0]-2)*.02;if(k.quen)m.sta-=(v[1]-2)*.025;if(k.edge)m.crit+=(v[2]-1)*.012}return m};
+export const wmod=i=>{const m={dmg:0,reach:0,spd:0,poise:0,sta:0,crit:0,bleed:0},k=i.mk;if(!k)return m;for(const q in TAB)if(k[q]){const e=optOf(q,k[q],i.type)?.e;for(const a in e)m[a]+=e[a]}const am=ZYLA[k.am];if(am)for(const a in am)m[a]+=am[a];const v=k.v;if(v){m.dmg+=(v[0]-2)*.02;if(k.quen)m.sta-=(v[1]-2)*.025;if(k.edge)m.crit+=(v[2]-1)*.012}return m};
 const WQ=['krzywo','nierówno','porządnie','równo','bezbłędnie'];
 export const mkLines=i=>{const k=i.mk;if(!k)return[];const v=k.v||[2,2,2],w={form:v[0],quen:v[1],edge:v[2]};return Object.keys(NAMEK).filter(q=>k[q]).map(q=>[NAMEK[q],optOf(q,k[q],i.type).n,w[q]===undefined?'':WQ[w[q]]])};
 const MEL=['sword','great','dagger','rapier','saber','axe','gaxe','halberd','scythe','spear','cleaver','mace','hammer','wyrm'];
