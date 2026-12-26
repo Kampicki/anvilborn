@@ -37,7 +37,7 @@ def build(k):
     for p in parts:
         G=x.G.get(p,[])
         if not G:continue
-        Q=np.concatenate([g['P'] for g in G]);tr=cKDTree(H);d,i=tr.query(Q,k=24);w=1/(d**2+4e-4);w/=w.sum(1,keepdims=True);PX[p]={'bram':Q}
+        Q=np.concatenate([g['P'] for g in G]);tr=cKDTree(H);d,i=tr.query(Q,k=90);w=np.maximum(1-d/d[:,-1:],0)**2/(d**2+1e-3)+1e-9;w/=w.sum(1,keepdims=True);PX[p]={'bram':Q}
         for b in bodies[1:]:PX[p][b]=Q+((HB[b]-H)[i]*w[...,None]).sum(1)
         for q in PX[p].values():mn=np.minimum(mn,q.min(0));mx=np.maximum(mx,q.max(0))
     o=np.floor(mn*1e3)/1e3 if PX else np.zeros(3);s=float((mx-o).max()/65000) if PX else 1e-5

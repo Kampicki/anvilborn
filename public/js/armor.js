@@ -67,3 +67,5 @@ export function armMat({t=0,tr=0xb89048,...r}={}){const m=stdMat({side:2,...r}),
   m.onBeforeCompile=(s,R)=>{f(s,R);Object.assign(s.uniforms,u);s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute vec2 aE;attribute vec4 aS;varying vec2 vE;varying float vAo;flat varying vec3 vS;').replace('#include <begin_vertex>','#include <begin_vertex>\nvE=aE;vAo=aS.x;vS=aS.yzw*255.;');
     const F=s.fragmentShader,i=F.indexOf('#include <',F.indexOf('vec2 dH;'));s.fragmentShader=(F.slice(0,i)+PARS+F.slice(i)).replace('diffuseColor.rgb*=tc;',()=>MAIN.replace('TIER',TT[t]||'')).replace('totalEmissiveRadiance+=diffuseColor','totalEmissiveRadiance+=uAG*amb*(1.-bl)+diffuseColor')};
   m.customProgramCacheKey=()=>'arm'+(TT[t]?t:'');return m}
+// nogawki schowane pod cholewą i nakolannikiem, żeby nie wystawały przez blachę
+export function tuck(g,y){const p=g.attributes.position.clone(),n=g.attributes.normal;for(let i=0;i<p.count;i++){const k=Math.min(1,Math.max(0,(y+.13-p.getY(i))/.08))*.013;if(k)p.setXYZ(i,p.getX(i)-n.getX(i)*k,p.getY(i),p.getZ(i)-n.getZ(i)*k)}g.setAttribute('position',p);return g}

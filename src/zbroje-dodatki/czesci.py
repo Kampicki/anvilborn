@@ -22,7 +22,7 @@ GODLO={'mlot':[([(0,-.30),(0,.42)],.13),([(-.42,.58),(.42,.58)],.36),([(-.50,.36
  'lisc':[([(0,-1),(0,.95)],.07),([(0,.95),(-.45,.35),(-.42,-.2),(0,-.6)],.08),([(0,.95),(.45,.35),(.42,-.2),(0,-.6)],.08)]+[([(0,b),(s*.32,b+.24)],.05) for b in(-.35,-.05,.25) for s in(-1,1)],
  'ksiezyc':[(arc(0,0,.9,-PI*.5-.9,PI*.5+.9-PI*0,1)if 0 else arc(-.05,0,.85,.75,2*PI-.75,30),.11),(arc(.22,0,.62,1.0,2*PI-1.0,26),.09)]+[([(.55+np.cos(a)*.05,np.sin(a)*.05),(.55+np.cos(a)*.3,np.sin(a)*.3)],.09) for i in range(4) for a in[i*PI/2]],
  'kruk':[([(-1,.55),(-.55,.35),(-.12,.05),(0,-.1),(.12,.05),(.55,.35),(1,.55)],.12),([(-.9,.2),(-.5,.05),(-.1,-.1)],.10),([(.9,.2),(.5,.05),(.1,-.1)],.10),([(-.7,-.12),(-.1,-.2)],.08),([(.7,-.12),(.1,-.2)],.08),([(0,.38),(0,-.9)],.13),([(0,.38),(.16,.44)],.07),([(-.02,-.6),(-.2,-.95)],.08),([(.02,-.6),(.2,-.95)],.08)]}
-def godlo(x,nm,G,W,N,cu,cv,su,sv,c='T',m=(.42,.75,0,3),off=.0035,th=.0022,sg=1):
+def godlo(x,nm,G,W,N,cu,cv,su,sv,c='T',m=(.42,.75,0,3),off=.0050,th=.0024,sg=1):
     """haft: su, sv = pół rozmiaru w ułamkach płata"""
     f=pim(G,W,N);nv,nu=G.shape[:2];sz=np.linalg.norm(G[nv//2,-1]-G[nv//2,0])*su
     for pts,wd in GODLO[nm]:
@@ -43,7 +43,7 @@ def cape(x,part='cape',L=1.05,hem='str',c='D',li='E',Wd=1.28,m=CLO,S=(11,22,17),
         G[i,:,0]=t0[:,0]*w*(1-.10*np.sin(t*3))+.010*np.sin(ph+PI/2)*t;G[i,:,1]=t0[:,1]-tt*L;G[i,:,2]=np.minimum(t0[:,2],-.03)-(.055+push)*t-.055*t**.8*(1-u**2)-sh*A
     T=x.host(('t','m','h','n','lL','lR','sL','sR','pL','pR','qL','qR','kL','kR'),('helm','cape','ccape','hands'));o=np.stack([G[...,0],G[...,1],0*G[...,0]],-1).reshape(-1,3);z=rays(o,np.array([[0,0,-1.]]),T).reshape(nv,nu);z=gaussian_filter(maximum_filter(np.maximum(z,0),(3,3)),(1.,1.));lim=-(z+.026);G[...,2]=np.where(G[...,2]>lim,lim-.004*sh[None]*v[:,None],G[...,2])
     W=x.wcape(G[...,1]);P,N=x.sheet(G,c,m,W,S=S,lip=0,cen=(0,1,.6));q=np.minimum(1,np.minimum(np.minimum(np.arange(nv),np.arange(nv)[::-1])[:,None],np.minimum(np.arange(nu),np.arange(nu)[::-1])[None]))
-    x.sheet(G-N*.006*q[...,None],li,m,W,S=(9,14,17),lip=0,flip=None,cen=(0,1,-3.));
+    x.sheet(G-N*.009*q[...,None],li,m,W,S=(9,14,17),lip=0,flip=None,cen=(0,1,-3.));
     if zawoj:q=np.linspace(0,1,nu);x.tube(G[0]+[0,.006,.004]+np.stack([0*u,.004*np.sin(u*23),0*u],1),.0165,c,m,W[0],8,tap=1+.16*np.sin(u*31)+.10*np.sin(u*13))
     if godl:godlo(x,godl,G,W,N,.5,.40,gs[0],gs[0]*np.linalg.norm(G[nv//2,-1]-G[nv//2,0])/L,gc)
     return G,W,N
@@ -93,7 +93,7 @@ def lokiec(x,R=.052,lobes=5,c='A',m=METAL,rim='T',part='hands',sds=SD):
 def kolano(x,R=.058,lobes=5,c='A',m=METAL,rim='T',part='boots',sds=SD,kolec=0):
     x.part=part
     for sd,s in sds:
-        q=x.limb('s'+s,'k'+s,np.array([[.0]]),np.array([[.35]]),.004,('l'+s,'s'+s,'q'+s))[0,0];o=nz((q-J['s'+s])*[1,0,1]);wachlarz(x,q,o,(0,1,0),R,c,m,'q'+s,lobes,rim)
+        q=x.limb('s'+s,'k'+s,np.array([[.0]]),np.array([[.35]]),.004,('l'+s,'s'+s,'q'+s),only=('boots',))[0,0];o=nz((q-J['s'+s])*[1,0,1]);wachlarz(x,q,o,(0,1,0),R,c,m,'q'+s,lobes,rim)
         if kolec:x.spike(q+o*.01,o+np.array([0,.25,0]),.011,kolec,rim,m,'q'+s,6)
 def naramiennik(x,off=.012,t=(-.07,.10),a=1.55,c='A',m=METAL,rim='T',S=None,sds=SD,dome=.085,flare=.012,part='chest',j='c',w=None,ridge=0.,js=None,nv=11,nu=21,lip=.004,tr=.0040):
     """wierzchnia kopuła na bark z odgiętym brzegiem"""
