@@ -31,7 +31,7 @@ const scalp=(b,cs,n,l0,l1,w,R,m=M.hair,wild=.02)=>{for(let i=0;i<n;i++){const a=
 const eyes=(b,c,x,y,z,r,g=3)=>{for(const s of[-1,1])b.sph(c,r,[s*x,y,z],[0,0,0],[.35,0,g,0],8)};
 const claws=(r,c=0xc8b898,l=.17,n=4,m=M.bone)=>{for(const s of['R','L']){const b=nb();for(let i=0;i<n;i++){const o=i-(n-1)/2;limb(b,c,[o*.020,0,.01],[o*.032,-.012,l*.6],.0095,.007,m,6);limb(b,c,[o*.032,-.012,l*.6],[o*.036,-.045,l],.007,.0008,m,5)}stick(r,s,b)}r.tip=[0,l+.05]};
 /* ---------- wilki ---------- */
-export const buildVuk=(v=0)=>{const r=buildWolf(v===2?2:Math.random()<.45?1:0);r.scale=1.22;return r};
+export const buildVuk=(v=0)=>{const r=buildWolf(v===2?2:[0,0,3,1][Math.random()*4|0]);r.scale=1.22;return r};
 export function buildWilkor(v=0){const r=buildWolf(1),R=rng(5);begin(r,'dire'+v);r.scale=1.98;r.bh=2.05;r.mat.color.setHex([0x7c767c,0x7a6c6c,0xa4acba][v]);r.tip=[0,.5];
   {const b=nb();for(let i=0;i<6;i++){const z=.16-i*.095;limb(b,0x9c8c6a,[0,.13,z],[(R()-.5)*.02,.27+.05*Math.sin(i*.6+.6),z-.09],.017,.002,M.bone,6)}for(let i=0;i<34;i++)tuft(b,i%3?0x1c1a1e:0x2c282c,[(R()-.5)*.16,.13+R()*.03,.18-R()*.62],[(R()-.5)*.6,.75,-.65],.10+R()*.06,.012,R);own(r,'h',b)}
   {const b=nb();for(let i=0;i<4;i++){const z=.06-i*.085;limb(b,0x9c8c6a,[0,.24,z+.02],[(R()-.5)*.03,.42-.02*i,z-.09],.019,.002,M.bone,6)}for(let i=0;i<70;i++){const a=(R()-.5)*2.7,z=.16-R()*.34;tuft(b,i%3?0x18161a:0x2e2a2e,[Math.sin(a)*.17,.07+Math.cos(a)*.17,z],[Math.sin(a)*.75,Math.cos(a)*.62,-.70],.12+R()*.08,.014,R)}own(r,'f',b)}

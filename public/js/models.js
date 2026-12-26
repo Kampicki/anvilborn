@@ -4,6 +4,7 @@ import {loadModel,model,skeleton,skinned} from './mesh.js';
 import {SETS,DYES} from './data.js';
 import {shapeW,edgeW,fitW,bladeOpts,bladeK,bowK} from './make.js';
 import {lookFiles,ownGeo,applyFace,fitBody,skinTex,TONES} from './look.js';
+import {coat,pigSkin} from './zwierz.js';
 export const bodyOf=c=>CHARS[c]?.look?.b||c;
 const T=t=>TIERS[t];
 /* ---------- narzędzia kowalskie ---------- */
@@ -268,8 +269,8 @@ export function buildBloat(v=0){const r=assemble('zar',(j,add)=>{for(const m of 
 /* czworonogi */
 const QP={h:'body',f:'h',hd:'f',l0:'f',l1:'f',l2:'h',l3:'h',k0:'l0',k1:'l1',k2:'l2',k3:'l3',tl:'h'};
 export function buildBoar(v=0,pig){const q=model(pig?'piglet':'boar'),root=new THREE.Group(),body=new THREE.Group(),j={};root.add(body);for(const n of q.names){const p=q.J[n],a=QP[n],o=j[n]=new THREE.Group();(a==='body'?body:j[a]).add(o);const b=a==='body'?[0,0,0]:q.J[a];o.position.set(p[0]-b[0],p[1]-b[1],p[2]-b[2])}
-  if(!q.inv)q.inv=q.names.map(n=>new THREE.Matrix4().makeTranslation(-q.J[n][0],-q.J[n][1],-q.J[n][2]));const mat=stdMat({side:2}),sk=new THREE.Skeleton(q.names.map(n=>j[n]),q.inv),s=skinned(q,sk,q.M[0],mat);if(pig)mat.color.setRGB(.62,.55,.53);s.userData.names=q.names;body.add(s);body.scale.setScalar(pig?.85:1.2);if(v===2)mat.color.setHex(0xa8b4cc);
-  return{root,body,j,mat,skins:[s],quad:1,rest:q.J,blood:1,cuts:['hd','l0','l1'],tip:[0,.5],d:{},dispose(){if(s.userData.own)s.geometry.dispose();sk.dispose();mat.dispose()}}}
+  if(!q.inv)q.inv=q.names.map(n=>new THREE.Matrix4().makeTranslation(-q.J[n][0],-q.J[n][1],-q.J[n][2]));const mat=stdMat({side:2}),sk=new THREE.Skeleton(q.names.map(n=>j[n]),q.inv),s=skinned(q,sk,q.M[0],mat);if(pig)mat.color.setRGB(.62,.55,.53);s.userData.names=q.names;body.add(s);body.scale.setScalar(pig?.85:1.2);
+  const r={root,body,j,mat,skins:[s],quad:1,rest:q.J,blood:1,cuts:['hd','l0','l1'],tip:[0,.5],d:{},dispose(){if(s.userData.own)s.geometry.dispose();sk.dispose();mat.dispose()}};return pig?pigSkin(r):coat(r,'boar',v)}
 /* ---------- BOSS ---------- */
 export function buildHog(){const r=assemble('hog',(j,add)=>{for(const m of j.M)add(m)}),b=new B(),R=rng(5);
   b.cyl(0x3a281c,.050,.056,1.35,[0,0,.0],Z90,M.wood,14);b.cyl(0x24150d,.062,.064,.62,[0,0,-.05],Z90,M.leather,14);for(let i=0;i<11;i++)b.tor(0x0e0806,.064,.007,[0,0,-.32+i*.055],[0,0,0],M.leather);b.tor(0x5a504a,.09,.02,[0,0,-.74],[0,Math.PI/2,0],M.rust);b.box(0x3a3230,.15,.24,.20,[0,0,.72],[0,0,0],M.metal,.2);

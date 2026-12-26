@@ -4,6 +4,7 @@ import {loadModel,model,skinned} from './mesh.js';
 import {hairMat,needStrand,assemble,stick,buildImp,buildImparch,plate,tube} from './models.js';
 import {skullAt} from './kit.js';
 import {W} from './world.js';
+import {coat} from './zwierz.js';
 const V=THREE.Vector3;
 let NB;export const needBeasts=()=>NB||(NB=Promise.all(['bear','drake','mino','golem'].map(loadModel)).catch(e=>{NB=null;throw e}));
 /* ---------- rygle zwierząt ---------- */
@@ -12,8 +13,8 @@ const DP={h:'body',f:'h',n1:'f',n2:'n1',n3:'n2',hd:'n3',jaw:'hd',l0:'f',l1:'f',l
 const HP={h:'body',f:'h',n:'f',hd:'n',l0:'f',l1:'f',l2:'h',l3:'h',k0:'l0',k1:'l1',k2:'l2',k3:'l3',tl:'h'};
 function rig(name,PR,mat){const q=model(name),root=new THREE.Group(),body=new THREE.Group(),j={};root.add(body);const names=Object.keys(PR).filter(n=>q.J[n]);for(const n of names){const p=q.J[n],a=PR[n],o=j[n]=new THREE.Group();(a==='body'?body:j[a]).add(o);const b=a==='body'?[0,0,0]:q.J[a];o.position.set(p[0]-b[0],p[1]-b[1],p[2]-b[2])}
   if(!q.inv)q.inv=q.names.map(n=>new THREE.Matrix4().makeTranslation(-q.J[n][0],-q.J[n][1],-q.J[n][2]));const sk=new THREE.Skeleton(q.names.map(n=>j[n]),q.inv),s=skinned(q,sk,q.M[0],mat);s.userData.names=q.names;body.add(s);return{q,root,body,j,sk,s}}
-export function buildBear(v=0){const mat=stdMat({side:2,cut:2}),{q,root,body,j,sk,s}=rig('bear',QP,mat);mat.color.setHex([0xffffff,0xd8c0a0,0x7a7488][v]);
-  return{root,body,j,mat,skins:[s],quad:1,scale:v===2?1.42:1.28,rest:q.J,blood:1,cuts:['hd','l0','l1'],tip:[0,.5],d:{},dispose(){if(s.userData.own)s.geometry.dispose();sk.dispose();mat.dispose()}}}
+export function buildBear(v=0){const mat=stdMat({side:2,cut:2}),{q,root,body,j,sk,s}=rig('bear',QP,mat);
+  return coat({root,body,j,mat,skins:[s],quad:1,scale:v===2?1.42:1.28,rest:q.J,blood:1,cuts:['hd','l0','l1'],tip:[0,.5],d:{},dispose(){if(s.userData.own)s.geometry.dispose();sk.dispose();mat.dispose()}},'bear',v)}
 // zwierzęta gospodarza: koń, jeleń, wilk
 let NA;export const needPets=()=>NA||(NA=Promise.all([...['horse','stag','wolf'].map(loadModel),needStrand()]).catch(e=>{NA=null;throw e}));
 const pet=(name,PR,k,o)=>{const mat=stdMat({side:2,cut:2}),{q,root,body,j,sk,s}=rig(name,PR,mat);return Object.assign({root,body,j,mat,skins:[s],quad:1,scale:k,rest:q.J,blood:1,cuts:['hd','l0','l1'],tip:[0,.5],d:{},dispose(){if(s.userData.own)s.geometry.dispose();sk.dispose();mat.dispose()}},o)};
@@ -25,7 +26,7 @@ let HG;function horseHair(){if(HG)return HG;const q=model('horse'),g=q.M[0].g,A=
   const fore=mk('hd',add=>{for(let i=0;i<16;i++){const a=(R()-.5)*1.5,ln=.20+R()*.10;add(t=>[Math.sin(a)*(.03+.075*t),2.195-.03*t-ln*t*t*.85,1.05+.10*Math.sin(Math.min(1,t*1.4)*1.57)+ln*t*.42],[Math.cos(a),0,-Math.sin(a)],.06,()=>[Math.sin(a)*.5,.45,.75],5)}});
   const tail=mk('tl',add=>{for(let i=0;i<54;i++){const a=R()*TAU,k=Math.sqrt(R()),ln=.78+R()*.30,cx=Math.cos(a)*k,sz=Math.sin(a)*k;add(t=>{const b=Math.sin(Math.min(1,t*1.15)*Math.PI)*.055+.028;return[cx*b,1.415-R()*.0-ln*Math.pow(t,1.12),-.935-.13*Math.sin(Math.min(1,t*2.2)*1.57)+sz*b-.02*t]},[-Math.sin(a),0,Math.cos(a)],.085,()=>[cx*.8,.35,-.45+sz*.5],7)}});
   return HG={n:mane,hd:fore,tl:tail}}
-export const buildHorse=()=>{const G=horseHair(),r=pet('horse',HP,1.08,{seat:[0,1.70,.02],bh:2.5}),mt=hairMat('strand',0x1c1410,.32,.7),dis=r.dispose;for(const k in G){const m=new THREE.Mesh(G[k],mt);m.castShadow=k!=='hd';m.receiveShadow=true;r.j[k].add(m)}r.mat.color.setRGB(.50,.60,.66);r.dispose=()=>{dis();mt.dispose()};return r};export const buildStag=()=>pet('stag',HP,1.06,{seat:[0,1.70,.02],bh:2.9});export const buildWolf=(v=0)=>{const r=pet('wolf',QP,1.22,{bh:1.35});if(v)r.mat.color.setHex([0,0x6a6064,0xc8d0dc][v]);return r};
+export const buildHorse=()=>{const G=horseHair(),r=pet('horse',HP,1.08,{seat:[0,1.70,.02],bh:2.5}),mt=hairMat('strand',0x1c1410,.32,.7),dis=r.dispose;for(const k in G){const m=new THREE.Mesh(G[k],mt);m.castShadow=k!=='hd';m.receiveShadow=true;r.j[k].add(m)}r.mat.color.setRGB(.50,.60,.66);r.dispose=()=>{dis();mt.dispose()};return r};export const buildStag=()=>pet('stag',HP,1.06,{seat:[0,1.70,.02],bh:2.9});export const buildWolf=(v=0)=>coat(pet('wolf',QP,1.22,{bh:1.35}),'wolf',v);
 /* ---------- skrzydła: palce i błona na wspólnym szkielecie ---------- */
 const FD=[[5.3,.7,-1.6],[4.4,-1.5,-4.7],[2.1,-2.7,-6.9]],WG={};
 function wingGeo(name,S,c0,c1,cf){if(WG[name])return WG[name];const q=model(name),P=[],C=[],A=[],I=[],K=[],X=[];const c=new THREE.Color(),a0=col(c0),a1=col(c1);
