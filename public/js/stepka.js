@@ -42,6 +42,8 @@ export const keg=(b,x,y,z,r=.34,h=.9,o={})=>{const q=new B(),c=o.c||0x6a4a30,n=1
 // szron i lód: czapa śniegu na przedmiocie i sople
 export const ICEM=[.10,.05,.10,0],SNOWM=[.86,0,.05,0],SNOWC=0xdfeaf2;
 export const icicle=(b,x,y,z,l,r=.05,c=0x9fd8e4)=>{b.cone(c,r,l,[x,y-l/2,z],[Math.PI,0,0],ICEM,7);b.cone(c,r*.6,l*.55,[x+r*1.3,y-l*.27,z+r*.5],[Math.PI,0,0],ICEM,6)};
+// odłam lodu: bryła ścięta płaszczyznami, z ostrymi krawędziami i jasnym wierzchem
+const BG={};export const berg=k=>BG[k%=7]??=(()=>{const g=new THREE.IcosahedronGeometry(1,2),P=g.attributes.position,R=rng(k*17+3),D=Array.from({length:12},()=>{const a=R()*TAU,u=R()*1.7-.7,q=Math.sqrt(Math.max(0,1-u*u));return[Math.cos(a)*q,u,Math.sin(a)*q,.50+R()*.34]});for(let i=0;i<P.count;i++){const x=P.getX(i),y=P.getY(i),z=P.getZ(i);let m=1;for(const d of D){const e=x*d[0]+y*d[1]+z*d[2];if(e>d[3])m=Math.min(m,d[3]/e)}P.setXYZ(i,x*m,y*m+x*m*.22*(k%2?1:-1),z*m)}g.deleteAttribute('normal');g.computeVertexNormals();return g})();
 /* ---------- zorza ---------- */
 export const SUNP=new V3(-.40,.115,-.91).normalize();
 export const AUR=`uniform highp sampler3D tZ;uniform float t;
@@ -55,7 +57,7 @@ vec3 aurora(vec3 d,float j,int N){if(d.y<.035)return vec3(0.);vec3 s=vec3(0.);fl
     vec3 c=mix(vec3(.05,1.,.62),mix(vec3(.10,.72,1.),vec3(.95,.25,.80),smoothstep(.45,1.,k)),smoothstep(.08,.55,k));
     s+=c*b*exp(-k*2.1)*smoothstep(0.,.10,k+.03);}
   return s*fa*(9./float(N));}
-vec3 sky0(vec3 d,vec3 sd){float h=max(d.y,0.),az=dot(normalize(d.xz+1e-5),normalize(sd.xz))*.5+.5;
+vec3 sky0(vec3 d,vec3 sd){float h=max(d.y,0.),az=clamp(dot(normalize(d.xz+1e-5),normalize(sd.xz))*.5+.5,0.,1.);
   vec3 hz=mix(vec3(.20,.26,.46),vec3(1.05,.40,.36),pow(az,2.2)),md=mix(vec3(.045,.17,.28),vec3(.24,.17,.36),pow(az,2.)),zn=vec3(.008,.030,.070);
   vec3 c=mix(hz,md,smoothstep(0.,.17,h));c=mix(c,zn,smoothstep(.09,.62,h));float g=max(dot(d,sd),0.);c+=vec3(1.5,.62,.30)*pow(g,60.)*.55+vec3(1.1,.42,.36)*pow(g,7.)*.28;return c;}
 `;
@@ -64,8 +66,8 @@ export const skyMat=(o={})=>new THREE.ShaderMaterial({side:1,depthWrite:false,fo
   fragmentShader:`varying vec3 d;uniform vec3 sd;uniform float k,st;${AUR}void main(){vec3 v=normalize(d);float j=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));vec3 c=sky0(v,sd);
   // cienkie chmury przy horyzoncie
   float w=a3(vec3(v.xz/(abs(v.y)+.09)*vec2(.55,1.9),t*.01))*.6+a3(vec3(v.xz/(abs(v.y)+.09)*vec2(1.4,5.),t*.013))*.4;c=mix(c,c*1.5+vec3(.10,.035,.05),smoothstep(.52,.80,w)*smoothstep(.0,.05,v.y)*smoothstep(.36,.10,v.y)*.8);
-  c+=aurora(v,j,14)*.62;if(st>0.){vec3 q=v*150.,f=fract(q)-.5;vec3 i=floor(q);float r=fract(sin(dot(i,vec3(12.98,78.2,37.7)))*43758.5);c+=vec3(.8,.9,1.)*step(.9965,r)*smoothstep(.30,.0,length(f))*smoothstep(.12,.45,v.y)*(.6+.5*sin(t*2.+r*900.))*1.5;}
-  gl_FragColor=vec4(c*k,1.);}`});
+  c+=aurora(v,j,${o.n||13})*.62;if(st>0.){vec3 q=v*150.,f=fract(q)-.5;vec3 i=floor(q);float r=fract(sin(dot(i,vec3(12.98,78.2,37.7)))*43758.5);c+=vec3(.8,.9,1.)*step(.9965,r)*smoothstep(.30,.0,length(f))*smoothstep(.12,.45,v.y)*(.6+.5*sin(t*2.+r*900.))*1.5;}
+  gl_FragColor=vec4(clamp(c*k,0.,40.),1.);}`});
 /* ---------- lód ---------- */
 // SN = kod liczący pokrycie śniegiem sn i zmrożenie fr z położenia w (świat); SKY: odbicie nieba liczone wprost, MIR: lustro z tekstury
 export function iceMat(o={}){const u={tZ:TX.tZ,t:MQT,sd:{value:SUNP},uSh:{value:o.shadow||new THREE.Vector4(0,-6,0,0)},uHl:{value:o.holes||[new V3(0,0,-1),new V3(0,0,-1),new V3(0,0,-1),new V3(0,0,-1),new V3(0,0,-1),new V3(0,0,-1)]},uGl:{value:new THREE.Color(o.glow||0x0a5a6a)}};
@@ -114,7 +116,7 @@ float fsh(vec2 p,float ph){p.y+=.10*sin(p.x*5.-t*7.+ph)*smoothstep(.25,-.9,p.x);
     .replace('#include <roughnessmap_fragment>','float roughnessFactor=iro;').replace('#include <normal_fragment_maps>','if(abs(normalize(cross(dFdx(iw),dFdy(iw))).y)>.5)normal=normalize((viewMatrix*vec4(normalize(iwn+vec3(0.,.0,0.)),0.)).xyz);')
     .replace('#include <emissivemap_fragment>',`totalEmissiveRadiance+=ive;{vec3 V=normalize(cameraPosition-iw),N=iwn;float f=pow(1.-clamp(dot(V,N),0.,1.),5.);f=(.045+.80*f)*(1.-isn*.97)*(1.-smoothstep(.15,.8,iro));
       #ifdef ISKY
-      vec3 r=reflect(-V,N);r.y=abs(r.y)+.004;vec3 q=sky0(r,sd)+aurora(r,.5,5)*.62;totalEmissiveRadiance+=q*f*1.15;
+      vec3 r=reflect(-V,N);r.y=abs(r.y)+.004;vec3 q=sky0(r,sd)+aurora(r,.5,4)*.62;totalEmissiveRadiance+=q*f*1.15;
       #endif
       #ifdef ILMP
       // odbicia lamp i paleniska: jak blisko źródła przechodzi odbity promień
