@@ -110,7 +110,7 @@ export class Player{
       this.sprint=I.sprint&&mv&&this.sta>0&&this.state==='free';if(this.sprint&&G.fighting){this.sta-=dt*11;this.staD=.4}
       if(mv)want=(this.state==='block'?3.3:this.sprint?7.5:5)*sp;if(calm)want=mv?(I.sprint?(G.level.name==='grod'?7:5.2):G.level.name==='grod'?4.2:3.5):0;
       const th=this.state==='block'?this.threat():this.lock;face=th&&!this.sprint?Math.atan2(th.pos.x-this.pos.x,th.pos.z-this.pos.z):this.state==='block'?G.cam.yaw:mv?ma:this.hot>2.6&&this.st.wt.rng?G.cam.yaw:null;
-      const tv=mv?new V(Math.sin(ma)*want,0,Math.cos(ma)*want):new V;const ac=calm?11:mv?17:20;this.vel.x=damp(this.vel.x,tv.x,ac,dt);this.vel.z=damp(this.vel.z,tv.z,ac,dt);
+      const tv=mv?new V(Math.sin(ma)*want,0,Math.cos(ma)*want):new V;const ac=(calm?11:mv?17:20)*(L.ice?.(this.pos.x,this.pos.z)===2?mv?.17:.055:1);this.vel.x=damp(this.vel.x,tv.x,ac,dt);this.vel.z=damp(this.vel.z,tv.z,ac,dt);
     }else if(this.state==='atk'){const m=this.mv,h=m.h;if(u<h)face=this.tgt&&!this.tgt.dead?Math.atan2(this.tgt.pos.x-this.pos.x,this.tgt.pos.z-this.pos.z):this.aim;
       let lg=u>.3&&u<h+.06?m.lg:0;if(this.tgt&&!this.tgt.dead&&Math.hypot(this.tgt.pos.x-this.pos.x,this.tgt.pos.z-this.pos.z)-this.tgt.r<.95)lg=0;const dr=mv?(u<h?2.3:3.1)*sp*(lg?.45:1):0;this.vel.x=damp(this.vel.x,Math.sin(this.yaw)*lg+Math.sin(ma)*dr,lg?22:14,dt);this.vel.z=damp(this.vel.z,Math.cos(this.yaw)*lg+Math.cos(ma)*dr,lg?22:14,dt);
       if(!this.whoosh&&u>h-.16){this.whoosh=true;sfx('whoosh',m.hv||this.st.wt.two)}this.trail.on=u>h-.14&&u<h+.13;if(!this.hitDone&&u>=(m.hs?m.hs[this.hi]:h)-.03){this.hi++;if(this.hi>=this.hitN)this.hitDone=true;this.swing()}if(m.spin&&u>.22&&u<.8)this.trail.on=true;

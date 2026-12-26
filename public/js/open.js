@@ -66,8 +66,8 @@ export function poi({L,s,b,h,RG,stone,logC,K,PATH,map}){
     if(q.t==='tame'){for(let i=0;i<4;i++){const a=RG()*TAU;boulder(x+Math.sin(a)*4.6,z+Math.cos(a)*4.6,.5+RG()*.6)}add(q,{n:'Ślady zwierzyny',k:q.k})}
     if(q.t==='king')add(q,{n:'Marmurowy Krąg'})
     if(q.t==='tower')add(q,{n:'Stara strażnica'})
-    if(q.t==='gate')add(q,{n:['Brama Rzeźni','Martwa Kuźnia','Sala bez Grobu'][+map],x:0,z:L.gate?.z??-120})
-    if(q.t==='home')add(q,{n:['Gród','Obóz jeńców','Zejście do krypty'][+map],x:0,z:L.home?.z??110})
+    if(q.t==='gate')add(q,{n:['Brama Rzeźni','Martwa Kuźnia','Sala bez Grobu','Paszcza Lewiatana'][+map],x:0,z:L.gate?.z??-120})
+    if(q.t==='home')add(q,{n:['Gród','Obóz jeńców','Zejście do krypty','Molo pod Stępką'][+map],x:0,z:L.home?.z??110})
   }
   // żarzące się okruchy prowadzą od paleniska do następnego celu
   const pts=[];for(const f of L.fires2||[]){if(!f)continue;const i0=Math.round(f.u*150);for(let k=0;k<44;k++){const t=k/44*16,i=i0+t,a=PATH[Math.min(149,i|0)],c=PATH[Math.min(150,(i|0)+1)],w=i%1,px=lerp(a.x,c.x,w),pz=lerp(a.z,c.z,w),e=smooth(0,4,t),X=lerp(f.x,px,e)+(RG()-.5)*.7,Z=lerp(f.z,pz,e)+(RG()-.5)*.7;pts.push(X,h(X,Z)+.45+RG()*.7,Z,t/16)}}
