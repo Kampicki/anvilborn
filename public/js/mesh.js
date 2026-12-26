@@ -1,7 +1,9 @@
 // Modele z plików data/*.json (spakowane): siatki ze skórą na wspólnym szkielecie gry
 import {THREE} from './util.js';
+import {loadExtra,dress,baseOf} from './armor.js';
 const D={},GEO=new Map();
-export const loadModel=n=>D[n]?Promise.resolve(D[n]):fetch(`data/${n}.json`).then(r=>{if(!r.ok)throw new Error('Brak modelu '+n);return r.json()}).then(j=>j.z?new Response(new Blob([raw(j.z,Uint8Array)]).stream().pipeThrough(new DecompressionStream('gzip'))).json():j).then(j=>D[n]=prep(j,n.endsWith('_8')?.22:1));
+export const loadModel=n=>{if(D[n])return Promise.resolve(D[n]);const x=loadExtra(n);return x?Promise.all([load0(n),x]).then(([j,e])=>D[n]??=dress(j,e,n)):load0(n).then(j=>D[n]=j)};
+const load0=n=>fetch(`data/${baseOf(n)}.json`).then(r=>{if(!r.ok)throw new Error('Brak modelu '+n);return r.json()}).then(j=>j.z?new Response(new Blob([raw(j.z,Uint8Array)]).stream().pipeThrough(new DecompressionStream('gzip'))).json():j).then(j=>prep(j,/_(8|12)$/.test(n)?.22:1));
 export const model=n=>D[n];
 const raw=(s,T)=>{const b=atob(s),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return new T(a.buffer)};
 function prep(j,gl=1){if(!j.M)return j;for(const m of j.M){const g=new THREE.BufferGeometry(),q=raw(m.p,Uint16Array),p=new Float32Array(q.length);for(let i=0;i<q.length;i++)p[i]=q[i]*m.s+m.o[i%3];g.setAttribute('position',new THREE.BufferAttribute(p,3));
