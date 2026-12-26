@@ -185,8 +185,8 @@ export const PROTO=3;
 export const GFX={low:{res:85,aa:2,sh:1,ao:0,ray:0,bl:.8,gr:1,far:1,fog:1,tx:0},med:{res:100,aa:2,sh:2,ao:1,ray:1,bl:1,gr:2,far:2,fog:1,tx:1},high:{res:100,aa:4,sh:3,ao:1,ray:2,bl:1,gr:3,far:3,fog:1,tx:1}};
 const OPT=()=>({q:'med',...GFX.med,dyn:1,cap:0,br:1,fov:58,shk:1,blood:1,fps:0,wth:1,cross:1,arc:1,num:1,hpb:1,tips:1,mk:1,tele:1,hud:1,inv:0,vol:.7,mus:.5,sens:1});
 // krainy i poziomy trudności, wybierane na mapie przy wrotach
-// droga na północ: 0 zamyka ją do czasu, aż Zamarznięte Morze, nowy dom i Marzanna będą gotowe. Po zmianie na 1 ci, którzy pokonali Welmira, dostaną koronę przy wczytaniu
-export const NORTH=0,seaOn=()=>!!NORTH||S.north>0;
+// droga na północ: 1 = otwarta. Kto pokonał Welmira, dostaje koronę przy wczytaniu; 0 zamyka ją graczom, którzy jeszcze nie ruszyli
+export const NORTH=1,seaOn=()=>!!NORTH||S.north>0;
 export const DIFF=[{n:'Łatwy',hp:.8,dmg:.7,loot:1},{n:'Średni',hp:1.05,dmg:1,loot:1.25},{n:'Trudny',hp:1.4,dmg:1.4,loot:1.5}];
 // każda kraina ma własną drabinkę: boss na łatwym otwiera średni, na średnim trudny, a na trudnym kolejne kręgi
 export const dfMax=m=>Math.min(2,(S.df??=[0,0,0,0])[m]||0),lootK=(d=S.diff,c=S.cycle)=>DIFF[d].loot+(d===2?.4*c:0),bonus=(d,c=0)=>Math.round((lootK(d,c)-1)*100);
