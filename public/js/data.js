@@ -12,7 +12,7 @@ export const TIERS=[
  {n:'Drewno',ad:'z drewna',c:0x7d5a3a,c2:0x4a3322,trim:0x6b5b45,m:[.85,0,0],mt:[.9,0,0],mul:.8,soft:1},
  // akt drugi: metale z Zamarzniętego Morza dostają numery od 10, bo stare zapisy trzymają numer materiału
  {n:'Lodostal',ad:'z lodostali',c:0x9fd4e2,c2:0x3f6f86,trim:0xd8f6ff,m:[.16,.92,0],mt:[.25,.4,.5],mul:5.4},
- {n:'Bursztynostal',ad:'z bursztynostali',c:0x6a4a34,c2:0x33231c,trim:0xffb038,m:[.26,.94,0],mt:[.2,.1,1.6],mul:7.2},
+ {n:'Bursztynostal',ad:'z bursztynostali',c:0xc07a28,c2:0x4a2e18,trim:0xffc258,m:[.26,.94,0],mt:[.2,.1,1.6],mul:7.2},
  {n:'Żaglowe płótno',ad:'żaglowe',c:0xc9bfa6,c2:0x274a5c,trim:0xe0a040,m:[.92,0,0],mt:[.4,.7,0],mul:3.5,soft:1,sta:10,mag:.09}];
 // metale po kolei, od najsłabszego; rk = miejsce metalu w tej kolejce
 export const METALS=[0,1,2,3,4,10,11],isMetal=t=>METALS.includes(t),rk=t=>METALS.indexOf(t),mtl=r=>METALS[Math.max(0,Math.min(METALS.length-1,r|0))];
