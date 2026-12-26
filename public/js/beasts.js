@@ -80,8 +80,8 @@ export function bearRear(r,k,a,dt){const j=r.j,f=(n,x,w=12)=>{const o=j[n];if(o&
 const axeB=v=>{const b=new B(),R=rng(5);b.cyl(0x3e2a1c,.026,.030,1.75,[0,0,.42],[Math.PI/2,0,0],M.wood,12);for(let i=0;i<10;i++)b.tor(0x1e130c,.034,.006,[0,0,-.24+i*.05],[0,0,0],M.leather);b.sph(0x8a6a2a,.05,[0,0,-.48],[0,0,0],M.metal,14);b.cyl(0x6a5020,.055,.055,.34,[0,0,1.04],[Math.PI/2,0,0],M.metal,14);b.cone(0x9a948c,.045,.34,[0,0,1.38],[Math.PI/2,0,0],M.metal,8);
   for(const s of[-1,1]){const e=[[.96,s*.04],[1.13,s*.04]];for(let i=0;i<=14;i++){const t=i/14;e.push([1.40-t*.74+(R()<.25?.02:0),s*(.40+.09*Math.sin(t*Math.PI))])}if(s<0)e.reverse();plate(b,v===2?0x7a5040:0x8c8880,e,.030,.016,M.metal,{size:.04});b.tor(0x8a6a2a,.05,.012,[0,s*.10,1.04],[Math.PI/2,0,0],M.metal)}return b};
 export function buildMino(v=0){const r=assemble('mino',(j,add)=>{for(const m of j.M)add(m)});r.mat.color.setHex([0xffffff,0xe8c8b0,0x8a8494][v]);stick(r,'R',axeB(v),1.06);r.tip=[.8,1.42];r.blood=1;r.cuts=['hd','aR','aL','t'];r.bh=3.2;return r}
-// król minotaurów: większy, złota korona rogów i naramienniki
-export function buildKing(){const r=buildMino(1);r.scale=(r.scale||1)*1.62;r.bh=5.3;r.mat.color.setHex(0xb8aca8);const b=new B();for(let i=0;i<7;i++){const a=(i-3)*.42;b.cone(0xd8a840,.022,.13+.05*(3-Math.abs(i-3))/3,[Math.sin(a)*.135,.20,Math.cos(a)*.10-.01],[Math.cos(a)*.25,0,-Math.sin(a)*.25],M.metal,6)}b.tor(0xd8a840,.135,.018,[0,.14,-.01],[Math.PI/2,0,0],M.metal);const m=b.mesh();m.castShadow=true;r.j.hd.add(m);const c=new B();for(const e of[-1,1]){c.half(0xb08a3a,[.16,.13,.17],[e*.27,.30,0],[0,0,-e*.5],M.metal,16);for(let i=0;i<3;i++)c.cone(0xe0d4b8,.025,.16,[e*(.24+i*.05),.42-i*.04,0],[0,0,-e*(.2+i*.3)],M.bone,7)}const n=c.mesh();n.castShadow=true;(r.j.t||r.j.h).add(n);return r}
+// król minotaurów w pełnym ubiorze: bossy_king.js
+export {buildAsterion as buildKing} from './bossy_king.js';
 /* ---------- golem ---------- */
 export function buildGolem(v=0){const r=assemble('golem',(j,add)=>{for(const m of j.M)add(m)});r.tip=[0,.3];r.blood=0;r.cuts=['hd','aR','aL','t','lL','lR'];r.bh=3.1;return r}
 /* gobliny: strażnicy obozu */
