@@ -61,12 +61,16 @@ function cloth(r,dt){const j=r.j;if(!j.c1)return;const c=r.cl||(r.cl={p:r.root.p
   const ff=Math.min(0,j.lL.rotation.x,j.lR.rotation.x)*.72,kn=Math.max(0,-ff);A(j.g1,'g1',Math.min(.10+Math.max(0,sp)*.25,ff+.05-j.h.rotation.x)+n*.015,-c.s*.05+(j.lL.rotation.x-j.lR.rotation.x)*.05,13);A(j.g2,'g2',kn*.75+Math.max(0,sp)*.12+n*.03-fl,-c.s*.05,10)}
 /* chód i bieg z nagrań ruchu */
 const at=(a,u)=>{const x=((u%1)+1)%1*a.length,i=x|0,f=x-i;return a[i]*(1-f)+a[(i+1)%a.length]*f},mix=(n,i,u,w)=>lerp(at(WALK[n][i],u),at(RUN[n][i],u),w),tmp={};
-export const stride=(sp,ys=1)=>Math.PI*2/(lerp(WALK.L,RUN.L,smooth(1.5,4.4,sp/ys))*ys*(1+Math.max(0,sp/ys-4.5)*.10));
+// między chodem a biegiem jest krótkie przejście, bo średnia z obu wygląda jak szuranie
+const gait=s=>smooth(1.9,3.3,s);
+export const stride=(sp,ys=1)=>Math.PI*2/(lerp(WALK.L*(1+.16*smooth(1.2,2.4,sp/ys)),RUN.L,gait(sp/ys))*ys*(1+Math.max(0,sp/ys-3.6)*.13));
 export function locomote(r,base,ph,amt,time,run=0,side=0){ // amt 0..1; r.sp = prędkość w m/s
-  const o=tmp;for(const n in base)o[n]=[...base[n]];delete o.jaw;const ys=r.ys||1,sp=(r.sp??amt*2.4)/ys,w=smooth(1.6,4.2,sp),u=(ph-Math.PI/2)/(Math.PI*2),idle=1-amt,armed=base===STANCE.idle?1:lerp(.38,.55,w);
-  const leg=(q,s,v,g)=>{const L='l'+s,K='s'+s;for(const[i,c]of[[0,1],[2,1]])o[L][i]=lerp(base[L][i],(i===2?g*mix('lL',2,v,w):mix('lL',0,v,w)),amt);o[K][0]=lerp(base[K][0],mix('sL',0,v,w)+.04,amt);const k=r.j['k'+s];if(k)k.userData.m=amt*.85,k.userData.mx=mix('kL',0,v,w)};leg(0,'L',u,1);leg(1,'R',u+.5,-1);o.foot=1;
+  const o=tmp;for(const n in base)o[n]=[...base[n]];delete o.jaw;const ys=r.ys||1,sp=(r.sp??amt*2.4)/ys,w=gait(sp),big=1+.15*smooth(1.2,2.4,sp)*(1-w)+.20*smooth(3.4,7,sp),u=(ph-Math.PI/2)/(Math.PI*2),idle=1-amt,armed=base===STANCE.idle?1:lerp(.5,.8,w);
+  const leg=(q,s,v,g)=>{const L='l'+s,K='s'+s;for(const[i,c]of[[0,1],[2,1]])o[L][i]=lerp(base[L][i],(i===2?g*mix('lL',2,v,w):mix('lL',0,v,w)*big),amt);o[K][0]=lerp(base[K][0],mix('sL',0,v,w)+.04,amt);const k=r.j['k'+s];if(k)k.userData.m=amt*.85,k.userData.mx=mix('kL',0,v,w)};leg(0,'L',u,1);leg(1,'R',u+.5,-1);o.foot=1;
   const br=Math.sin(time*1.7),b2=Math.sin(time*.63+1),i=(q)=>mix('t',q,u,w);
-  o.t[0]+=br*.018*idle+(i(0)*.8+w*.10)*amt;o.t[1]+=i(1)*1.15*amt+b2*.03*idle;o.t[2]+=i(2)*amt+b2*.018*idle;o.h=[0,mix('h',1,u,w)*amt,mix('h',2,u,w)*amt-b2*.02*idle];
+  o.t[0]+=br*.018*idle+(i(0)*.8+w*.10)*amt;o.t[1]+=i(1)*1.15*amt+b2*.03*idle;o.t[2]+=i(2)*amt+b2*.018*idle;o.h=[0,mix('h',1,u,w)*1.5*amt,mix('h',2,u,w)*1.5*amt-b2*.02*idle];
+  // krok w bok: biodra idą za ruchem, a tułów zostaje zwrócony do celu
+  if(side){const q=side*amt;o.h[1]+=q*.78;o.t[1]-=q*.62;o.hd[1]-=q*.16}
   o.lL[2]+=b2*.02*idle;o.lR[2]+=b2*.02*idle;o.hd[0]+=-(w*.10+i(0)*.5)*amt-br*.012*idle;o.hd[1]-=i(1)*.9*amt-Math.sin(time*.41)*.07*idle;
   const arm=(s,v,g)=>{const a=mix('aL',0,v,w),f=mix('fL',0,v,w),z=mix('aL',2,v,w);o['a'+s][0]=lerp(o['a'+s][0],a,armed*amt*(s==='L'?1:.8));o['a'+s][2]=lerp(o['a'+s][2],g*Math.max(z,.1),armed*amt*.7);o['f'+s][0]=lerp(o['f'+s][0],f,armed*amt*.85);o['a'+s][2]+=g*br*.012;o['f'+s][0]-=br*.02*idle};arm('L',u,1);arm('R',u+.5,-1);
   o.y=(idle*(br*.004-.004))-.012*amt;r.bob=mix('y',0,u,w)*amt;return o}
@@ -74,7 +78,11 @@ export function locomote(r,base,ph,amt,time,run=0,side=0){ // amt 0..1; r.sp = p
 export function quadPose(r,ph,amt,time,o={}){const j=r.j,S=r.sv||(r.sv={}),dt=Math.min(.05,Math.max(.001,time-(r.qt??time-.016)));r.qt=time;const g=r.gal=lerp(r.gal||0,o.run?1:0,.12),TA=Math.PI*2;
   const f=(n,v,w=26,z=.75,c='x',i=0)=>{const q=j[n];if(!q||q.userData.cut)return;const s=S[n]||(S[n]=[0,0,0]);q.rotation[c]+=spr(s,i,v-q.rotation[c],w,z,dt)};
   const off=[0,.5,.5,0],go=[0,.13,.5,.62];for(let i=0;i<4;i++){const u=ph/TA+lerp(off[i],go[i],g),p=u*TA,fr=i<2,A=lerp(.46,.82,g)*amt,sw=Math.max(0,Math.sin(p));f('l'+i,Math.cos(p)*A-sw*.12*amt,30);f('k'+i,(fr?1:-1)*(sw*sw*lerp(.95,1.25,g)*amt+.04)+(fr?0:.05),30)}
-  const c=Math.cos(ph),s=Math.sin(ph),br=Math.sin(time*1.8)*.012;const hy=r.rest?r.rest.h[1]:.62;const yy=hy+(Math.abs(s)*.022*(1-g)+Math.sin(ph+.9)*.07*g)*amt+(o.y||0);j.h.position.y+=(yy-j.h.position.y)*.35;
+  if(o.leap!==undefined)amt=0;const c=Math.cos(ph),s=Math.sin(ph),br=Math.sin(time*1.8)*.012;const hy=r.rest?r.rest.h[1]:.62;const yy=hy+(Math.abs(s)*.022*(1-g)+Math.sin(ph+.9)*.07*g)*amt+(o.y||0);j.h.position.y+=(yy-j.h.position.y)*.35;
   f('h',(o.pitch||0)+Math.sin(ph+2.2)*.13*g*amt,18);f('h',s*.05*amt,18,.75,'y',1);f('f',-Math.sin(ph+2.2)*.17*g*amt+br+(o.pitch||0)*-.3,18);f('f',-s*.07*amt,18,.75,'y',1);
+  // skok: przysiad na zadzie, wyciągnięte ciało w locie, przednie łapy szukają ziemi, a lądowanie ugina wszystkie nogi
+  const co=o.coil||0,la=o.land||0,lp=o.leap;if(co||la||lp!==undefined){const e=lp===undefined?0:1,z=lp||0,up=e*(1-smooth(.12,.5,z)),st=e*smooth(.05,.3,z)*(1-smooth(.55,.9,z)),dn=e*smooth(.5,.95,z),w=lp===undefined?Math.max(co,la):1,mixr=(n,v,k=34)=>f(n,lerp(j[n].rotation.x,v,w),k,.85);
+    for(let i=0;i<4;i++){const fr=i<2,s=(i%2?1:-1)*.07;mixr('l'+i,fr?-.10*co-.95*up-1.05*st-.55*dn-.42*la+s:-.55*co+.95*up+1.05*st-.35*dn-.40*la-s);mixr('k'+i,fr?.55*co+1.15*up+.35*st+.12*dn+.75*la:-.95*co-.10*up-.45*st-.95*dn-.80*la)}
+    f('h',(o.pitch||0)-.10*co+.05*la,24);f('f',.16*co-.10*st+.14*dn+.10*la,20)}
   if(j.n){f('n',(o.head||0)*1.15+Math.sin(ph*2)*.045*amt+(o.run?.22*g:0)+br,14,.65);f('n',Math.sin(time*.6)*.12*(1-amt)+(o.ny||0)*.7,10,.7,'y',1)}
   f('hd',(j.n?-.3:1)*(o.head||0)+Math.sin(ph*2)*.05*amt+br*2+(o.run?-.12*g:0)+Math.max(0,Math.sin(time*.5)-.75)*1.6*(1-amt)*(o.head?0:1),14,.6);f('hd',Math.sin(time*.7)*.16*(1-amt)+s*.05*amt,10,.7,'y',1);f('tl',.25+Math.sin(time*2.3)*.1+g*amt*-.9,10,.4);f('tl',Math.sin(time*3.9)*.45,12,.4,'z',2)}
