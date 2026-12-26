@@ -8,7 +8,7 @@ Gra akcji RPG w przeglądarce. Jesteś kowalem: kujesz broń, idziesz na wypraw�
 - `src/worker.js` – mały serwer na Cloudflare: podaje pliki gry i prowadzi pokoje.
 - `wrangler.jsonc` – ustawienia Cloudflare.
 
-Serwer niczego nie zapisuje. Postęp gracza siedzi w jego przeglądarce.
+Serwer niczego nie zapisuje. Postęp gracza siedzi w jego przeglądarce. Na inne urządzenie przenosi się go w menu „Przenieś zapis”: plikiem albo kodem.
 
 ## Uruchomienie na swoim komputerze
 
