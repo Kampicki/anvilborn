@@ -50,7 +50,7 @@ export const VR=[[
  {n:'Krwawe krypty',w:[1.16,.76,.70],fc:0xff4a26,lc:0xff8a6a,fg:[1.5,.75,.7],c:0x8a4a40},
  {n:'Złote grobowce',w:[1.22,1.06,.74],fc:0xffb040,lc:0xffcf8a,fg:[1.3,1.1,.75],c:0xb0924e}],[
  {n:'Różowy świt',c:0xe8a898},{n:'Zielona noc',c:0x5cc8a0},{n:'Mleczna mgła',c:0xb8c8d0},{n:'Sztorm',c:0x5a6a80},{n:'Odwilż',c:0x8ac0b8}]];
-export const HOUR=[['Zmierzch','Świt','Krwawy wieczór','Noc','Popołudnie'],['Poranek','Mroźny świt','Zmierzch','Noc'],['Pod ziemią'],['Niskie słońce','Zorza','Głęboka noc']];
+export const HOUR=[['Rdzawy zmierzch','Różany świt','Krwawy wieczór','Księżycowa noc','Złote popołudnie'],['Srebrny poranek','Mroźny świt','Fioletowy zmierzch','Noc pod szczytem'],['Pod ziemią'],['Niskie słońce','Zorza','Głęboka noc']];
 /* ---------- losowanie następnej wyprawy: widać je przy wrotach, zużywa się przy wyjściu ---------- */
 export const rollRun=m=>{const old=S.nx?.[m],ne=(n,o)=>{let q=Math.random()*n|0;if(q===o&&n>1)q=(q+1+(Math.random()*(n-1)|0))%n;return q},T=TH[m];let th=S.runs<1?0:Math.random()<.14?0:1+ne(T.length-1,(old?.th??0)-1);return{sd:1+(Math.random()*1e6|0),th,vr:S.runs<1?0:ne(VR[m].length,old?.vr??0),mo:Math.random()*HOUR[m].length|0}};
 export const nextRun=m=>(S.nx??=[])[m]??=rollRun(m);
