@@ -21,7 +21,7 @@ WORKS.zyla={at:'amber',tool:null,n:'',d:'',html:'',
     // powierzchnia ostrza w układzie bryły, którą trzyma Smith
     const b=weaponB(it.type,it.tier,it),sf=surfOf(it.type,b.g),src=itemMesh(it);src.geometry.computeBoundingBox();const bb=src.geometry.boundingBox,c=bb.getCenter(new V),z=bb.getSize(new V),k=Math.min(1,1.25/z.z);src.geometry.dispose();for(const g of b.g)g.dispose();
     const last=[.004];s.at3=(u,v)=>{const Z=sf.z(u),Y=sf.mid(u)+v*sf.half(u)*AMPL,x=sf.f(Z,Y,1);if(x!==-1)last[0]=x;return[(Z-c.z)*k,(last[0]-c.x)*k+z.x*k/2+.0004,(Y-c.y)*k]};s.wd=u=>sf.half(u)*k;s.k3=k;
-    const m=s.mesh;m.rotation.set(0,0,0);m.scale.setScalar(SC);s.base=new V(C.x,C.y+.03,C.z);const mid=s.at3(.5,0);s.off=mid[0]*SC;m.position.set(s.base.x-s.at3(.05,0)[0]*SC*.55-s.off*.45,s.base.y,s.base.z);
+    const m=s.mesh;m.rotation.set(0,0,0);m.scale.setScalar(SC);s.base=new V(C.x,C.y+.03,C.z);const mid=s.at3(.5,0);s.off=mid[0]*SC;m.position.set(s.base.x-s.at3(.05,0)[0]*SC*.55-s.off*.45,s.base.y,s.base.z-mid[2]*SC);
     s.gr=[];s.u=.0;s.vv=0;s.am=null;s.f=0;s.w3=0;s.sp=0;s.fill2=0;s.pause=0;s.tz=s.tx=0;s.pk=-1;s.amU={hd:{value:0},fl:{value:0},c1:{value:lin(AMB).multiplyScalar(1.25)},c2:{value:lin(AMB).multiplyScalar(1.25)}};s.gS=new Strip(m,grooveM());s.aS=new Strip(m,amberM(s.amU));
     // dłuto, kropla i szczypce
     const q=new B();q.cyl(0x7a5638,.016,.020,.16,[0,.20,0],[0,0,0],M.wood,12);q.tor(0xc8943c,.018,.004,[0,.125,0],[Math.PI/2,0,0],M.metal);q.cyl(0xb8c0c8,.007,.011,.10,[0,.07,0],[0,0,0],M.metal,8);q.cone(0xd8e0e8,.007,.024,[0,.012,0],[Math.PI,0,0],M.metal,4);s.dl=q.mesh();s.dl.rotation.set(.35,0,-.45);G.level.scene.add(s.dl);
@@ -53,7 +53,7 @@ const P0=s=>{const G=s.G,P=G.player,c=G.level.vein;P.pos.set(c.x-1.75,0,c.z-.35)
   s.wp=(u,v)=>{const q=s.at3(u,v);return s.mesh.localToWorld(new V(...q))};s.scrA=(u,v)=>{s.mesh.updateMatrixWorld();const q=s.wp(u,v).project(G.camera);return{x:(q.x*.5+.5)*G.W,y:(-q.y*.5+.5)*G.H}};s.val3=u=>gvAt(s.gv,u);
   s.level=dt=>{s.tz=damp(s.tz,0,5,dt);s.tx=damp(s.tx,0,5,dt);s.mesh.rotation.set(s.tx,0,s.tz);s.mesh.position.y=damp(s.mesh.position.y,s.base.y,5,dt)};
   // kamera jedzie wzdłuż ostrza za ręką; przy darach unosi się i widać półkę
-  s.cam3=now=>{const u=clamp(s.look??0,.06,.94),q=s.wp(u,0),g=s.ph2==='dar'?1:0,e=s.ph2==='stygnie'?1:0;s.cg=now?g:lerp(s.cg,g,.05);const cx=lerp(q.x+.06,c.x,s.cg),y=c.y;G.setCam([cx+.02,y+lerp(.60,.80,s.cg)+.16*e,c.z+lerp(.34,.74,s.cg)+.18*e],[cx,lerp(q.y,y-.10,s.cg),lerp(c.z-.045,c.z+.10,s.cg)],lerp(36,44,s.cg))};
+  s.cam3=now=>{const u=clamp(s.look??0,.06,.94),q=s.wp(u,0),g=s.ph2==='dar'?1:0,e=s.ph2==='stygnie'?1:0;s.cg=now?g:lerp(s.cg,g,.05);const cx=lerp(q.x+.06,c.x,s.cg),y=c.y,z=lerp(q.z,c.z,s.cg);G.setCam([cx+.02,y+lerp(.60,.80,s.cg)+.16*e,z+lerp(.34,.74,s.cg)+.18*e],[cx,lerp(q.y,y-.10,s.cg),z+lerp(-.045,.10,s.cg)],lerp(36,44,s.cg))};
   const rows=(n,u1,f)=>({c:Math.max(0,Math.floor(u1*n)+1),f});
   s.groove=()=>{const g=s.gr,n=g.length;if(n<2)return;s.gS.draw(n,i=>s.row(i/140,j=>g[clamp(j,0,n-1)],1.0,-.0003,i))};
   s.row=(u,vf,kw,h,i)=>{const a=s.at3(u,vf(i)),b=s.at3(Math.min(1,u+1/140),vf(i+1)),o=s.at3(Math.max(0,u-1/140),vf(i-1)),dx=b[0]-o[0],dz=b[2]-o[2],l=Math.hypot(dx,dz)||1,w=clamp(s.wd(u)*.19,.0024,.0056)*kw*(.55+.45*Math.min(1,Math.min(u,1.02-u)*14));return{p:a,s:[-dz/l,dx/l],w,h,u}};

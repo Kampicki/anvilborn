@@ -6,7 +6,7 @@ import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {S,ROOMS} from './data.js';
 import {hangTrophies,trophyReady} from './runes.js';
 import {weaponB,shieldB} from './models.js';
-import {HW,HH,hpt,hwAt,run,tube,rope,coil,net,link,seam,lantern,keg,icicle,SNOWM,skyMat,iceMat} from './stepka.js';
+import {HW,HH,hpt,hwAt,run,tube,rope,coil,net,link,seam,lantern,keg,icicle,SNOWM,skyMat,iceMat,doorBack} from './stepka.js';
 import {stations} from './hullst.js';
 import {amberUse} from './amber.js';
 const V3=THREE.Vector3,WD=[0x6a4a30,0x5c3f29,0x785638,0x4e3524],BONE=0xcfc2a2;
@@ -41,7 +41,7 @@ export function makeHull(R){CUTM.v=1;
    run(b,WD[1],Array.from({length:33},(_,i)=>{const t=i/16,e=t<1?-1:1,q=hpt(e,t<1?t:2-t,9.42,.16);return{p:q.p,u:[0,0,1],v:q.n,w:.34,h:.34}}),M.wood,.14);
    // futryna i żebra wieloryba po bokach
    for(const e of[-1,1]){run(b,WD[0],[0,1.4,2.8,4.2].map(y=>({p:[e*1.58,y,9.42],u:[1,0,0],v:[0,0,1],w:.34,h:.72})),M.wood,.12);run(b,WD[2],[0,2,4.3].map(y=>({p:[e*1.96,y,9.36],u:[1,0,0],v:[0,0,1],w:.40,h:.42})),M.wood,.12);tube(b,BONE,[[e*2.75,-.1,8.75],[e*2.95,1.5,8.72],[e*2.7,3.1,8.78],[e*1.75,4.35,8.86],[e*.35,4.98,8.95]],t=>.19*(1-.62*t)+.02*Math.sin(t*9),M.bone,10,22);for(const[y,c]of[[.9,ROPEC],[2.3,ROPEC]])for(let i=0;i<4;i++)b.tor(c,.21-.02*(y>2),.022,[e*(y>2?2.88:2.88),y+i*.045,8.73],[Math.PI/2,0,0],M.cloth)}
-   run(b,WD[1],[-2.3,0,2.3].map(x=>({p:[x,4.28,9.36],u:[0,1,0],v:[0,0,1],w:.40,h:.60})),M.wood,.12);blk(b,0x5a4a3c,3.4,.14,1.2,[0,0,9.5],[0,0,0],M.wood);0}
+   run(b,WD[1],[-2.3,0,2.3].map(x=>({p:[x,4.28,9.36],u:[0,1,0],v:[0,0,1],w:.40,h:.60})),M.wood,.12);blk(b,WD[1],3.3,.42,.34,[0,3.93,9.46],[0,0,0],M.wood);blk(b,0x5a4a3c,3.4,.14,1.2,[0,0,9.5],[0,0,0],M.wood);0}
   /* ---------- pomosty z desek ---------- */
   const deck=(x,z,w,d,ry=0,y=.05)=>{const q=new B(),n=Math.round(d/.30);for(const e of[-.36,.36])run(q,WD[3],[-d/2+.05,d/2-.05].map(v=>({p:[e*w,-.02,v],u:[1,0,0],v:[0,1,0],w:.10,h:.08})),M.wood,.1);for(let i=0;i<n;i++){const l=w*(.94+RG()*.10),zz=-d/2+(i+.5)*d/n;run(q,WD[RG()*4|0],[-1,0,1].map(k=>({p:[k*l/2+(RG()-.5)*.02,.045,zz],u:[0,0,1],v:[0,1,0],w:d/n-.022,h:.055})),M.wood,.18)}for(const e of[-.36,.36])for(let i=0;i<n;i++)q.sph(0x4a4540,.014,[e*w,.076,-d/2+(i+.5)*d/n],[0,0,0],M.rust,5);place(b,q,x,y-.05,z,ry)};
   deck(0,7.6,2.7,2.9);deck(5.7,.35,3.9,2.6);deck(-6.4,-2.4,2.2,2.6,.12);deck(0,-.9,1.7,1.5,.03);
@@ -130,12 +130,12 @@ export function makeHull(R){CUTM.v=1;
   L.bound=(p,r=.38)=>{collide({col:L.cur},p,r);if(p.z>8.4&&Math.abs(p.x)<=1.02&&p.z<=12)return;if(p.z>8.7&&Math.abs(p.x)<2.1&&Math.abs(p.x)>1.02)p.x-=Math.sign(p.x)*Math.min(.1,Math.abs(p.x)-1);if(p.z>8.7&&Math.abs(p.x)>1.02)p.z=8.7;p.z=clamp(p.z,-17.6,12);if(p.z<=8.7){const w=walk(p.z);p.x=clamp(p.x,-w,w)}};
   /* ---------- kamera: nigdy poza burtę, przez drzwi jak w starej kuźni ---------- */
   let ck=null,cv=0,cap=5.2,ya=null,om=0;L.camReset=()=>{ck=null;ya=null;cv=0};L.camK=v=>{if(v===undefined)return ck??1;ck=v;cv=0;ya=null;cap=3.1};
-  const inA=L.inA=(x,z,y=1.5)=>z<=9.0&&z>-21.5&&Math.abs(x)<hwAt(z,y)-.72||L.doorK>.3&&z>8.5&&(z>10.97||Math.abs(x)<1.14);
+  const inA=L.inA=(x,z,y=1.5)=>z<=9.0&&z>-21.5&&Math.abs(x)<hwAt(z,y)-.72&&x*x+(z+5.8)*(z+5.8)>3.4||L.doorK>.3&&z>8.5&&(z>10.97||Math.abs(x)<1.14);
   L.camFix=(p,pl,dt=1/60)=>{const o=pl||p,dx=p.x-o.x,dz=p.z-o.z,py=clamp(p.y,.3,5.2),lf=L.doorK>.3&&Math.abs(o.x)<1.1&&o.z>7.7,lb=(x,z)=>{const w=Math.abs(x);return lf&&(w>1.12&&w<2&&z>7.85&&z<9.3||w>1.62&&w<2.5&&z>10.8&&z<12.4)};let k=1,ex=o.z>8.2&&Math.abs(o.x)<1.4?1:0;for(let i=1;i<=26;i++){const t=i/26,x=o.x+dx*t,z=o.z+dz*t;if(z>9.2)ex=1;if(lb(x,z)||!inA(x,z,lerp(1.5,py,t))){k=(i-1)/26;break}}
     const k0=k,an=Math.atan2(dx,dz),nd=lf;om=ya===null?0:om+(clamp(angDiff(ya,an)/Math.max(dt,.004),-9,9)-om)*(1-Math.exp(-dt*20));ya=an;if(nd&&Math.abs(om)>.15)for(let j=1;j<=5;j++){const f=om*j*.045,c=Math.cos(f),q=Math.sin(f),X=dx*c+dz*q,Z=dz*c-dx*q;for(let i=1;i<=26;i++){const x=o.x+X*i/26,z=o.z+Z*i/26;if(lb(x,z)||!inA(x,z)){k=Math.min(k,(i-1)/26+j*.03);break}}}
     if(ck===null){ck=k;cap=ex?3.1:5.2}else{const g=k-ck;cv+=((g<0?g*(nd?15:8):g*3.2)-cv)*(1-Math.exp(-dt*(nd&&g<0?26:15)));ck=clamp(ck+cv*dt,.05,1);if(nd)ck=Math.min(ck,Math.max(.05,k0+.02))}const cq=ex?3.1:5.2;cap+=(cq-cap)*(1-Math.exp(-dt*(cq<cap?9:4)));p.x=o.x+dx*ck;p.z=o.z+dz*ck;L.top=cap;p.y=clamp(p.y,.3,cap)};
   /* ---------- życie wnętrza ---------- */
-  let nx=9,bt=0;L.upd.push((t,dt=.016,pp)=>{const h=L.heat||0,k=1+h*1.2;L.hu.value=h;gs.intensity=5+(L.doorK||0)*40;L.fires.forEach((f,i)=>f.scale.setScalar(f.userData.k*(.92+.40*(k-1)+.08*Math.sin(t*9+i*1.7))));
+  doorBack(L,9.62);let nx=9;L.upd.push((t,dt=.016,pp)=>{const h=L.heat||0,k=1+h*1.2;L.hu.value=h;gs.intensity=5+(L.doorK||0)*40;L.fires.forEach((f,i)=>f.scale.setScalar(f.userData.k*(.92+.40*(k-1)+.08*Math.sin(t*9+i*1.7))));
     // cień przepływa pod kuźnią co kilkadziesiąt sekund
     nx-=dt;if(nx<-13)nx=22+Math.random()*16;if(nx<0){const q=-nx/13;sh.set(lerp(-2.4,2.6,q)+1.2*Math.sin(q*5),lerp(13,-36,q),Math.PI/2+.25*Math.sin(q*7),smooth(0,.12,q)*smooth(1,.86,q))}else sh.w=0;
     if(Math.random()<dt*5&&pp){const z=rnd(-19,-12),x=rnd(-4,4);L.fxs?.add(x,rnd(3,6),z,rnd(-.2,.5),rnd(-.35,-.1),rnd(.2,.8),.012,5,0xcfeaf4,.02,0)}

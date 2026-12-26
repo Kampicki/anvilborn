@@ -95,7 +95,7 @@ export function stations(L,s,mat){
     if(k==='kociol')tube(b,0xa0582c,[[X+.9,.55,Z+.95],[X+1.15,.85,Z+1.05],[X+1.3,.55,Z+1.1]],.05,CU,8,10);if(k==='galion')for(let i=0;i<4;i++)tube(b,[0xb0522a,0xc8662e][i%2],[[X-.2+i*.12,1.55,Z+.9],[X-.3+i*.16,1.25,Z+1.25],[X-.42+i*.2,.8,Z+1.5]],.045,[.5,0,0,1],6,8);if(k==='zagl')limb(b,WD[1],[X-.9,.6,Z+1.5],[X+.7,1.75,Z-1.2],.08,.06,M.wood,8);if(k==='sage')for(let i=0;i<4;i++)b.box([0x8a2f26,0x2f5a7a,0xb07a30,0x4a6a3a][i],.34,.07,.25,[X-1.05,.10+i*.07,Z+1.0],[0,i*.4,0],M.leather,.2);if(k==='yard')for(const e of[-1,1])limb(b,0x7a5636,[X+.8,.0,Z+.8*e],[X+.2,1.9,Z+.2*e],.026,.022,M.wood,7);
     cd('no_'+k,[X,Z,1.25*big])}
   B.mute=null;const M0={};for(const k in own){let m=own[k];if(m instanceof B){m=m.mesh(mat);m.matrixAutoUpdate=false;s.add(m)}M0[k]=m;L.own['st_'+k]=m}
-  L.sparP=[0,-8.6,Math.PI,0,-13.0,0];
+  L.sparP=[0,-10.4,Math.PI,0,-14.0,0];
   const U=ROOMS;
   L.stn={
     refresh(r,cur){for(const k in STP){const on=!!r[k];M0[k].visible=on;M0['no_'+k].visible=!on;cur.push(...(C[on?k:'no_'+k]||[]))}M0.kociolA.visible=!!r.kociol;for(const k in L.charms)L.charms[k].visible=!!r.kociol},

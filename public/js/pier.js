@@ -3,20 +3,20 @@ import {THREE,B,M,stdMat,rng,rnd,TAU,clamp,lerp,smooth,damp,noise,fbm,col} from 
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {W,UP,limb,fire,collide,skyEnv,aimSun,windMat} from './world.js';
 import {blk,sheet,place,skullAt} from './kit.js';
-import {run,tube,rope,coil,net,link,seam,lantern,keg,icicle,hpt,hwAt,berg,frostTop,HH,HW,SNOWM,SUNP,skyMat,iceMat} from './stepka.js';
+import {run,tube,rope,coil,net,link,seam,lantern,keg,icicle,hpt,hwAt,berg,frostTop,doorBack,HH,HW,SNOWM,SUNP,skyMat,iceMat} from './stepka.js';
 import {wrecks} from './wraki.js';
 import {PF,PO,DY} from './door.js';
 import {OUT,outN} from './data.js';
 import {sfxPlay as sfx} from './audio.js';
 const V3=THREE.Vector3,WD=[0x7a5638,0x6a4a30,0x8a6644,0x5a3e2a],BONE=0xe0d6bc,BN=[.55,0,0,5.3],ROPE=0xa89260,BR=[.36,.9,0,6],GLOW=[.5,0,2.6,0];
 export const HPLOT={lat:{x:-17,z:-17.5,ry:1.05,u:[-11.2,-14.2]},wedz:{x:16.2,z:-5.5,ry:-Math.PI/2,u:[10.2,-5.5]},foki:{x:-15.8,z:-3.2,ry:Math.PI/2,u:[-10.0,-3.2]},przyst:{x:16,z:-20.5,ry:-1.2,u:[10.0,-17.8]}};
-const CAP=[-5.7,-9.0],TBL=[0,-28.1],SLED=[-5.4,-22.6];
+const CAP=[-5.7,-9.0],TBL=[0,-29.4],SLED=[-5.4,-22.6];
 let was=null;// poprzedni stan budynków: nowy poziom wyjeżdża spod lodu na oczach gracza
 export function makePier(R,out={}){
   const RG=rng(57),s=new THREE.Scene(),L={scene:s,name:'grod',pier:1,safe:1,col:[],use:[],fires:[],upd:[],perch:[],towers:[],top:16,cd:5.6,sm:[]},SUN=new V3(-.44,.33,-.84).normalize(),lv=k=>out[k]||0;
   const sky=new THREE.Mesh(new THREE.SphereGeometry(300,32,20),skyMat({k:1.0}));sky.frustumCulled=false;sky.renderOrder=9;s.add(sky);s.environment=skyEnv(R,skyMat({k:1.0,stars:0,n:5}),new THREE.Color(0x24505c));s.environmentIntensity=.85;s.fog=new THREE.Fog(0x8a7ea0,46,260);
   // pomosty: środkowy i odnogi do budynków
-  const WK=[[0,8.6,0,-25.5,2.25],[0,-24.4,0,-29.6,3.5]];for(const k in HPLOT){const p=HPLOT[k];WK.push([0,p.u[1]+(k==='foki'?0:k==='wedz'?0:2.2)*0,p.u[0]+(p.u[0]<0?-1.0:1.0),p.u[1],.95])}WK.push([-2,CAP[1],CAP[0],CAP[1],1.9]);
+  const WK=[[0,8.6,0,-25.5,2.25],[0,-24.4,0,-30.9,3.5]];for(const k in HPLOT){const p=HPLOT[k];WK.push([0,p.u[1]+(k==='foki'?0:k==='wedz'?0:2.2)*0,p.u[0]+(p.u[0]<0?-1.0:1.0),p.u[1],.95])}WK.push([-2,CAP[1],CAP[0],CAP[1],1.9]);
   const seg=(x,z,[a,b,c,d])=>{const vx=c-a,vz=d-b,t=clamp(((x-a)*vx+(z-b)*vz)/(vx*vx+vz*vz));return Math.hypot(x-a-vx*t,z-b-vz*t)},onW=(x,z,e=0)=>{let k=0;for(const q of WK){let d;if(q[0]===q[2])d=Math.max(Math.abs(x-q[0])-q[4],Math.min(q[1],q[3])-z,z-Math.max(q[1],q[3]));else d=seg(x,z,q)-q[4];k=Math.max(k,smooth(.28+e,0+e,d))}return k};
   const h=L.h=(x,z)=>.14*onW(x,z);L.n=()=>UP;
   B.mute=[.86,.90];const b=new B(),mat=stdMat({detail:3}),CL=[],light=(x,y,z,k=1,c=null)=>(L.fl??=[]).push({p:new V3(x,y,z),k,c}),fl=(x,y,z,k,li=1)=>{const f=fire(k);f.position.set(x,y,z);s.add(f);L.fires.push(f);if(li)light(x,y+.8*k,z,li)};
@@ -41,7 +41,7 @@ export function makePier(R,out={}){
      // okna: łuk, szprosy, złota rama i parapet ze śniegiem
      for(const[x,y,w,hh]of[[3.9,2.0,.92,1.25],[5.35,2.0,.92,1.25],[6.8,1.95,.86,1.10],[1.25,6.05,.72,.95],[2.75,5.9,.70,.90]]){const X=e*x,q=new THREE.Shape();q.moveTo(-w/2,-hh/2);q.lineTo(w/2,-hh/2);q.lineTo(w/2,hh*.2);q.absarc(0,hh*.2,w/2,0,Math.PI,false);q.lineTo(-w/2,-hh/2);b.put(new THREE.ShapeGeometry(q,10).rotateY(Math.PI),0xffb458,[X,y,7.08],[0,0,0],[1,1,1],[.5,0,2.3,0]);const P=[[-w/2-.05,-hh/2,0],[-w/2-.05,hh*.2,0]];for(let i=1;i<8;i++){const a=Math.PI-i/8*Math.PI;P.push([Math.cos(a)*(w/2+.05),hh*.2+Math.sin(a)*(w/2+.05),0])}P.push([w/2+.05,hh*.2,0],[w/2+.05,-hh/2,0]);tube(b,0xc8943c,P.map(p=>[X+p[0],y+p[1],7.02]),.050,BR,7,24);limb(b,WD[3],[X,y-hh/2,7.03],[X,y+hh*.2+w/2,7.03],.024,.024,M.wood,5);for(const f of[-.22,.08])limb(b,WD[3],[X-w/2,y+f*hh,7.03],[X+w/2,y+f*hh,7.03],.020,.020,M.wood,5);blk(b,WD[0],w+.34,.12,.30,[X,y-hh/2-.08,6.98],[0,0,0],M.wood,.12,.01);b.half(0xe8f0f8,[w*.60,.10,.17],[X,y-hh/2-.03,6.96],[0,0,0],SNOWM,12)}
      lantern(b,e*2.62,3.5,6.0,1.5,0xffb050,.5);light(e*2.6,3.3,5.4,1.05)}
-   blk(b,WD[0],4.7,.46,.86,[0,4.32,7.0],[0,0,0],M.wood,.08,.02);b.box(0xc8943c,4.4,.08,.06,[0,4.16,6.54],[0,0,0],BR,.3);blk(b,WD[3],4.2,.22,1.0,[0,.03,7.1],[0,0,0],M.wood,.08,.01);
+   blk(b,WD[0],4.7,.74,.86,[0,4.14,7.0],[0,0,0],M.wood,.08,.02);b.box(0xc8943c,4.4,.08,.06,[0,3.98,6.54],[0,0,0],BR,.3);blk(b,WD[3],4.2,.22,1.0,[0,.03,7.1],[0,0,0],M.wood,.08,.01);
    // znak domu nad wrotami: kowadło w kole sterowym
    {const q=new B();q.tor(0x8a6644,.80,.075,[0,0,0],[0,0,0],M.wood);q.tor(0xc8943c,.80,.026,[0,0,-.08],[0,0,0],BR);for(let i=0;i<8;i++){const a=i*TAU/8+.2;limb(q,0x8a6644,[Math.cos(a)*.2,Math.sin(a)*.2,0],[Math.cos(a)*1.02,Math.sin(a)*1.02,0],.036,.030,M.wood,6);q.sph(0x8a6644,[.05,.13,.05],[Math.cos(a)*1.10,Math.sin(a)*1.10,0],[0,0,a-Math.PI/2],M.wood,8)}q.box(0x9aa2ac,.62,.15,.16,[0,.10,-.12],[0,0,0],M.metal,.3);q.cone(0x9aa2ac,.075,.30,[-.44,.115,-.12],[0,0,Math.PI/2],M.metal,9);q.box(0x9aa2ac,.22,.16,.13,[0,-.04,-.12],[0,0,0],M.metal,.3);q.box(0x9aa2ac,.42,.09,.16,[0,-.16,-.12],[0,0,0],M.metal,.3);place(b,q,0,6.35,6.75)}
    for(let i=0;i<26;i++){const x=(RG()*2-1)*6.5,y=hwAt(9.6,0)?8.2*Math.pow(1-Math.pow(Math.min(1,Math.abs(x)/9),1.7),.42):0;icicle(b,x,y+.0,6.85,.25+RG()*.7,.05)}
@@ -51,7 +51,7 @@ export function makePier(R,out={}){
    for(let i=0;i<34;i++){const e=i%2?1:-1,z=7.6+RG()*30,x=e*(HW(Z(z))+.4+RG()*2.6);b.half(0xe4eef6,[1.6+RG()*2.2,.5+RG()*1.2,1.6+RG()*2.4],[x,-.12,z],[0,RG()*6,0],SNOWM,16)}for(const e of[-1,1])for(let i=0;i<7;i++)b.half(0xe4eef6,[1.0+RG(),.25+RG()*.35,.6+RG()*.5],[e*(3.9+i*.95),-.05,6.7+RG()*.3],[0,RG(),0],SNOWM,14);
    for(let i=0;i<9;i++)for(const e of[-1,1])L.col.push({x:e*(2.3+i*.95),z:7.35+(i>0?.3:0),r:i?.85:.62,h:6});for(const e of[-1,1]){L.col.push({x:e*2.95,z:6.3,r:.32,h:5},{x:e*2.3,z:8,r:.62,h:6});for(let i=0;i<6;i++)L.col.push({x:e*(11+i*3.4),z:10.5+i*.2,r:2.4,h:3})}}
   /* ---------- pomosty ---------- */
-  const walk=([x0,z0,x1,z1,w],tr=0)=>{const l=Math.hypot(x1-x0,z1-z0),n=Math.round(l/.36),a=Math.atan2(x1-x0,z1-z0),dx=Math.sin(a),dz=Math.cos(a);for(const e of[-.72,.72])limb(b,WD[3],[x0+dz*e*w,.0,z0-dx*e*w],[x1+dz*e*w,.0,z1-dx*e*w],.10,.10,M.wood,6);for(let i=0;i<n;i++){const t=(i+.5)/n,x=lerp(x0,x1,t),z=lerp(z0,z1,t);if(tr&&Math.hypot(x,0)<tr)continue;const j=(RG()-.5)*.14;blk(b,WD[RG()*4|0],w*2*(.96+RG()*.09),.09,l/n-.028,[x+dz*j,.095+(RG()-.5)*.012,z-dx*j],[0,a+(RG()-.5)*.025,0],M.wood,.10,.015);if(RG()<.16)b.half(0xe8f0f8,[.18+RG()*.3,.035,.12+RG()*.14],[x+dz*(RG()<.5?-1:1)*w*.8,.135,z-dx*(RG()<.5?-1:1)*w*.8],[0,RG()*6,0],SNOWM,9)}};
+  const walk=([x0,z0,x1,z1,w],tr=0)=>{const l=Math.hypot(x1-x0,z1-z0),n=Math.round(l/.36),a=Math.atan2(x1-x0,z1-z0),dx=Math.sin(a),dz=Math.cos(a);for(const e of[-.72,.72])limb(b,WD[3],[x0+dz*e*w,.0,z0-dx*e*w],[x1+dz*e*w,.0,z1-dx*e*w],.10,.10,M.wood,6);for(let i=0;i<n;i++){const t=(i+.5)/n,x=lerp(x0,x1,t),z=lerp(z0,z1,t);if(tr&&Math.hypot(x,0)<tr)continue;const j=(RG()-.5)*.14;blk(b,WD[RG()*4|0],w*2*(.96+RG()*.09),.09,l/n-.028,[x+dz*j,.095+(RG()-.5)*.012,z-dx*j],[0,a+(RG()-.5)*.025,0],M.wood,.10,.015);if(RG()<.16)b.half(0xe8f0f8,[.18+RG()*.3,.035,.12+RG()*.14],[x+dz*(RG()<.5?-1:1)*w*.8,.135,z-dx*(RG()<.5?-1:1)*w*.8],[0,RG()*6,0],SNOWM,16)}};
   WK.forEach((q,i)=>walk(i===0?[0,6.5,0,-24.4,q[4]]:q,i>1?2.1:0));
   for(let i=0;i<19;i++)for(const e of[-1,1]){const z=5.4-i*1.62;if(i%3===0)limb(b,WD[3],[e*2.12,-.5,z],[e*2.10,.42,z],.10,.085,M.bark,8),b.half(0xe8f0f8,[.12,.06,.12],[e*2.10,.42,z],[0,0,0],SNOWM,9)}
   /* ---------- żebra wieloryba ---------- */
@@ -96,12 +96,12 @@ export function makePier(R,out={}){
   const im=iceMat({SN,fish:5,sky:1,shadow:L.shad,holes,env:.12,key:'molo',glow:0x0a6a7a});im.envMap=s.environment;const ice=new THREE.Mesh(new THREE.CircleGeometry(290,48).rotateX(-Math.PI/2),im);ice.position.y=0;ice.receiveShadow=true;s.add(ice);L.iceM=ice;
   /* ---------- światło ---------- */
   s.add(new THREE.HemisphereLight(0xa8b8ec,0x3a8088,1.25));const sun=L.sun=new THREE.DirectionalLight(0xffa888,6.2);sun.castShadow=true;const e=30;Object.assign(sun.shadow.camera,{left:-e,right:e,top:e,bottom:-e,near:1,far:130});sun.shadow.bias=-.0005;sun.shadow.normalBias=.05;s.add(sun,sun.target);L.aim=p=>aimSun(sun,SUN,p,30,.3);L.vol={i:.42,d:.0060,h:.07,g:.62,m:60,a:.10,y:0};const pls=[0,1].map(()=>{const l=new THREE.PointLight(0xffa050,0,14,1.6);s.add(l);return l});
-  L.gfx=()=>{};L.bound=(p,r=.38)=>{collide(L,p,r);const x=p.x/27.5,z=(p.z+11)/22.5,d=Math.hypot(x,z);if(d>1){p.x/=d;p.z=(p.z+11)/d-11}if(p.z>9&&Math.abs(p.x)>1.3)p.z=9;if(p.z<-31)p.z=-31};
+  L.gfx=()=>{};L.bound=(p,r=.38)=>{collide(L,p,r);const x=p.x/27.5,z=(p.z+11)/22.5,d=Math.hypot(x,z);if(d>1){p.x/=d;p.z=(p.z+11)/d-11}if(p.z>9&&Math.abs(p.x)>1.3)p.z=9;if(p.z<-31.4)p.z=-31.4};
   L.camFix=(p,o,dt=1/60)=>{if(o&&L.yc)L.yc.fix(p,o,dt);p.y=Math.max(p.y,h(p.x,p.z)+.3)};L.camReset=()=>L.yc?.reset();L.petZ=5.4;L.camps=[];L.spawn=[0,-3.2,Math.PI];
   /* ---------- ruch ---------- */
   const up1=was?Object.keys(HPLOT).find(k=>lv(k)>(was[k]||0)):null;was={...out};let rise=up1?{k:up1,t:0,f:lv(up1)===1}:null;if(rise)BL.lift(rise.k,rise.f?-1:-.25);
   const hr=new THREE.Mesh(new THREE.CylinderGeometry(.045,.045,1,6).rotateX(Math.PI/2),new THREE.MeshStandardMaterial({color:ROPE,roughness:.95}));hr.visible=false;s.add(hr);
-  let nx=14,st=0,wd=0;L.upd.push((t,dt=.016,p)=>{L.aim(p);const o=(L.fl||[]).map(l=>[l,(l.p.x-p.x)**2+(l.p.z-p.z)**2]).sort((a,c)=>a[1]/a[0].k-c[1]/c[0].k);pls.forEach((l,i)=>{const n=o[i];if(!n)return;l.position.copy(n[0].p);l.color.setHex(n[0].c||0xffa050);l.intensity=(18+Math.sin(t*11+i*3)*2.2)*n[0].k*clamp(1.6-n[1]/700)});
+  doorBack(L,7.30);let nx=14,st=0;L.upd.push((t,dt=.016,p)=>{L.aim(p);const o=(L.fl||[]).map(l=>[l,(l.p.x-p.x)**2+(l.p.z-p.z)**2]).sort((a,c)=>a[1]/a[0].k-c[1]/c[0].k);pls.forEach((l,i)=>{const n=o[i];if(!n)return;l.position.copy(n[0].p);l.color.setHex(n[0].c||0xffa050);l.intensity=(18+Math.sin(t*11+i*3)*2.2)*n[0].k*clamp(1.6-n[1]/700)});
     BL.up(t,dt,p);
     if(rise&&L.fxs){rise.t+=dt;const T=rise.f?4.2:2.0,q=clamp(rise.t/T),e=q*q*(3-2*q),pl=HPLOT[rise.k];BL.lift(rise.k,(rise.f?-1:-.25)*(1-e));L.cap.rotation.y+=dt*2.6*Math.sin(Math.min(1,q*1.02)*Math.PI)*1.2;hr.visible=q<.97&&rise.f;if(hr.visible){const a=new V3(CAP[0],.95,CAP[1]),c=new V3(lerp(CAP[0],pl.x,.86),.9+1.1*e,lerp(CAP[1],pl.z,.86));hr.position.copy(a).add(c).multiplyScalar(.5);hr.scale.set(1,1,a.distanceTo(c));hr.lookAt(c)}
       if((st-=dt)<0&&q<1){st=.34;sfx('creak');if(rise.f&&Math.random()<.5)sfx('crack2',.8)}if(!rise.a&&rise.t>.1){rise.a=1;sfx('splash2');sfx('crack2',.6)}if(q<1&&Math.random()<dt*46){const a=rnd(TAU),r=rnd(1.2,3);L.fxs.add(pl.x+Math.cos(a)*r,.1,pl.z+Math.sin(a)*r,Math.cos(a)*.6,rnd(1.4,4.2),Math.sin(a)*.6,rnd(.015,.04),1.0,0xb8ecf4,10,0)}if(q>=1){rise=null;hr.visible=false;L.shake?.()}}
