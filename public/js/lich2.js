@@ -9,8 +9,8 @@ const V=THREE.Vector3,UPV=new V(0,1,0);
 export const ICE=0x86c4ff,SOUL2=0x52f0dc;
 export const REAP={r0:4.5,R:17,T:1.5};
 /* korona z lodu: wyrasta w trzeciej fazie */
-export function iceCrown(r){const b=new B();for(let i=0;i<11;i++){const a=i/11*TAU,k=i===0?1.9:i%2?1.0:1.45,x=Math.sin(a),z=Math.cos(a);b.put(new THREE.CylinderGeometry(.002,.020,.115*k,5),i%2?0x7ab8f0:0xc8ecff,[x*.112,.225+.055*k,z*.128],[z*.34,a,-x*.34],[1,1,1],[.10,.1,i%2?1.5:2.3,0])}
-  for(let i=0;i<9;i++){const a=(i+.5)/9*TAU;b.put(new THREE.OctahedronGeometry(.024),0xa8dcff,[Math.sin(a)*.118,.200,Math.cos(a)*.134],[a,a*2,0],[1,1.7,1],[.1,.1,1.7,0])}
+export function iceCrown(r){const b=new B();for(let i=0;i<11;i++){const a=i/11*TAU,k=i===0?1.9:i%2?1.0:1.45,x=Math.sin(a),z=Math.cos(a);b.put(new THREE.CylinderGeometry(.002,.020,.115*k,5),i%2?0x7ab8f0:0xc8ecff,[x*.112,.225+.055*k,z*.128],[z*.34,a,-x*.34],[1,1,1],[.10,.1,i%2?.7:1.1,0])}
+  for(let i=0;i<9;i++){const a=(i+.5)/9*TAU;b.put(new THREE.OctahedronGeometry(.024),0xa8dcff,[Math.sin(a)*.118,.200,Math.cos(a)*.134],[a,a*2,0],[1,1.7,1],[.1,.1,.9,0])}
   // sople na brodzie i policzkach
   for(const e of[-1,0,1])b.cone(0xbfe6ff,.012,.10-.02*Math.abs(e),[e*.028,.005,.078],[Math.PI,0,0],[.12,.1,.9,0],5);
   const m=new THREE.Mesh(b.geo(),stdMat());m.scale.setScalar(.001);m.visible=false;r.j.hd.add(m);r.own.push(m.geometry);r.ice=m;return m}
