@@ -92,15 +92,16 @@ export function stdMat(o={}){
   const u=m.userData.u=flags();if(mq){m.defines.MQ=mq.q;m.defines.MQ_K=mq.k;Object.assign(u,{uMq:{value:new THREE.Vector4(...mq.p)},uGc:{value:new THREE.Color(0xe8b050)},uGl:{value:new THREE.Color(mq.c??0xffc870)},uTm:MQT})}
   m.onBeforeCompile=s=>{
     Object.assign(s.uniforms,u);
-    s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute vec4 aMat;attribute vec3 aLoc;flat varying float vK;varying vec4 vMat;varying vec3 vOP;')
+    s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute vec4 aMat;attribute vec3 aLoc;varying vec2 vKq;varying vec4 vMat;varying vec3 vOP;')
       .replace('#include <begin_vertex>',`#include <begin_vertex>
-        vMat=aMat;vK=aMat.w;vOP=aLoc;
+        vMat=aMat;vKq=vec2(aMat.w,aMat.w*aMat.w);vOP=aLoc;
         #ifdef USE_INSTANCING
         vOP=aLoc*length(instanceMatrix[0].xyz)+instanceMatrix[3].xyz*1.7;
         #endif`);
-    s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nflat varying float vK;varying vec4 vMat;varying vec3 vOP;uniform vec3 uFlash,uRim;uniform vec4 uCut;uniform float uCy;\n#ifdef GHOST\nuniform float uGt;\n#endif\n#ifdef MQ\nuniform vec4 uMq;uniform vec3 uGc,uGl;uniform float uTm;\n#endif\nuniform float uBlood,uWet;float bl,rg,mt,sq=1.;vec2 dH;'+NOISE+TRI)
+    s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec2 vKq;float vK;varying vec4 vMat;varying vec3 vOP;uniform vec3 uFlash,uRim;uniform vec4 uCut;uniform float uCy;\n#ifdef GHOST\nuniform float uGt;\n#endif\n#ifdef MQ\nuniform vec4 uMq;uniform vec3 uGc,uGl;uniform float uTm;\n#endif\nuniform float uBlood,uWet;float bl,rg,mt,sq=1.;vec2 dH;'+NOISE+TRI)
       .replace('#include <color_fragment>',CUTG+`#include <color_fragment>
-        float kd=vK>7.95&&vK<8.96?clamp(vMat.w,8.,8.95):vK;float big=n3(vOP*1.7+3.);vec3 on=normalize(cross(dFdx(vOP),dFdy(vOP))+vec3(1e-9));rg=vMat.x;mt=vMat.y;dH=vec2(0.);vec3 G=vec3(0.);
+        // bez 'flat': na Windowsie każe on sterownikowi iść bardzo wolną drogą. Trójkąt na styku dwóch materiałów zostaje bez faktury
+        vK=vKq.y-vKq.x*vKq.x>.25?0.:vKq.x;float kd=vK>7.95&&vK<8.96?clamp(vMat.w,8.,8.95):vK;float big=n3(vOP*1.7+3.);vec3 on=normalize(cross(dFdx(vOP),dFdy(vOP))+vec3(1e-9));rg=vMat.x;mt=vMat.y;dH=vec2(0.);vec3 G=vec3(0.);
         if(kd<.5){tc=vec3(1.);tr=.5;}
         else if(kd>7.95&&kd<8.96){float rk=clamp((kd-8.)*1.12,0.,1.),pa=vMat.x,z=vMat.y*2.;mt=0.;rk=smoothstep(.15,.6,rk+(n3(vOP*.9)-.5)*.5);
           vec3 a=vec3(0.),g=vec3(0.);float r=0.;vec2 q=vOP.xz,dx=dFdx(q),dy=dFdy(q);

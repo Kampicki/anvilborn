@@ -27,7 +27,7 @@ const REC={10:recol(10,3),11:recol(11,4),12:recol(12,8)};
 const ORN={value:null};let OP;
 const loadOrn=()=>OP??=new Promise((r,j)=>{const i=new Image;i.onload=()=>{const N=256,L=i.height/N,c=document.createElement('canvas');c.width=N;c.height=i.height;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(i,0,0);const t=new THREE.DataArrayTexture(new Uint8Array(x.getImageData(0,0,N,i.height).data),N,N,L);t.format=THREE.RGBAFormat;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.minFilter=THREE.LinearMipmapLinearFilter;t.magFilter=THREE.LinearFilter;t.generateMipmaps=true;t.anisotropy=8;t.needsUpdate=true;ORN.value=t;r()};i.onerror=()=>{OP=null;j(new Error('Brak pliku orn1'))};i.src='tex/orn1.webp'});
 const PARS=`
-uniform highp sampler2DArray tO;uniform vec3 uTr,uAG;uniform float uAT;varying vec2 vE;varying float vAo;flat varying vec3 vS;float amb=0.;
+uniform highp sampler2DArray tO;uniform vec3 uTr,uAG;uniform float uAT;varying vec2 vE;varying float vAo;varying vec3 vS;float amb=0.;
 vec3 orn(vec2 u,vec4 g,float L){vec3 q=textureGrad(tO,vec3(u,L),g.xy,g.zw).xyz;return vec3((q.xy-.5)*3.,q.z);}
 // wzór pola z trzech stron; zwraca wgłębienie, nachylenie dopisuje do dH
 float fld(float T,float L,float k,vec3 an){vec3 w=pow(an,vec3(8.)),x=dFdx(vOP),y=dFdy(vOP);w/=w.x+w.y+w.z;float r=0.;
@@ -67,7 +67,7 @@ const TT={10:`if(mtl){${PQ}vec3 q=orn(p/.14,vec4(px,py)/.14,18.);float fs=smooth
   diffuseColor.rgb=mix(diffuseColor.rgb,hc,am);tc=mix(tc,max(tc,vec3(.78)),am);mt=mix(mt,.05,am);rg=mix(rg,.10,am);dH*=1.-.55*am;amb=max(v*(.55+.45*sin(uAT*.9+n1*9.))*.5,am*(.03+.10*hw));}`};
 /** materiał części zbroi; t = stop, tr = barwa okuć */
 export function armMat({t=0,tr=0xb89048,...r}={}){const m=stdMat({side:2,...r}),u=m.userData.u,f=m.onBeforeCompile;Object.assign(u,{tO:ORN,uTr:{value:new THREE.Color(tr)},uAT:MQT,uAG:{value:new THREE.Color(t===11?0xff8a1c:0x7fdcff)}});
-  m.onBeforeCompile=(s,R)=>{f(s,R);Object.assign(s.uniforms,u);s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute vec2 aE;attribute vec4 aS;varying vec2 vE;varying float vAo;flat varying vec3 vS;').replace('#include <begin_vertex>','#include <begin_vertex>\nvE=aE;vAo=aS.x;vS=aS.yzw*255.;');
+  m.onBeforeCompile=(s,R)=>{f(s,R);Object.assign(s.uniforms,u);s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute vec2 aE;attribute vec4 aS;varying vec2 vE;varying float vAo;varying vec3 vS;').replace('#include <begin_vertex>','#include <begin_vertex>\nvE=aE;vAo=aS.x;vS=aS.yzw*255.;');
     const F=s.fragmentShader,i=F.indexOf('#include <',F.indexOf('vec2 dH;'));s.fragmentShader=(F.slice(0,i)+PARS+F.slice(i)).replace('diffuseColor.rgb*=tc;',()=>MAIN.replace('TIER',TT[t]||'')).replace('totalEmissiveRadiance+=diffuseColor','totalEmissiveRadiance+=uAG*amb*(1.-bl)+diffuseColor')};
   m.customProgramCacheKey=()=>'arm'+(TT[t]?t:'');return m}
 // nogawki schowane pod cholewą i nakolannikiem, żeby nie wystawały przez blachę
