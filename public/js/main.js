@@ -199,7 +199,7 @@ G.startRun=(wp,cf)=>!cf&&G.net.away()?G.net.go():fade(async()=>{if(!cf){S.map=ma
   const f0=wp?l.fires2[wp]:null;if(f0){P.pos.set(f0.x-1.4,0,f0.z+3)}P.pos.y=l.h(P.pos.x,P.pos.z);P.pos._x=undefined;l.growAll?.(P.pos,44);P.yaw=G.cam.yaw=Math.PI;G.cam.tgt.copy(P.pos);G.cam.pos.copy(P.pos).add(new V(0,2.6,5));
   G.ui.hud();G.ui.goal('');const u0=0;
 const E1={has:k=>KIND[k].elite||KIND[k].big||k==='drake'||k==='strzyga'||k==='necro'};
-  const spawn=(k,x,z,zn,id,o={})=>G.enemies.push(new Enemy(G,k,x,z,zn,id,{mod:!E1.has(k)&&k!=='bloat'&&Math.random()<.055+.02*S.cycle,...o}));
+  const spawn=(k,x,z,zn,id,o={})=>G.enemies.push(new Enemy(G,k,x,z,zn,id,{mod:!E1.has(k)&&k!=='bloat'&&Math.random()<(mp===3&&S.diff?.11:.055)+.02*S.cycle,...o}));
   const pop=()=>{for(const c of l.camps){const id={};crew(mp,c).forEach((k,i,a)=>{const an=i/a.length*TAU+rnd(.6),far=['skarch','imparch','gobarch','cultist','necro','wielo','syrena'].includes(k)&&mp!==2,r=E1.has(k)&&a.length>1&&k!=='slimeb'?i*2.2:k==='troll'||a.length===1?.5:far?4+rnd(1):2+rnd(1.6);spawn(k,c.x+Math.cos(an)*r,c.z+Math.sin(an)*r,c.zone,id)})}
   // włóczędzy: małe grupy, które chodzą drogą między obozami
   if(l.guard&&!wp){const id={};for(const[k,x,z]of[['gob',8.6,127.0],['gobarch',-1.8,117.4],['gob',1.6,116.2]])spawn(k,x,z,0,id)}
