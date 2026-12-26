@@ -1,6 +1,6 @@
 // Stół z mapą przy wrotach: dwie krainy jako makiety 3D, chorągiewki w miejscach startu
 import {THREE,B,M,stdMat,rng,TAU,clamp,lerp,smooth,fbm,noise,col,damp,rnd} from './util.js';
-import {S,MAPS,wpOk,mapOk,seaOn} from './data.js';
+import {S,MAPS,wpOk,mapOk,lockT,seaOn} from './data.js';
 import {sfxPlay as sfx} from './audio.js';
 import {nextRun,theme,VR} from './los.js';
 import {STANCE,applyPose,locomote,quadPose} from './anim.js';
@@ -80,7 +80,7 @@ export class Atlas{
     for(const n of[1,2,3])for(const o of this.mats[n]){const d=mapOk(n)?1:.13;if(!o.userData.c0)o.userData.c0=o.color.clone();o.color.copy(o.userData.c0).multiplyScalar(d)}this.g[3].visible=seaOn();this.vl.intensity=mapOk(1)?14:2;for(const l of this.cl)l.intensity=mapOk(2)?7:.5;for(const n of[1,2,3])this.locks[n].visible=!mapOk(n);this.labels()}
   hide(){this.on=false;this.box.innerHTML='';this.lb=null}
   pick(m,i){if(m!==this.sel){this.sel=m;this.wp=0;this.labels();sfx('open')}if(i!==undefined&&this.avail(m,i)){this.wp=i;sfx('ui');this.labels()}else if(i!==undefined)sfx('no');this.G.ui.draw()}
-  labels(){const m=this.sel;this.box.innerHTML='';this.lb=MAPS[m].st.map((s,i)=>{const e=document.createElement('button'),ok=this.avail(m,i);e.innerHTML=ok?`<b>${s[0]}</b>`:'<b>Nieodkryte</b>';e.className=(ok?'':'lock ')+(i===this.wp&&ok?'on':'');e.onclick=()=>this.pick(m,i);this.box.appendChild(e);return e});if(!mapOk(m)){for(const e of this.lb)e.style.display='none';const e=document.createElement('p');e.innerHTML='<b>Zamknięte</b>'+MAPS[m].lk;this.box.appendChild(e);this.lp=e}else this.lp=null}
+  labels(){const m=this.sel;this.box.innerHTML='';this.lb=MAPS[m].st.map((s,i)=>{const e=document.createElement('button'),ok=this.avail(m,i);e.innerHTML=ok?`<b>${s[0]}</b>`:'<b>Nieodkryte</b>';e.className=(ok?'':'lock ')+(i===this.wp&&ok?'on':'');e.onclick=()=>this.pick(m,i);this.box.appendChild(e);return e});if(!mapOk(m)){for(const e of this.lb)e.style.display='none';const e=document.createElement('p');e.innerHTML='<b>Zamknięte</b>'+lockT(m);this.box.appendChild(e);this.lp=e}else this.lp=null}
   click(e){const c=this.G.camera,r=new THREE.Raycaster(),v=new THREE.Vector2(e.clientX/innerWidth*2-1,1-e.clientY/innerHeight*2);r.setFromCamera(v,c);const h=r.intersectObjects(this.pins[this.sel].map(p=>p.hit))[0];if(h)this.pick(h.object.userData.m,h.object.userData.i)}
   view(dt){this.t+=dt;const t=this.t;this.x=damp(this.x,XS[this.sel],4.2,dt);if((this.idle=(this.idle||0)-dt)<0)this.ta+=dt*.045;this.a=damp(this.a,this.ta,7,dt);const D=23*this.z*Math.max(1,1.35/Math.max(.6,innerWidth/innerHeight)),ct=Math.cos(this.tilt),v=new V(this.x+Math.sin(this.a)*ct*D,Math.sin(this.tilt)*D+.6,Math.cos(this.a)*ct*D);this.sun.target.position.set(this.x,0,0);this.sun.position.set(this.x-8,15,9);
     for(const L of this.pins)for(const p of L){const ok=this.avail(p.m,p.i),on=ok&&p.m===this.sel&&p.i===this.wp;p.o.visible=mapOk(p.m);p.o.position.y=p.y+(on?.10+.06*Math.sin(t*3):0);p.o.scale.setScalar(damp(p.o.scale.x,on?1.5:1.05,9,dt));p.fm.color.setHex(ok?on?0xe03a20:0x9a2a1c:0x4a4640);p.fm.emissive.setHex(on?0x801808:0x100404);p.rg.visible=on;p.rg.scale.setScalar(1+.12*Math.sin(t*3));p.fl.rotation.y=-this.a*.0+this.a;const P=p.fl.geometry.attributes.position;for(let i=0;i<P.count;i++){const x=(i%9)/8;P.setZ(i,Math.sin(t*5-x*5+p.i)*.05*x)}P.needsUpdate=true}
