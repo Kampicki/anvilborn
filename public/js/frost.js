@@ -43,6 +43,8 @@ export function makeFrost(R,seed=77,out={}){const run=out.run,VA=VP[run?.vr||0],
   for(const q of L.sites)if(q.t!=='home')free.push([q.x,q.z,q.r+(q.t==='camp'?-.8:0)]);
   /* cienki lód: czarne pola przy drodze i w bok od niej */
   const TH=[];for(let i=0;i<Math.round(13*VA.th);i++)for(let t=0;t<40;t++){const u=.19+((i+RG())/Math.round(13*VA.th))*.72,r=3.4+RG()*3.2,o=(RG()<.5?-1:1)*(i%3?r+3.4+RG()*24:r*.72+1.7+RG()*1.4),[x,z]=side(u,o);if(!ok(x,z,r+.6)||Math.abs(x)>58||pathAt(x,z)[0]<Math.min(r+.5,3.2)&&i%3||TH.some(p=>Math.hypot(p.x-x,p.z-z)<p.r+r+3))continue;TH.push({x,z,r,y:0});free.push([x,z,r+.8]);break}
+  /* przeręble na przynętę: po jednym na strefę, z wolnym pasem dla sań */
+  L.baits=[.255,.565,.84].map((u0,z)=>{let B0=null;for(let t=0;t<160&&!B0;t++){const u=u0+(t%16>>1)*.007*(t&1?1:-1),r=2.5,f=t<120?1:.6,o=(t%3?1:-1)*(5.6+(t%7)*.7),[x,Z]=side(u,o),a=side(u-.052,o*.35);if(!ok(x,Z,r+1.6*f)||TH.some(p=>Math.hypot(p.x-x,p.z-Z)<p.r+r+1.2))continue;let g=1;for(let i=0;i<9&&g;i++)g=ok(lerp(a[0],x,i/9),lerp(a[1],Z,i/9),1.25*f);if(g)B0={x,z:Z,r,y:0,perm:1,sx:a[0],sz:a[1]}}if(!B0){const[x,Z]=side(u0,6),a=side(u0-.052,2);B0={x,z:Z,r:2.5,y:0,perm:1,sx:a[0],sz:a[1]}}TH.push(B0);for(let i=0;i<=9;i++)free.push([lerp(B0.sx,B0.x,i/9),lerp(B0.sz,B0.z,i/9),i===9?B0.r+1.6:1.7]);return B0});
   /* teren: płaska tafla, zaspy, spiętrzone kry i lodowe ściany na granicach */
   const N=234,SZ=300,st=SZ/N,NZ=N+60,NV=(N+1)*(NZ+1),H=new Float32Array(NV),D=new Float32Array(NV),Uu=new Float32Array(NV),SN=new Float32Array(NV),BL=new Float32Array(NV),CZ=131;
   const edge=(x,z,d=pathAt(x,z)[0])=>Math.max(d-SW-9*(fbm(x*.03+sx,z*.03+sz,2)-.5),Math.min(Math.abs(x)-24,-z-106),z-158);L.edge=edge;

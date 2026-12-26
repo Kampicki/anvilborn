@@ -114,7 +114,7 @@ export function installNet(G){
   const toOwn=m=>{tx(m,String(N.run.own));if(now()-tF>24)flush()};
   N.hit=(e,d,o)=>{if(!e.nid&&!e.isBoss)return;e.mh=now();const f=o.dir||p0.set(0,1,0),r=o.from||e.pos;toOwn(['h',e.isBoss?0:e.nid,+d.toFixed(1),Math.round(o.poise||0),(o.heavy?1:0)|(o.crit?2:0)|(o.v?4:0)|(o.kd?8:0)|(o.exec?16:0)|(e.hp-d<=0?32:0)|(o.burn?64:0),i2(f.x),i2(f.y),i2(f.z),i2(r.x),i2(r.z),o.burn?+(G.player.st.dmg*(e.isBoss&&(e.isLich||e.isKowal)?.08:.12)).toFixed(1):0,o.bleed||0,Math.max(0,WC.indexOf(o.w)),o.sw||0])};
   N.parry=e=>toOwn(['pr',e.isBoss?0:e.nid]);N.exec=(e,d)=>toOwn(['xs',e.isBoss?0:e.nid,+d.toFixed(2)]);N.fell=(e,a)=>toOwn(['fd',e.nid,+a.toFixed(2)]);N.bite=e=>toOwn(['mi',e.nid]);N.trial=i=>toOwn(['tr',i]);
-  N.trialOn=e=>{if(N.run&&!G.pup)tx(['to',G.level.poi.indexOf(e)])};N.trialWon=e=>{if(N.run&&!G.pup)tx(['tw',G.level.poi.indexOf(e)])};
+  N.bait=(z,x,Z,a,st)=>{if(N.run&&!G.pup)tx(['bt',z,i2(x),i2(Z),i2(a),st])};N.trialOn=e=>{if(N.run&&!G.pup)tx(['to',G.level.poi.indexOf(e)])};N.trialWon=e=>{if(N.run&&!G.pup)tx(['tw',G.level.poi.indexOf(e)])};
   N.shot=o=>{if(!N.many()||!here().length)return;const p=o.p,d=o.dir;tx(['sh',one(o.kind,['arrow','bolt','fire'],'arrow'),i2(p.x),i2(p.y),i2(p.z),i2(d.x),i2(d.y),i2(d.z),Math.round(o.sp),o.tier||0,o.c||0,o.g||0,o.r||0])};
   N.load=i=>{if(N.run)tx(['ld',i])};
   N.boss=()=>{if(N.run){tx(['bo',N.run.rid]);flush()}};
@@ -165,6 +165,7 @@ export function installNet(G){
     mi(p,m){if(!N.run||G.pup)return;const e=E(m[1]);if(e?.mim&&!e.dead)G.bite?.(e)},
     tr(p,m){if(!N.run||G.pup)return;const q=G.level.poi?.[int(m[1],0,200)];if(isTr(q)&&!q.done&&!q.on)G.trialGo?.(q)},
     to(p,m,id){if(!fromOwn(id))return;const q=G.level.poi?.[int(m[1],0,200)];if(isTr(q)){q.on=1;N.tr=q;G.trialFx?.(q)}},
+    bt(p,m,id){if(fromOwn(id))G.baitNet?.(int(m[1],0,2),num(m[2],-2e4,2e4)/100,num(m[3],-2e4,2e4)/100,num(m[4],-4e3,4e3)/100,int(m[5],0,2))},
     tw(p,m,id){if(!fromOwn(id))return;const q=G.level.poi?.[int(m[1],0,200)];if(isTr(q)&&!q.done){N.tr=null;G.reward?.(q)}},
     ld(p,m){if(N.run&&p.here&&G.level?.arena)G.dropLoad?.(int(m[1],0,9),1)},
     pl(p,m,id){if(!fromOwn(id))return;const l=G.level,q=l.pillars?.[int(m[1],0,60)];if(q?.on){N.fp=1;l.breakPillar(q,G.fx,new V(num(m[2],-200,200)/100,0,num(m[3],-200,200)/100));N.fp=0;sfx('slam');G.shake(.6)}},
