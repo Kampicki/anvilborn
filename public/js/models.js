@@ -3,6 +3,7 @@ import {TIERS,CHARS,isMetal} from './data.js';
 import {loadModel,model,skeleton,skinned} from './mesh.js';
 import {SETS,DYES} from './data.js';
 import {shapeW,edgeW,fitW,bladeOpts,bladeK,bowK} from './make.js';
+import {gearB} from './gear5.js';import {makes} from './gear4.js';
 import {lookFiles,ownGeo,applyFace,fitBody,skinTex,TONES} from './look.js';
 export const bodyOf=c=>CHARS[c]?.look?.b||c;
 const T=t=>TIERS[t];
@@ -24,7 +25,7 @@ const curve=(pts,n=40)=>new THREE.CatmullRomCurve3(pts.map(p=>new THREE.Vector3(
 export const tube=(b,c,pts,r,m,k=8,tap)=>{const cv=new THREE.CatmullRomCurve3(pts.map(p=>new THREE.Vector3(...p))),n=Math.max(8,pts.length*4),g=new THREE.TubeGeometry(cv,n,r,k,false);if(tap){const P=g.attributes.position,q=new THREE.Vector3(),v=new THREE.Vector3();for(let i=0;i<=n;i++){cv.getPointAt(i/n,q);for(let j=0;j<=k;j++){const a=i*(k+1)+j;v.fromBufferAttribute(P,a).sub(q).multiplyScalar(tap(i/n)).add(q);P.setXYZ(a,v.x,v.y,v.z)}}g.computeVertexNormals()}return b.put(g,c,[0,0,0],[0,0,0],[1,1,1],m)};
 const Z90=[Math.PI/2,0,0];
 /* broń: chwyt w (0,0,0), głowica wzdłuż +Z */
-export function weaponB(type,tier,o={}){const mk=o.mk;if(!mk)return weaponB0(type,tier,o);BO=bladeOpts(type,mk);let b;try{b=weaponB0(type,tier,o)}finally{BO=null}shapeW(b,type,mk);if(isMetal(tier))edgeW(b,type,mk,{me:tier?M.metal:M.rust,sp:tier===4?0x4a4244:TIERS[tier].c});fitW(b,type,mk,{wood:tier===9});return b}
+export function weaponB(type,tier,o={}){if(makes(type)&&(isMetal(tier)||tier===9))return gearB(type,tier,o);const mk=o.mk;if(!mk)return weaponB0(type,tier,o);BO=bladeOpts(type,mk);let b;try{b=weaponB0(type,tier,o)}finally{BO=null}shapeW(b,type,mk);if(isMetal(tier))edgeW(b,type,mk,{me:tier?M.metal:M.rust,sp:tier===4?0x4a4244:TIERS[tier].c});fitW(b,type,mk,{wood:tier===9});return b}
 function weaponB0(type,tier0,o={}){if(!isMetal(tier0))return woodB(type,o);const tier=tier0<5?tier0:tier0===10?3:4;
   const b=new B(),q=T(tier0),me=tier===0?M.rust:M.metal,tr=tier===4?[.4,.9,0,6]:tier===0?M.rust:[.3,1,0,6],trc=[0x4a3a30,0xb58a48,0xa8894e,0x8fa6cf,0x2a2224][tier],wood=[0x4a3322,0x4e3420,0x3a2618,0x2c2430,0x1a1414][tier],lea=[0x3a2a1e,0x3c2417,0x24160f,0x1c2440,0x3a0f0c][tier];
   // rękojeść z owijką
