@@ -51,7 +51,7 @@ const spr=(o,k,x,w,z,dt)=>{const v=o[k]=((o[k]||0)+dt*w*w*x)/(1+2*z*w*dt+w*w*dt*
 export function applyPose(r,p,k,dt){dt=Math.min(dt,.05);if(dt<=0)return;const S=r.sv||(r.sv={}),w=k*1.25;
   for(const n in p){const j=r.j[n];if(!j||!j.isObject3D||j.userData.cut)continue;const e=j.rotation,v=p[n];if(typeof v==='number')continue;const s=S[n]||(S[n]=[0,0,0]),z=n==='hR'||n==='hL'||n==='hd'?.66:.8;e.x+=spr(s,0,v[0]-e.x,w,z,dt);e.y+=spr(s,1,v[1]-e.y,w,z,dt);e.z+=spr(s,2,v[2]-e.z,w,z,dt)}
   const ys=r.ys||1;r.hy=(r.hy||0)+spr(S,'hy',(p.y||0)-(r.hy||0),w,.85,dt);r.j.h.position.y=r.d.hipY+(r.hy+(r.bob||0))*ys;
-  if(r.j.kL&&!p.foot)r.j.kL.userData.m=r.j.kR.userData.m=0;cloth(r,dt)}
+  if(r.j.kL&&!p.foot)r.j.kL.userData.m=r.j.kR.userData.m=0;cloth(r,dt);r.sec?.(dt)}
 /* peleryna, fartuch, pas materiału: łańcuch sprężyn reagujący na ruch postaci */
 const lp=new THREE.Vector3;
 function cloth(r,dt){const j=r.j;if(!j.c1)return;const c=r.cl||(r.cl={p:r.root.position.clone(),f:0,s:0,t:Math.random()*9}),y=r.root.rotation.y;lp.copy(r.root.position).sub(c.p);c.p.copy(r.root.position);if(lp.lengthSq()>4)lp.set(0,0,0);const sn=Math.sin(y),cs=Math.cos(y),ys=r.ys||1,q=1-Math.exp(-dt*9);c.f+=((lp.x*sn+lp.z*cs)/dt/ys-c.f)*q;c.s+=((lp.x*cs-lp.z*sn)/dt/ys-c.s)*q;c.t+=dt;

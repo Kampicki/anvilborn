@@ -1,5 +1,5 @@
 import {THREE,damp,dampAng,angDiff,clamp,rnd,lerp,pick,TAU,B,M} from './util.js';
-import {buildHog} from './models.js';
+import {buildGrumhog} from './bossy_hog.js';
 import {STANCE,LIMP,sample,applyPose,locomote,stride} from './anim.js';
 import {S,DIFF} from './data.js';
 import {react} from './exec.js';
@@ -8,7 +8,7 @@ import {Enemy} from './enemies.js';
 import {RED,bossTele,bossCut} from './tele.js';
 const V=THREE.Vector3,BASE=STANCE.hog;
 export class Boss{
-  constructor(G){this.G=G;this.isBoss=true;this.name='Grumhog, Pan Rzeźni';this.hpM=this.hp=2400*Math.pow(1.8,S.cycle)*DIFF[S.diff].hp;this.dm=Math.pow(1.45,S.cycle)*DIFF[S.diff].dmg;this.r=1.25;this.pos=new V(0,0,-13.5);this.vel=new V;this.yaw=0;this.rig=buildHog();G.level.scene.add(this.rig.root);this.state='sleep';this.t=0;this.cd=1;this.ph=0;this.fl=0;this.wob=0;this.poise=this.poiseM=290;this.phase=1;this.feasts=0;this.last='';this.air=0;this.glint=0;this.K={ranged:1};
+  constructor(G){this.G=G;this.isBoss=true;this.name='Grumhog, Pan Rzeźni';this.hpM=this.hp=2400*Math.pow(1.8,S.cycle)*DIFF[S.diff].hp;this.dm=Math.pow(1.45,S.cycle)*DIFF[S.diff].dmg;this.r=1.25;this.pos=new V(0,0,-13.5);this.vel=new V;this.yaw=0;this.rig=buildGrumhog();G.level.scene.add(this.rig.root);this.state='sleep';this.t=0;this.cd=1;this.ph=0;this.fl=0;this.wob=0;this.poise=this.poiseM=290;this.phase=1;this.feasts=0;this.last='';this.air=0;this.glint=0;this.K={ranged:1};
     const a=new V,b=new V,h=this.rig.j.hR,t=this.rig.tip,gp=this.rig.grip.R;this.trail=G.fx.trail(()=>{h.updateWorldMatrix(true,false);return[a.set(gp[0],gp[1],t[0]).applyMatrix4(h.matrixWorld),b.set(gp[0],gp[1],t[1]).applyMatrix4(h.matrixWorld)]});this.trail.u.c.value.setHex(0xffb49a);
     // hak na łańcuchu
     const q=new B();q.tor(0x9aa0ae,.34,.075,[0,0,.3],[0,Math.PI/2,-1.2],M.metal,4.1);q.cone(0xd8dce6,.08,.3,[0,-.3,.44],[1.2,0,0],M.metal,6);this.hook=q.mesh();this.hook.visible=false;G.level.scene.add(this.hook);const cb=new B();cb.tor(0x6a6f7c,.09,.03,[0,0,0],[0,0,0],M.metal);this.chain=new THREE.InstancedMesh(cb.geo(),this.hook.material,60);this.chain.count=0;this.chain.frustumCulled=false;G.level.scene.add(this.chain);
@@ -69,7 +69,7 @@ export class Boss{
     const sp=Math.hypot(this.vel.x,this.vel.z),op=this.ph;r.sp=sp;this.ph+=dt*sp*stride(sp,r.ys);if(sp>1&&!this.air&&Math.floor(op/Math.PI)!==Math.floor(this.ph/Math.PI)){sfx('slam');G.shake(.12);G.fx.dust(this.pos.x,0,this.pos.z,3,.5,0x9a8a9a)}
     if(!pose)pose=locomote(r,BASE,this.ph,clamp(sp/2.2),this.t,run);else if(this.state!=='charge')r.bob=Math.sin(this.t*2)*.01;
     pose.oL=[0,0,-.12+Math.sin(this.ph*2)*.14+Math.max(0,Math.sin(this.t*1.7)-.8)*1.4];pose.oR=[0,0,.12-Math.sin(this.ph*2)*.14-Math.max(0,Math.sin(this.t*2.1)-.8)*1.4];if(!pose.jaw)pose.jaw=[.05+Math.sin(this.t*2)*.04,0,0];
-    applyPose(r,pose,k,dt);const br=Math.sin(this.t*2.2)*.012,w=this.wob*.025;r.j.t.scale.set(1+br+w,1-br*.5-w,1+br+w);
+    r.fz=this.dead?0:this.phase>1?1:0;applyPose(r,pose,k,dt);const br=Math.sin(this.t*2.2)*.012,w=this.wob*.025;r.j.t.scale.set(1+br+w,1-br*.5-w,1+br+w);
     bossTele(G,this);const s=this.fa||0;r.root.rotation.set(-s*1.5,this.yaw+(this.spinA||0),0,'YXZ');r.root.position.set(this.pos.x,this.air+s*.75,this.pos.z);
     u.uFlash.value.setRGB(this.fl*.045+this.glint*.11+(this.phase>1?.03:0),this.fl*.015+this.glint*.025,this.fl*.012)}
   remove(){this.rig.root.removeFromParent();this.rig.dispose();this.hook.removeFromParent();this.chain.removeFromParent();this.trail.rm()}
