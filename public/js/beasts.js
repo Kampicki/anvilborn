@@ -1,10 +1,10 @@
 // Stwory z gór: gluty, niedźwiedź, młody smok, minotaur i golem
 import {THREE,B,M,stdMat,rng,rnd,TAU,clamp,lerp,damp,noise,fbm,col} from './util.js';
 import {loadModel,model,skinned} from './mesh.js';
-import {hairMat,needStrand,assemble,stick,buildImp,buildImparch,plate,tube} from './models.js';
+import {needStrand,assemble,stick,buildImp,buildImparch,plate,tube} from './models.js';
 import {skullAt} from './kit.js';
 import {W} from './world.js';
-import {coat} from './zwierz.js';
+import {coat,equine} from './zwierz.js';
 const V=THREE.Vector3;
 let NB;export const needBeasts=()=>NB||(NB=Promise.all(['bear','drake','mino','golem'].map(loadModel)).catch(e=>{NB=null;throw e}));
 /* ---------- rygle zwierząt ---------- */
@@ -18,15 +18,7 @@ export function buildBear(v=0){const mat=stdMat({side:2,cut:2}),{q,root,body,j,s
 // zwierzęta gospodarza: koń, jeleń, wilk
 let NA;export const needPets=()=>NA||(NA=Promise.all([...['horse','stag','wolf'].map(loadModel),needStrand()]).catch(e=>{NA=null;throw e}));
 const pet=(name,PR,k,o)=>{const mat=stdMat({side:2,cut:2}),{q,root,body,j,sk,s}=rig(name,PR,mat);return Object.assign({root,body,j,mat,skins:[s],quad:1,scale:k,rest:q.J,blood:1,cuts:['hd','l0','l1'],tip:[0,.5],d:{},dispose(){if(s.userData.own)s.geometry.dispose();sk.dispose();mat.dispose()}},o)};
-// grzywa, grzywka i ogon z pasm włosów: układają się na szyi i opadają, zamiast sterczeć
-let HG;function horseHair(){if(HG)return HG;const q=model('horse'),g=q.M[0].g,A=g.attributes.aMat,I=g.index.array,l=g.userData.lod,old=i=>Math.abs(A.getW(i)-7)<.15&&Math.abs(A.getX(i)-.75)<.025,keep=(a,n)=>{const o=[];for(let i=a;i<a+n;i+=3)if(!(old(I[i])&&old(I[i+1])&&old(I[i+2])))o.push(I[i],I[i+1],I[i+2]);return o},a=keep(0,l?l[0]:I.length),b=l?keep(l[0],l[1]):[];g.setIndex(new THREE.BufferAttribute(new I.constructor([...a,...b]),1));g.setDrawRange(0,a.length);if(l)g.userData.lod=[a.length,b.length];
-  const R=rng(11),J=q.J,mk=(j,F)=>{const P=[],N=[],U=[],X=[];F((path,wd,W,nr,sg=6)=>{const o=P.length/3,c=(R()*4|0)/4,fl=R()<.5;for(let i=0;i<=sg;i++){const t=i/sg,p=path(t),n=nr(t),w=W*(1-.25*t);for(const s of[-1,1]){P.push(p[0]+wd[0]*w*s*.5-J[j][0],p[1]+wd[1]*w*s*.5-J[j][1],p[2]+wd[2]*w*s*.5-J[j][2]);N.push(...n);U.push(c+.018+.214*((s>0)!==fl?1:0),1-t*.97)}if(i){const k=o+i*2;X.push(k-2,k-1,k,k-1,k+1,k)}}});const e=new THREE.BufferGeometry();e.setAttribute('position',new THREE.Float32BufferAttribute(P,3));e.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));e.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));e.setIndex(X);return e};
-  const ax=[0,.754,.656],mane=mk('n',add=>{for(let L=0;L<3;L++)for(let i=0;i<40;i++){const u=(i+R())/40,sd=L===2?-1:1,cy=lerp(1.60,2.10,u),cz=lerp(.40,.90,u),r0=lerp(.165,.120,u)+.010+.012*L+R()*.012,ln=(L===2?.17:.30)*(.75+R()*.5)*(1-.25*Math.pow(Math.abs(u-.45)*2,3)),jx=(R()-.5)*.03,sw=(R()-.5)*.10;
-      add(t=>{const s=t*ln+.012,f=Math.min(1.5,s/r0),x=r0*Math.sin(f),dn=s<1.5*r0?r0*(1-Math.cos(f)):r0*.93+(s-1.5*r0);return[sd*(x+t*t*.02)+jx*(1-t),cy+.012-dn*.90+Math.sin(t*3)*.004,cz+dn*.42+sw*t*t]},ax,.075+R()*.045,t=>{const f=Math.min(1.5,t*ln/r0);return[sd*Math.sin(f)*.9,Math.cos(f)*.8+.25,-.35*Math.cos(f)]})}});
-  const fore=mk('hd',add=>{for(let i=0;i<16;i++){const a=(R()-.5)*1.5,ln=.20+R()*.10;add(t=>[Math.sin(a)*(.03+.075*t),2.195-.03*t-ln*t*t*.85,1.05+.10*Math.sin(Math.min(1,t*1.4)*1.57)+ln*t*.42],[Math.cos(a),0,-Math.sin(a)],.06,()=>[Math.sin(a)*.5,.45,.75],5)}});
-  const tail=mk('tl',add=>{for(let i=0;i<54;i++){const a=R()*TAU,k=Math.sqrt(R()),ln=.78+R()*.30,cx=Math.cos(a)*k,sz=Math.sin(a)*k;add(t=>{const b=Math.sin(Math.min(1,t*1.15)*Math.PI)*.055+.028;return[cx*b,1.415-R()*.0-ln*Math.pow(t,1.12),-.935-.13*Math.sin(Math.min(1,t*2.2)*1.57)+sz*b-.02*t]},[-Math.sin(a),0,Math.cos(a)],.085,()=>[cx*.8,.35,-.45+sz*.5],7)}});
-  return HG={n:mane,hd:fore,tl:tail}}
-export const buildHorse=()=>{const G=horseHair(),r=pet('horse',HP,1.08,{seat:[0,1.70,.02],bh:2.5}),mt=hairMat('strand',0x1c1410,.32,.7),dis=r.dispose;for(const k in G){const m=new THREE.Mesh(G[k],mt);m.castShadow=k!=='hd';m.receiveShadow=true;r.j[k].add(m)}r.mat.color.setRGB(.50,.60,.66);r.dispose=()=>{dis();mt.dispose()};return r};export const buildStag=()=>pet('stag',HP,1.06,{seat:[0,1.70,.02],bh:2.9});export const buildWolf=(v=0)=>coat(pet('wolf',QP,1.22,{bh:1.35}),'wolf',v);
+export const buildHorse=()=>equine(pet('horse',HP,1.08,{seat:[0,1.70,.02],bh:2.5}));export const buildStag=()=>equine(pet('stag',HP,1.06,{seat:[0,1.70,.02],bh:2.9}),1);export const buildWolf=(v=0)=>coat(pet('wolf',QP,1.22,{bh:1.35}),'wolf',v);
 /* ---------- skrzydła: palce i błona na wspólnym szkielecie ---------- */
 const FD=[[5.3,.7,-1.6],[4.4,-1.5,-4.7],[2.1,-2.7,-6.9]],WG={};
 function wingGeo(name,S,c0,c1,cf){if(WG[name])return WG[name];const q=model(name),P=[],C=[],A=[],I=[],K=[],X=[];const c=new THREE.Color(),a0=col(c0),a1=col(c1);
