@@ -1,3 +1,5 @@
+import {model} from './mesh.js';
+import {needItem} from './models.js';
 import {oreRock} from './rudy.js';
 import {THREE,rng,B,M,MQT,CUTV,CUTY,stdMat,loadTextures,RIM,WET,clamp,lerp,damp,dampAng,angDiff,rnd,pick,TAU,smooth} from './util.js';
 import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
@@ -5,7 +7,7 @@ import {ScenePass,FIN} from './post.js';
 import {ShaderPass} from 'three/addons/postprocessing/ShaderPass.js';
 import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
 import {liveIcon,picSet} from './icon.js';import {nextRun,rollRun,theme,VR,crew,roamer,ambushes,spots} from './los.js';import {rise} from './foes.js';
-import {S,load,save,TYPES,MATS,SETS,DYES,give,up,itemName,eq,SLOTS,ROOMS,has,knows,MAPS,DIFF,lootK,dfMax,fireSet,outN,OUT,RUNES,mapOk,TIERS,rk,mtl,topRk,NORTH,seaOn} from './data.js';import {LANDS} from './lands.js';import {HUBS} from './hubs.js';import {installFilm} from './film.js';
+import {isArm,S,load,save,TYPES,MATS,SETS,DYES,give,up,itemName,eq,SLOTS,ROOMS,has,knows,MAPS,DIFF,lootK,dfMax,fireSet,outN,OUT,RUNES,mapOk,TIERS,rk,mtl,topRk,NORTH,seaOn} from './data.js';import {LANDS} from './lands.js';import {HUBS} from './hubs.js';import {installFilm} from './film.js';
 import {makeWeather} from './weather.js';
 import {makeCrypt,makeThrone} from './crypt.js';import {Lich} from './lich.js';
 import {runeIcon,runeMesh,boltTick,hangTrophies,trophyReady,dropRune,rndRune} from './runes.js';
@@ -58,10 +60,12 @@ export const cutIcons7=async()=>{if(!seaOn()||ICU.sword11)return;const im=new Im
 const cutSheet=async(u,L)=>{const im=new Image;im.src=u;await im.decode();await Promise.all(L.map((n,i)=>{const z=n.includes('_')?160:192,c=document.createElement('canvas');c.width=c.height=z;c.getContext('2d').drawImage(im,i%12*192,(i/12|0)*192,192,192,0,0,z,z);if(z===160)ICC[n]=c;return new Promise(r=>c.toBlob(b=>{ICU[n]=URL.createObjectURL(b);r()}))}))};
 const PTY=['helm','chest','hands','boots'],IC8=[...PTY.flatMap(t=>[0,1,2,3,4,5,6,7,8].map(q=>t+q)),'cape5','cape6','cape7','cape8',...IC3.filter(n=>/^(helm|chest|hands|boots|cape)\d+_/.test(n))],cutIcons8=()=>cutSheet('tex/icons8.webp',IC8).then(()=>{for(const e of document.querySelectorAll('img[data-ic]'))if(ICU[e.dataset.ic])e.src=ICU[e.dataset.ic]});
 const rgb=h=>[h>>16&255,h>>8&255,h&255],hue=(r,g,b)=>{const M=Math.max(r,g,b),d=M-Math.min(r,g,b);if(!d)return 0;const h=M===r?(g-b)/d:M===g?2+(b-r)/d:4+(r-g)/d;return(h*60+360)%360};
+// wzory, których nie ma na gotowym arkuszu ikon: rysowane z bryły, gdy model już jest
+const sgo={},setIcon=o=>{if(!SETS[o.s]||!isArm(o.type)||o.s!=='wel'&&!(o.tier>=10&&SETS[o.s].fam==='m'))return'';const n='pl_bram_'+o.s;if(model(n))return liveIcon(R,{type:o.type,tier:o.tier,s:o.s,d:o.d,q:1});sgo[n]??=needItem(o).then(()=>G.ui.cur&&G.ui.draw()).catch(()=>{sgo[n]=null});return''};
 const dyed=o=>{const m=SETS[o.s],n=[`${o.type}${o.tier}_${o.s}`,`${o.type}${o.type==='cape'?5:7}_${o.s}`].find(k=>ICU[k]);if(!n)return'';const d0=m?m.d:0,d=o.d??d0;if(d===d0)return ICU[n];const k=n+'#'+d;if(ICU[k])return ICU[k];const A=rgb(DYES[d0].c),B=rgb(DYES[d].c),h0=hue(...A),ma=Math.max(...A);const s0=(ma-Math.min(...A))/ma,tl=h0>70&&h0<300?48:18;if(ma-Math.min(...A)<20)return ICU[n];
   const c=document.createElement('canvas');c.width=c.height=160;const x=c.getContext('2d');x.drawImage(ICC[n],0,0);const im=x.getImageData(0,0,160,160),p=im.data;for(let i=0;i<p.length;i+=4){if(!p[i+3])continue;const r=p[i],g=p[i+1],b=p[i+2],M=Math.max(r,g,b),s=M?(M-Math.min(r,g,b))/M:0;let e=Math.abs(hue(r,g,b)-h0);e=Math.min(e,360-e);const w=clamp((s-s0*.6)/(s0*.25),0,1)*clamp((tl-e)/7,0,1);if(w<=0)continue;const f=M/ma;for(let j=0;j<3;j++)p[i+j]=p[i+j]*(1-w)+Math.min(255,B[j]*f+f*6)*w}x.putImageData(im,0,0);return ICU[k]=c.toDataURL()};
 for(const k in RUNES)ICU[k]=runeIcon(k);RMK.f=runeMesh;
-G.pics=(L,z)=>picSet(R,L,z);G.icon=o=>typeof o==='object'&&(o.mk&&liveIcon(R,o)||o.s&&dyed(o))||ICU[typeof o==='string'?o:o.type+(o.type==='tool'?0:o.tier)]||'';
+G.pics=(L,z)=>picSet(R,L,z);G.icon=o=>typeof o==='object'&&(o.mk&&liveIcon(R,o)||o.s&&(setIcon(o)||dyed(o)))||ICU[typeof o==='string'?o:o.type+(o.type==='tool'?0:o.tier)]||'';
 /* wejście */
 const I=G.input={move:new THREE.Vector2,wx:0,wz:0,k:{},mouse:{x:0,y:0},locked:false,block:false,sprint:false};
 G.unlock=()=>{if(document.pointerLockElement)document.exitPointerLock()};

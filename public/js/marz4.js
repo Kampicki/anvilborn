@@ -12,7 +12,7 @@ export const I4=Q(.26,.06,.03,.02,.10,0,[-.25,.75,.55,0],[-.55,.45,.35,0],.6),R4
   L4=Q(.18,.55,.10,0,.05,-.35,[-.1,-.4,.6,0],[-.35,1.2,.4,0],.5),P4=Q(.18,-.55,-.10,0,.05,.35,[-.1,1.2,.5,0],[-.35,-.5,.4,0],.5),W4=Q(-.20,0,0,.10,-.35,0,[.95,.35,.35,0],[1.0,.35,.3,0],1);
 const mk=(b,Z)=>{const L=b.G.level;b.sk??=new Sick(b);return b.sk};
 /* pełne wcielenie bez sceny: dla kogoś, kto dołączył później, i na końcu sceny */
-export function become(b){if(b.big)return;const r=b.rig,L=b.G.level,s=b.sk;b.big=1;b.r=1.75;b.poise=b.poiseM=560;b.wet=0;b.br=1;b.cr=1;r.root.scale.setScalar(SK);for(const g of r.rib.g)g.L*=SK;for(const c of r.cap)c[2]*=SK;r.rib.first=1;r.lamp.distance=22;s.show(1);s.plant();b.lockAt=new V;b.trail.u.c.value.setHex(0xff4058);L.ph=4;L.fire=0;L.hs=1;L.still=0;if(L.hh)L.hh.visible=false;for(const p of L.thin){p.off=1;p.k=0;if(p.st===2)p.t=(p.op||15)-.5}b.name='Marzanna, Serce Lewiatana'}
+export function become(b){if(b.big)return;const r=b.rig,L=b.G.level,s=b.sk;b.big=1;b.r=1.75;b.poise=b.poiseM=560;b.wet=0;b.br=1;b.cr=1;r.root.scale.setScalar(SK);for(const g of r.rib.g)g.L*=SK;for(const c of r.cap)c[2]*=SK;r.rib.first=1;r.lamp.distance=22;s.show(1);s.plant();b.lockAt=new V;b.trail.u.c.value.setHex(0xff4058);L.ph=4;L.fire=0;L.hs=1;L.still=0;if(L.hh)L.hh.visible=false;L.torn=1;if(!b.G.pup)b.hpM*=1.6;for(const p of L.thin){p.off=1;p.k=0;if(p.st===2)p.t=(p.op||15)-.5}b.name='Marzanna, Serce Lewiatana'}
 const splash=(b,n,R=2)=>{const G=b.G,p=b.pos;for(let i=0;i<n;i++){const a=rnd(TAU),v=rnd(1,8);G.fx.blood.add(p.x+Math.sin(a)*R,.1,p.z+Math.cos(a)*R,Math.sin(a)*v,rnd(3,13),Math.cos(a)*v,rnd(.02,.075),2.2,pick([0xa01428,0xd02a3a,0x6a0c1c,0xf08a18]),11,.8)}};
 /* ---- scena ---- */
 export function reborn(b,dt,c){const G=b.G,L=G.level,T=b.t,me=c.me,s=b.sk,X=0,Z=-5,o={q:H4,sy:0,op:1,w:9,calm:.6,puff:0,fr:0},solo=!G.net.many(),HP=L.hp0;
@@ -37,7 +37,7 @@ export function reborn(b,dt,c){const G=b.G,L=G.level,T=b.t,me=c.me,s=b.sk,X=0,Z=
   if(!me.dead){me.inv=Math.max(me.inv,1);if(T>3.5&&me.state==='free')me.state='still'}
   // ciało: tonie, a potem wychodzi większe
   if(T<3.5){o.q=kf(T,[[0,H4],[.9,H4],[1.6,W4],[3,W4]]);o.sy=-7*Math.pow(smooth(1.0,2.7,T),1.3);o.op=T>2.8?0:1}
-  else if(T<8.45){o.sy=-12;o.op=0;if(L.hh&&T>7.5){const k=smooth(7.5,8.45,T),u=k*k;L.hh.position.set(lerp(HP.x,X,u),lerp(HP.y,-1.6,u)+Math.sin(k*Math.PI)*2.6,lerp(HP.z,Z,u));L.hs=lerp(1.12,.17,u);L.hh.rotation.z=.5*Math.sin(k*9)*k}}
+  else if(T<8.45){o.sy=-12;o.op=0;if(L.hh&&T>7.5){L.torn=1;const k=smooth(7.5,8.45,T),u=k*k;L.hh.position.set(lerp(HP.x,X,u),lerp(HP.y,-1.6,u)+Math.sin(k*Math.PI)*2.6,lerp(HP.z,Z,u));L.hs=lerp(1.12,.17,u);L.hh.rotation.z=.5*Math.sin(k*9)*k}}
   else{const rs=smooth(9.45,10.75,T);b.sy=o.sy=lerp(lerp(-12,-7.9,smooth(8.45,9.0,T)),HY,rs);o.q=kf(T,[[8.45,C4],[10.2,C4],[10.75,H4],[11.0,R4],[12.2,R4],[12.8,I4]]);o.w=11;o.jaw=smooth(10.9,11.05,T)*smooth(12.4,12.0,T);o.open=smooth(10.6,11.0,T)*smooth(12.9,12.3,T);o.puff=.3*o.jaw;o.fr=2*o.jaw;
     s.L.forEach((l,j)=>{const n=[0,1,3,2].indexOf(j),t0=8.95+n*.24;if(T<t0+.02){s.home(l,TV);const k=smooth(t0-.42,t0,T);s.act(j,lerp(b.pos.x,l.f.x,Math.min(1,k*1.4)),k<.7?lerp(-3,6.5,k/.7):lerp(6.5,0,(k-.7)/.3),lerp(b.pos.z,l.f.z,Math.min(1,k*1.4)),1);l.w=1}});
     if(T>11){const k=smooth(11.1,12.5,T);b.hp=Math.max(1,b.hpM*k);G.ui.boss()}if(o.jaw>.5&&Math.random()<dt*60)splash(b,1,1.4)}

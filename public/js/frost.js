@@ -10,6 +10,7 @@ import {plan} from './los.js';
 import {crows} from './birds.js';
 import {needIce,iceMat,thinIce} from './ice.js';
 import {shard} from './gkit.js';
+import {leviathan} from './czaszka.js';
 import {sfxPlay as sfx} from './audio.js';
 const V3=THREE.Vector3,WLD=[.84,0,0,1],AMB=[.07,.04,.34,0],BONE=[.60,0,0,5.3],ICE=[.10,.02,.05,0];
 export const needFrost=async()=>{await needIce();const f=await import('./foes2.js');await f.needFoes?.()};
@@ -131,29 +132,7 @@ export function makeFrost(R,seed=77,out={}){const run=out.run,VA=VP[run?.vr||0],
   /* strażnice: latarniane słupy z koszem ognia */
   for(const q of L.sites.filter(q=>q.t==='tower'))mast(q.x,q.z,13+RG()*3,{nest:1,y:[[.5,3],[.8,2]]});
   /* Paszcza Lewiatana: czaszka jak dom, wejście między szczękami */
-  const gz=-123;{const t=new B(),c=0xdccda6,c2=0xc2b088,Y=0;
-    // sklepienie czaszki, pysk z podniebieniem i ściany po bokach
-    t.half(c,[8.3,8.2,7.6],[0,6.2,-5],[0,0,0],BONE,40);
-    sheet(t,c2,(u,v)=>{const a=lerp(.95,TAU-.95,u),w=1-.10*Math.sin(v*Math.PI);return[Math.sin(a)*8.2*w,6.5*v-.6,-5+Math.cos(a)*7.5*w]},40,8,BONE);
-    const sn=v=>{const k=Math.pow(Math.sin(Math.min(1,v/.16)*Math.PI/2),.8);return[lerp(3.5,7.2,smooth(.05,1,v))*k,lerp(5.1,6.3,v),lerp(2.5,5.2,Math.pow(v,1.3))*k,12-v*12.6]};
-    sheet(t,c,(u,v)=>{const a=(u-.5)*Math.PI,[w,y,H1,z]=sn(v),rg=.45*Math.pow(Math.max(0,Math.cos(a*2.0)),6)*smooth(.1,.5,v)-.35*Math.exp(-Math.pow((Math.abs(a)-.75)*4,2))*smooth(.15,.5,v);return[Math.sin(a)*(w+rg*.4),y+Math.cos(a)*(H1+rg),z]},44,30,BONE);
-    sheet(t,0x8a3c30,(u,v)=>{const[w,y,H1,z]=sn(v);return[(.5-u)*2*w*.97,y+Math.sin(u*Math.PI)*1.1*smooth(0,.3,v)-.04,z]},22,20,[.5,0,0,5.3]);
-    for(const e of[-1,1]){let p=null;
-      // krawędź szczęki i zęby
-      for(let i=0;i<=22;i++){const v=i/22,[w,y,,z]=sn(v),q=[e*w*.99,y+.05,z];if(p)limb(t,c2,p,q,.42+.16*v,.42+.16*v,BONE,10);p=q;if(i>1&&i<20&&i%2===0){const l=[2.0,1.25][i/2&1]*(1.05-v*.35);t.cone(0xf4ead0,.31,l,[q[0]*.985,q[1]-.15-l/2,q[2]],[Math.PI,0,e*.08],[.30,0,0,0],12)}}
-      for(let i=0;i<3;i++)t.cone(0xf4ead0,.27,1.25+.35*(i%2),[e*(.45+i*.95),4.55,11.6-i*.42],[Math.PI,0,0],[.30,0,0,0],12);
-      // żuchwa rozłożona na lodzie
-      p=null;for(let i=0;i<=22;i++){const v=i/22,q=[e*(3.3+5.4*Math.pow(v,.75)),.42+2.4*Math.pow(v,2.6),14.5-v*19],R1=lerp(.50,1.05,smooth(0,.6,v));if(p)limb(t,i%7===3?c2:c,p,q,R1,R1,BONE,14);p=q;if(i===0)t.sph(c,[.52,.52,.62],q,[0,0,0],BONE,14);if(i>0&&i<17&&i%2){const l=i%4===1?1.9:1.2;t.cone(0xf4ead0,.31,l,[q[0]-e*.12,q[1]+R1*.6+l/2,q[2]],[0,0,e*.14],[.30,0,0,0],12)}}
-      // staw, kość policzkowa, łuk brwiowy
-      t.sph(c2,[1.35,1.5,1.4],[e*8.5,3.2,-4.2],[0,0,0],BONE,18);p=null;for(let i=0;i<=10;i++){const u=i/10,q=[e*(6.6+2.0*Math.sin(u*2.4)),7.1-3.4*u*u,2.4-6.4*u];if(p)limb(t,c,p,q,.62-.1*Math.sin(u*3.1),.62-.1*Math.sin(u*3.1),BONE,11);p=q}
-      p=null;for(let i=0;i<=10;i++){const u=i/10,q=[e*(1.1+6.2*u),11.0+1.5*Math.sin(u*2.1)-.3*u,1.9-4.2*u*u];if(p)limb(t,c,p,q,.72-.25*Math.abs(u-.4),.72-.25*Math.abs(u-.4),BONE,12);p=q}
-      // oczodół: czerń, obrzeże i żar w głębi
-      t.sph(0x140806,[1.75,1.55,1.2],[e*4.5,9.75,.75],[0,e*.55,0],M.cloth,22);t.tor(c2,1.62,.34,[e*4.6,9.7,1.15],[-.18,e*.55,0],BONE);t.sph(0xff7a14,[.62,.62,.4],[e*4.75,9.6,1.72],[0,e*.55,0],[.35,0,3.0,0],16);
-      t.sph(0x140806,[.50,.42,.85],[e*1.15,7.35,10.3],[.6,e*.2,0],M.cloth,14);
-      // rogi
-      p=null;for(let i=0;i<=16;i++){const u=i/16,q=[e*(5.2+6.2*Math.sin(u*1.75)),11.6+2.6*u+4.6*u*u,-6.5-5*u+9*u*u];if(p)limb(t,i%2?0x6e5c46:0x86725a,p,q,1.05*(1-u)+.12,1.05*(1-u)+.06,BONE,13);p=q}
-      for(let i=0;i<7;i++){const a=.2+RG()*1.1,z=-9+RG()*8,r1=Math.sqrt(Math.max(.05,1-((z+5)/7.6)**2));t.sph(0xdce8f4,[1.1+RG()*.8,.30,1.0+RG()*.7],[e*Math.sin(a*.6)*8.3*r1,6.2+Math.cos(a*.6)*8.2*r1,z],[0,0,-e*a*.5],[.85,0,0,0],12)}}
-    for(let i=0;i<9;i++)ici(t,(i-4)*.75,5.05,11.4-Math.abs(i-4)*.5,.5+RG()*.7);
+  const gz=-123;{const t=new B(),Y=0;leviathan(t,{ici,amber,sail:(x,y,z,ry,w,hh,c,q)=>sail(x,y-.3,gz+2+z,ry,w,hh,c,q),lamp:(x,y,z)=>{light(x,y-.3,gz+2+z,.9,0xffa040)}});
     place(b,t,0,Y-.3,gz+2,0,1);
     // gardziel: ciemność z bursztynowym blaskiem
     b.sph(0x120606,[7.4,7.2,2],[0,4.2,gz-3.4],[0,0,0],M.cloth,22);for(let i=0;i<7;i++){const e=(i-3)*1.7;amber(b,e,-.2,gz-1.5-Math.abs(e)*.1,1.1+RG()*1.2,6,i+20)}for(const e of[-1,1])for(let i=0;i<4;i++){const X=e*(5.6+RG()*4+i*.5),Z=gz+4+i*4.6;amber(b,X,h(X,Z)-.1,Z,1+RG()*1.3,7,i*3+e+40);light(X,1.5,Z,.8,0xff9a30)}
