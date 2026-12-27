@@ -13,7 +13,7 @@ import {RUNES,TYPES,TIERS,canType,itemName,mtl,rk,topRk} from './data.js';
 const V=THREE.Vector3,$=s=>document.querySelector(s);
 export const BLESS=[
  {k:'dmg',n:'Gniew kuźni',d:'+18% obrażeń do końca wyprawy'},{k:'hp',n:'Żywica',d:'+35 życia do końca wyprawy'},{k:'sta',n:'Głęboki oddech',d:'+35 kondycji do końca wyprawy'},{k:'loot',n:'Szczodry strumień',d:'+35% iskier do końca wyprawy'},
- {k:'leech',n:'Czerwony korzeń',d:'5% zadanych obrażeń wraca jako życie'},{k:'def',n:'Kamienna skóra',d:'+30 pancerza do końca wyprawy'},{k:'spd',n:'Wiatr w piętach',d:'+10% szybkości ruchu i ciosów'},{k:'flask',n:'Pełny bukłak',d:'+2 łyki nalewki i większy bukłak do końca wyprawy'},{k:'crit',n:'Oko jastrzębia',d:'+12% szansy na cios krytyczny'}];
+ {k:'leech',n:'Czerwony korzeń',d:'3% zadanych obrażeń wraca jako życie, najwyżej 2% życia na sekundę'},{k:'def',n:'Kamienna skóra',d:'+30 pancerza do końca wyprawy'},{k:'spd',n:'Wiatr w piętach',d:'+10% szybkości ruchu i ciosów'},{k:'flask',n:'Pełny bukłak',d:'+2 łyki nalewki i większy bukłak do końca wyprawy'},{k:'crit',n:'Oko jastrzębia',d:'+12% szansy na cios krytyczny'}];
 export function install(G){G.blessN=k=>BLESS.find(b=>b.k===k)?.n||'';
   // premie: błogosławieństwa wyprawy i zwierzę
   G.stats=()=>{const s=stats(),b=G.bless||{},p=G.pet?G.pet.state!=='down'?G.pet.k:null:G.petOut?.k;if(b.dmg)s.dmg*=1.18;if(b.hp)s.hp+=35;if(b.sta)s.sta+=35;if(b.def)s.def+=30;if(b.spd){s.spd*=1.10;s.aspd*=1.10}if(b.leech)s.aff.leech=(s.aff.leech||0)+1;if(s.wt.rng&&s.w?.rn?.includes('rn_fire'))s.aff.burn=1;let c=b.crit?.12:0;if(p==='horse')s.sta+=20;if(p==='boar')s.def+=15;if(p==='bear')s.hp+=30;if(p==='drake')s.aff.burn=1;if(p==='wolf')c+=.08;if(c)s.wt={...s.wt,crit:(s.wt.crit||.06)+c};return s};

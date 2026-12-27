@@ -32,7 +32,7 @@ export const MATS={
 /* runy bojowe: do dwóch w jednej broni (od stali w górę), wkuwane na kowadle, dają się wyjąć */
 export const RUNES={
  rn_fire:{n:'Runa Żaru',c:0xff6a1a,d:'Mocny cios puszcza po ziemi falę ognia.',dr:'Każdy pocisk podpala.'},rn_storm:{n:'Runa Burzy',c:0x7ab4ff,d:'Co czwarte trafienie ściąga piorun, który przeskakuje na trzech wrogów.'},
- rn_frost:{n:'Runa Mrozu',c:0x9ae4ff,d:'Trafienia spowalniają, a trzecie z rzędu zamraża. Bossów tylko spowalnia.'},rn_blood:{n:'Runa Krwi',c:0xff2a2a,d:'Zabicie oddaje 5% życia, a dobicie 10%.'},
+ rn_frost:{n:'Runa Mrozu',c:0x9ae4ff,d:'Trafienia spowalniają, a trzecie z rzędu zamraża. Bossów tylko spowalnia.'},rn_blood:{n:'Runa Krwi',c:0xff2a2a,d:'Zabicie oddaje 2% życia, a dobicie 5%.'},
  rn_ghost:{n:'Runa Cienia',c:0xb48aff,d:'Cios zadany tuż po uniku bije o połowę mocniej.'},rn_quake:{n:'Runa Wstrząsu',c:0xd8a860,d:'Mocny cios rozchodzi się po ziemi i przewraca wrogów dookoła.'}};
 for(const k in RUNES)MATS[k]={n:RUNES[k].n,d:RUNES[k].d,rune:1};
 export const slots=i=>TYPES[i.type].dmg?rk(i.tier)>=2?2:1:0;
@@ -168,7 +168,7 @@ export const LESSONS={
  fin:{g:'mv',n:'Czwarty cios',d:'Kombo wydłuża się o mocne pchnięcie na koniec.',s:50}};
 export const QUAL=[{n:'Partacka',m:.82,c:'#8a8074'},{n:'Zwykła',m:1,c:'#cfc5ae'},{n:'Dobra',m:1.12,c:'#8fae74'},{n:'Świetna',m:1.25,c:'#6fa3c9'},{n:'Mistrzowska',m:1.42,c:'#d9a441'}];
 export const AFFIX={
- leech:{n:'Pijawka',d:'5% zadanych obrażeń wraca jako życie',w:1},burn:{n:'Żar',d:'Trafienia podpalają',w:1},swift:{n:'Lekkość',d:'+8% szybkości ataku',w:1},crush:{n:'Ciężar',d:'+40% łamania postawy',w:1},
+ leech:{n:'Pijawka',d:'3% zadanych obrażeń wraca jako życie, najwyżej 2% życia na sekundę',w:1},burn:{n:'Żar',d:'Trafienia podpalają',w:1},swift:{n:'Lekkość',d:'+8% szybkości ataku',w:1},crush:{n:'Ciężar',d:'+40% łamania postawy',w:1},
  vigor:{n:'Hart',d:'+12 życia'},wind:{n:'Oddech',d:'+12 kondycji'},thorn:{n:'Kolce',d:'Wróg, który cię trafi, dostaje obrażenia'}};
 export const CHARS={
  me:{get n(){return S.look?.name||'Bezimienny'},get t(){return PATHS[S.path]?.n||'Kowal'},d:'Twoja postać. Wygląd zmienisz tu, kiedy chcesz.',p:'Iskra: rzemiosło daje +6% jakości',hp:100,sta:100,dmg:1,spd:1,cost:0,get look(){return S.look}},
