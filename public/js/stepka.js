@@ -76,7 +76,7 @@ export const skyMat=(o={})=>new THREE.ShaderMaterial({side:1,depthWrite:false,fo
 /* ---------- lód ---------- */
 // SN = kod liczący pokrycie śniegiem sn i zmrożenie fr z położenia w (świat); SKY: odbicie nieba liczone wprost, MIR: lustro z tekstury
 export function iceMat(o={}){const u={tZ:TX.tZ,t:MQT,sd:{value:SUNP},uSh:{value:o.shadow||new THREE.Vector4(0,-6,0,0)},uHl:{value:o.holes||[new V3(0,0,-1),new V3(0,0,-1),new V3(0,0,-1),new V3(0,0,-1),new V3(0,0,-1),new V3(0,0,-1)]},uGl:{value:new THREE.Color(o.glow||0x0a5a6a)}};
-  const m=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.1,metalness:0,envMapIntensity:o.env??.5});m.userData.ice=u;if(o.sky)m.defines.ISKY=1;if(o.lamps){m.defines.ILMP=o.lamps.length;u.uLm={value:o.lamps};u.uLc={value:o.lcol};u.uHk=o.hk||{value:0}}if(o.fish)m.defines.IFISH=o.fish;
+  const m=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.1,metalness:0,envMapIntensity:o.env??.5});m.userData.ice=u;if(o.sky)m.defines.ISKY=1;if(o.lamps){m.defines.ILMP=o.lamps.length;u.uLm={value:o.lamps};u.uLc={value:o.lcol};u.uHk=o.hk||{value:0}}if(o.fish){m.defines.IFISH=o.fish;m.defines.IFOX=(o.fox||0).toFixed(1)}
   m.onBeforeCompile=s=>{Object.assign(s.uniforms,u);s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 iw;').replace('#include <project_vertex>','#include <project_vertex>\niw=(modelMatrix*vec4(transformed,1.)).xyz;');
     s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
 varying vec3 iw;uniform vec3 sd,uGl,uHl[6];uniform vec4 uSh;
@@ -89,7 +89,25 @@ float h21(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5);}
 // pęknięcia: krawędzie nierównych pól, miejscami urwane
 float vor(vec2 p){vec2 g=floor(p),f=fract(p);float a=9.,b=9.;for(int j=-1;j<=1;j++)for(int i=-1;i<=1;i++){vec2 o=vec2(float(i),float(j)),h=vec2(h21(g+o),h21(g+o+31.7)),r=o+h-f;float d=dot(r,r);if(d<a){b=a;a=d;}else if(d<b)b=d;}return sqrt(b)-sqrt(a);}
 float crk(vec2 p,float w){vec2 q=p+.34*vec2(a3(vec3(p*1.9,1.)),a3(vec3(p*1.9,9.)))+.10*vec2(a3(vec3(p*7.,3.)),a3(vec3(p*7.,5.)));float a=vor(q*.30),b=vor(q*.85+9.),m=a3(vec3(p*.24,6.)),n=a3(vec3(p*.5+7.,2.));return max(smoothstep(w*1.7,0.,a)*smoothstep(.34,.50,m),.55*smoothstep(w*1.6,0.,b)*smoothstep(.55,.66,n));}
-float fsh(vec2 p,float ph){p.y+=.10*sin(p.x*5.-t*7.+ph)*smoothstep(.25,-.9,p.x);float b=length(p*vec2(1.,2.9+1.4*max(-p.x,0.)))-.36;vec2 q=p+vec2(.46,0.);float tl=max(abs(q.y)*1.1+q.x*.9-.02,-q.x-.20);return min(b,tl);}`)
+// ryba widziana z góry: nos w +x, długość około 1; rgb i krycie. k losuje gatunek: golec, okoń, makrela, troć
+vec4 fsh(vec2 p,float ph,float k,float bl){float sw=smoothstep(.40,-.60,p.x);p.y+=(.085*sw*sw+.012)*sin(p.x*5.2+t*6.5+ph);
+ float x=p.x,y=p.y,ay=abs(y),u=(x+.36)/.86,U=clamp(u,.001,.999),w=.245*pow(U,.62)*pow(1.-U,.46)+.020*smoothstep(.35,0.,U)*step(0.,u),e=ay/max(w,.004);
+ float body=smoothstep(bl,-bl,ay-w)*smoothstep(-.01,.02,u)*smoothstep(1.005,.985,u);
+ // ogon rozwidlony, z promieniami
+ float tx=(-.31-x)/.30,th=mix(.016,.175,pow(clamp(tx,0.,1.),1.25)),tail=smoothstep(bl,-bl,ay-th)*step(0.,tx)*smoothstep(bl,-bl,tx*.30-.155-ay*.80),ray=.72+.28*sin(y/max(th,.01)*17.);
+ // płetwy piersiowe i brzuszne wiosłują
+ float fl=.55+.22*sin(t*2.3+ph);vec2 f=vec2(x-.17,ay-.085);f=vec2(f.x*cos(fl)-f.y*sin(fl),f.x*sin(fl)+f.y*cos(fl));f=vec2(-f.x,f.y);vec2 q=vec2(x-.15,ay-.09);float ca=cos(2.45+fl*.35),sa=sin(2.45+fl*.35);q=vec2(q.x*ca+q.y*sa,-q.x*sa+q.y*ca);float pf=smoothstep(bl*7.,-bl*7.,length(vec2((q.x-.085)/.105,q.y/(.022+.24*max(q.x,0.))))-1.);
+ vec2 v=vec2(x+.12,ay-.075);v=vec2(v.x*-.80+v.y*.60,-v.x*.60-v.y*.80);float vf=smoothstep(bl*9.,-bl*9.,length(vec2((v.x-.045)/.060,v.y/(.012+.26*max(v.x,0.))))-1.);
+ vec3 bk,sd2,fn;if(k<.30){bk=vec3(.05,.13,.15);sd2=vec3(1.,.30,.07);fn=vec3(1.,.34,.10);}else if(k<.55){bk=vec3(.08,.17,.07);sd2=vec3(.72,.68,.22);fn=vec3(.95,.22,.07);}else if(k<.80){bk=vec3(.02,.14,.24);sd2=vec3(.52,.86,.90);fn=vec3(.22,.50,.58);}else{bk=vec3(.16,.08,.17);sd2=vec3(.95,.62,.66);fn=vec3(.62,.30,.44);}
+ vec3 c=mix(bk,sd2,smoothstep(.18,.92,e));
+ // wzór na grzbiecie i drobna łuska
+ float sp=0.;if(k<.30||k>=.80){vec2 g=vec2(x*17.,y*21.),fg=fract(g)-.5;sp=smoothstep(.34,.20,length(fg-.22*(vec2(h21(floor(g)),h21(floor(g)+5.))-.5)))*step(.42,h21(floor(g)+ph));c=mix(c,k<.5?vec3(1.,.78,.50):vec3(.10,.04,.09),sp*.75*smoothstep(1.,.75,e)*smoothstep(.93,.80,u));}
+ else{sp=smoothstep(.05,.45,sin(x*(k<.55?34.:58.)+(k<.55?0.:sin(ay*46.)*1.4)+ph));c=mix(c,bk*.45,sp*.80*smoothstep(.95,.55,e)*smoothstep(.82,.70,u));}
+ float sc=sin(x*95.+cos(y*120.)*1.2)*sin(y*120.);c*=.90+.16*sc*(1.-smoothstep(.76,.80,u));
+ c+=vec3(.55,.85,.85)*pow(max(0.,1.-abs(e-.62)*3.2),2.)*(.07+.26*pow(.5+.5*sin(t*1.7+ph+x*5.),6.));c*=1.-.42*smoothstep(.10,.02,e)*smoothstep(-.02,.10,u)*smoothstep(.80,.60,u);
+ c*=1.-.55*smoothstep(.016,.004,abs(u-.775+.055*e*e))*step(.25,e);
+ vec2 ey=vec2(x-.365,ay-.058);float er=length(ey);c=mix(c,vec3(1.,.72,.25),smoothstep(.028,.022,er));c=mix(c,vec3(.01),smoothstep(.019,.014,er));
+ vec3 fc=fn*(.55+.45*ray);float A=max(body,max(tail*.88,max(pf,vf)*.80));vec3 o=mix(fc*(1.-.25*smoothstep(.2,1.,tx)),c,body);return vec4(o,A);}`)
     .replace('#include <color_fragment>',`#include <color_fragment>
 {vec3 V=normalize(cameraPosition-iw);vec2 pr=V.xz/max(V.y,.16)*.72;vec2 P=iw.xz;float sn=0.,fr=0.;vec3 w=iw;${o.SN||''}
  isn=clamp(sn,0.,1.);float dk=a3(vec3(P*.16,3.));
@@ -104,8 +122,10 @@ float fsh(vec2 p,float ph){p.y+=.10*sin(p.x*5.-t*7.+ph)*smoothstep(.25,-.9,p.x);
  c+=vec3(.20,.42,.46)*bb*.32;
  #ifdef IFISH
  // ryby pod lodem i wielki cień, który co jakiś czas przepływa
- {vec2 Q=P-pr*.95;float fd=1e3,sl=0.;for(int i=0;i<IFISH;i++){float f=float(i),a=t*(.10+.035*h21(vec2(f,2.)))*(mod(f,2.)<.5?1.:-1.)+f*2.4,R=1.6+3.0*h21(vec2(f,5.));vec2 ce=vec2(sin(a)*R,cos(a*1.0)*R*1.9-3.)+vec2(1.2*sin(a*2.3+f),.9*cos(a*1.7));float a2=a+.02;vec2 c2=vec2(sin(a2)*R,cos(a2)*R*1.9-3.)+vec2(1.2*sin(a2*2.3+f),.9*cos(a2*1.7));vec2 dr=normalize(c2-ce)*(mod(f,2.)<.5?1.:-1.),q=Q-ce;q=vec2(dot(q,dr),dot(q,vec2(-dr.y,dr.x)))/(1.0+.75*h21(vec2(f,9.)));float e=fsh(q,f*3.);fd=min(fd,e);sl=max(sl,smoothstep(.02,-.05,e)*smoothstep(.10,.0,abs(q.y-.04))*(.5+.5*sin(t*3.+f*2.+q.x*6.)));}
-  c*=1.-.86*smoothstep(.05,-.05,fd);c+=vec3(.35,.75,.70)*sl*.5;dkf=smoothstep(.05,-.05,fd);}
+ {vec3 ov=vec3(.16,.42,.47)*ck*.36+vec3(.20,.42,.46)*bb*.32;float KA=0.;vec3 KC=vec3(0.);for(int i=0;i<IFISH;i++){float f=float(i),dq=h21(vec2(f,4.)),sg=mod(f,2.)<.5?1.:-1.,a=t*(.10+.035*h21(vec2(f,2.)))*sg+f*2.4,R=1.6+3.0*h21(vec2(f,5.));vec2 Q=P-pr*(.65+.60*dq);vec2 ce=vec2(sin(a)*R,cos(a*1.0)*R*1.9-3.)+vec2(1.2*sin(a*2.3+f),.9*cos(a*1.7))+vec2(IFOX*sg,0.);
+  float zs=1.05+.70*h21(vec2(f,9.));vec2 q=Q-ce;if(dot(q,q)>zs*zs*.62)continue;float a2=a+.02;vec2 c2=vec2(sin(a2)*R,cos(a2)*R*1.9-3.)+vec2(1.2*sin(a2*2.3+f),.9*cos(a2*1.7))+vec2(IFOX*sg,0.),dr=normalize(c2-ce)*sg;q+=.016*vec2(sin(P.y*7.+t*1.6),sin(P.x*8.-t*1.3));q=vec2(dot(q,dr),dot(q,vec2(-dr.y,dr.x)))/zs;
+  vec4 F=fsh(q,f*3.,fract(f*.37+.12),.010+.014*dq);float hl=smoothstep(1.,.25,length(q*vec2(1.5,3.6)));c*=1.-.45*hl;ov*=1.-.3*hl;vec3 fcl=mix(F.rgb*F.rgb*.40+F.rgb*.05,vec3(.006,.085,.115),.12+.34*dq);KC=mix(KC,fcl,F.a);KA=max(KA,F.a);}
+ c=mix(c,KC+ov*.55,KA);dkf=KA*.35;}
  #endif
  {vec2 Q=P-pr*3.6-uSh.xy;float L=1.;Q=vec2(dot(Q,vec2(cos(uSh.z),sin(uSh.z))),dot(Q,vec2(-sin(uSh.z),cos(uSh.z))));Q.y+=.8*sin(Q.x*.35-t*.9)*smoothstep(3.,-7.,Q.x);float wd=1.75*smoothstep(-9.5,1.5,Q.x)*smoothstep(6.2,3.4,Q.x)+.12;float e=max(abs(Q.y)-wd,abs(Q.x+1.2)-8.3);float fn=max(abs(Q.x-1.1-abs(Q.y)*-.45)-.65,abs(Q.y)-3.6);float tl=max(abs(Q.x+9.2+abs(Q.y)*.5)-.5,abs(Q.y)-2.1);e=min(e,min(fn,tl));c*=1.-uSh.w*.93*smoothstep(.55,-.55,e);c+=uSh.w*vec3(.02,.20,.20)*smoothstep(.9,.0,abs(e))*.35;}
  // przeręble: ciemna woda
