@@ -80,7 +80,7 @@ export const ICEFN=`float h21(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))
 float vor(vec2 p){vec2 g=floor(p),f=fract(p);float a=9.,b=9.;for(int j=-1;j<=1;j++)for(int i=-1;i<=1;i++){vec2 o=vec2(float(i),float(j)),h=vec2(h21(g+o),h21(g+o+31.7)),r=o+h-f;float d=dot(r,r);if(d<a){b=a;a=d;}else if(d<b)b=d;}return sqrt(b)-sqrt(a);}
 float crk(vec2 p,float w){vec2 q=p+.34*vec2(a3(vec3(p*1.9,1.)),a3(vec3(p*1.9,9.)))+.10*vec2(a3(vec3(p*7.,3.)),a3(vec3(p*7.,5.)));float a=vor(q*.30),b=vor(q*.85+9.),m=a3(vec3(p*.24,6.)),n=a3(vec3(p*.5+7.,2.));return max(smoothstep(w*1.7,0.,a)*smoothstep(.34,.50,m),.55*smoothstep(w*1.6,0.,b)*smoothstep(.55,.66,n));}`;
 export function iceMat(o={}){const u={tZ:TX.tZ,t:MQT,sd:{value:SUNP},uSh:{value:o.shadow||new THREE.Vector4(0,-6,0,0)},uHl:{value:o.holes||[new V3(0,0,-1),new V3(0,0,-1),new V3(0,0,-1),new V3(0,0,-1),new V3(0,0,-1),new V3(0,0,-1)]},uGl:{value:new THREE.Color(o.glow||0x0a5a6a)}};
-  const m=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.1,metalness:0,envMapIntensity:o.env??.5});m.userData.ice=u;if(o.sky)m.defines.ISKY=1;if(o.lamps){m.defines.ILMP=o.lamps.length;u.uLm={value:o.lamps};u.uLc={value:o.lcol};u.uHk=o.hk||{value:0}}m.userData.SN=o.SN||'';
+  const m=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.1,metalness:0,envMapIntensity:o.env??.5});m.userData.ice=u;if(o.sky)m.defines.ISKY=1;if(o.lamps){m.defines.ILMP=o.lamps.length;u.uLm={value:o.lamps};u.uLc={value:o.lcol};u.uHk=o.hk||{value:0}}if(o.fish){m.defines.IFT=1;u.tF={value:null};u.uFR={value:new THREE.Vector4(1,1,1,1)}}
   m.onBeforeCompile=s=>{Object.assign(s.uniforms,u);s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 iw;').replace('#include <project_vertex>','#include <project_vertex>\niw=(modelMatrix*vec4(transformed,1.)).xyz;');
     s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
 varying vec3 iw;uniform vec3 sd,uGl,uHl[6];uniform vec4 uSh;
@@ -89,13 +89,29 @@ uniform vec4 uLm[ILMP];uniform vec3 uLc[ILMP];uniform float uHk;
 #endif
 ${AUR}
 float iro,isn,icr;vec3 ive,iwn;
-${ICEFN}`)
+${ICEFN}
+#ifdef IFT
+uniform sampler2D tF;uniform vec4 uFR;
+// w której tafli jesteśmy: każda trochę inaczej łamie obraz tego, co pod nią
+vec2 cel(vec2 p){vec2 q=(p+.34*vec2(a3(vec3(p*1.9,1.)),a3(vec3(p*1.9,9.)))+.10*vec2(a3(vec3(p*7.,3.)),a3(vec3(p*7.,5.))))*.30,g=floor(q),f=fract(q),b=vec2(0.);float a=9.;for(int j=-1;j<=1;j++)for(int i=-1;i<=1;i++){vec2 o=vec2(float(i),float(j)),h=vec2(h21(g+o),h21(g+o+31.7)),r=o+h-f;float d=dot(r,r);if(d<a){a=d;b=g+o;}}return vec2(h21(b+3.),h21(b+8.))-.5;}
+#endif`)
     .replace('#include <color_fragment>',`#include <color_fragment>
 {vec3 V=normalize(cameraPosition-iw);vec2 pr=V.xz/max(V.y,.16)*.72;vec2 P=iw.xz;float sn=0.,fr=0.;vec3 w=iw;${o.SN||''}
  isn=clamp(sn,0.,1.);float dk=a3(vec3(P*.16,3.));
  // głębia: im dalej w dół, tym ciemniej i bardziej turkusowo
  vec3 c=mix(vec3(.0025,.020,.032),vec3(.006,.085,.105),smoothstep(.25,.75,a3(vec3((P-pr*2.2)*.22,t*.02))*.7+dk*.3));
  float dkf=0.;
+ #ifdef IFT
+ // to, co pływa pod grubym lodem: obraz załamany na nierównościach i taflach, rozmyty, przygaszony
+ {float ds=length(cameraPosition-iw);vec2 k=uFR.zw/ds,uv=gl_FragCoord.xy/uFR.xy;if(textureLod(tF,uv,5.).a+textureLod(tF,uv+k*vec2(.22,0.),5.).a+textureLod(tF,uv-k*vec2(.22,0.),5.).a>.0008){vec2 lu=vec2(a3(vec3(P*1.15,2.)),a3(vec3(P*1.15,12.)))-.5,l2=vec2(a3(vec3(P*5.,3.)),a3(vec3(P*5.,14.)))-.5;
+  uv+=(cel(P)*.24*smoothstep(.30,.50,a3(vec3(P*.24,6.)))+lu*.26+l2*.040)*k;float hz=smoothstep(.35,.75,a3(vec3(P*.8,17.)));vec2 rd=k*(.010+.026*hz);float lod=log2(max(1.,rd.y*uFR.y*.5));
+  vec4 F=textureLod(tF,uv,lod)*.24;for(int i=0;i<6;i++){float a=float(i)*1.047+.4;F+=textureLod(tF,uv+vec2(cos(a),sin(a))*rd,lod)*.1267;}
+  c*=1.-.90*F.a;c+=F.rgb*vec3(.66,.84,.86)*(1.12-.32*hz);dkf=F.a;}}
+ // mleczne warstwy zamarznięte jedna nad drugą
+ {float m1=a3(vec3((P-pr*.30)*.85,4.))*.62+a3(vec3((P-pr*.30)*3.1,6.))*.38,m2=a3(vec3((P-pr*.10)*1.7,8.))*.55+a3(vec3((P-pr*.10)*6.3,2.))*.45;c=mix(c,vec3(.075,.215,.255),smoothstep(.46,.82,m1)*.30*(1.-.35*dkf));c=mix(c,vec3(.17,.33,.37),smoothstep(.54,.84,m2)*.26*(1.-.30*dkf));
+  // drobne spękania w głębi
+  float fd=smoothstep(20.,9.,length(cameraPosition-iw));if(fd>0.)c+=vec3(.16,.36,.40)*fd*(crk((P-pr*.22)*2.6+4.,.012)*.17+crk((P-pr*.06)*4.3+11.,.014)*.11);dkf*=.3;}
+ #endif
  // pęknięcia jako pionowe tafle w głąb
  float ck=0.;for(int i=0;i<4;i++){float d=float(i)*.11;ck=max(ck,crk(P-pr*d,.013+.004*float(i))*(1.-float(i)*.24));}
  c+=vec3(.16,.42,.47)*ck*.36;float c0=crk(P,.010);icr=c0;

@@ -1,4 +1,4 @@
-// Ryby pod lodem: prawdziwe bryły pływające w wodzie. Lód jest nieprzezroczysty, więc ryba leży głęboko, a głębię w buforze dostaje z tafli nad sobą
+// Ryby pod lodem: prawdziwe bryły pływające w wodzie. Rysują się osobno do małego obrazu, a materiał lodu pokazuje go przez całą swoją grubość
 import {THREE,rng,rnd,TAU,clamp,lerp,smooth,damp,TX,MQT} from './util.js';
 import {AUR,ICEFN} from './stepka.js';
 /* obrys: [u od nosa, pół szerokości, grzbiet, brzuch]; u=1 to nasada ogona */
@@ -30,7 +30,7 @@ function fishGeo(s){const P=[],F=[],I=[],G=[],small=s.L<.5,NU=small?16:46,NV=sma
   // zszycie normalnych na grzbiecie
   {const n=g.attributes.normal,m=NU+1;for(let i=0;i<m;i++){const a=i,b=NV*m+i,x=n.getX(a)+n.getX(b),y=n.getY(a)+n.getY(b),z=n.getZ(a)+n.getZ(b),l=Math.hypot(x,y,z)||1;n.setXYZ(a,x/l,y/l,z/l);n.setXYZ(b,x/l,y/l,z/l)}}
   return g}
-const VS=`attribute vec4 aF,iA,iB,iC;varying vec3 vO,vN,vW,vH;varying vec4 vF;varying float vS;
+const VS=`attribute vec4 aF,iA,iB,iC;varying vec3 vO,vN,vW;varying vec4 vF;varying float vS;
 void main(){vO=position;vF=aF;vS=iC.y;vec3 p=position,n=normal;float ph=iB.y,am=iB.w;
  // płetwy piersiowe i brzuszne wiosłują
  if(aF.w!=0.){float f=sin(ph*.45+iC.y*9.)*.45*aF.y*abs(aF.w);p.z+=sign(aF.w)*f*.05;p.y+=f*.05;}
@@ -41,13 +41,12 @@ void main(){vO=position;vF=aF;vS=iC.y;vec3 p=position,n=normal;float ph=iB.y,am=
  float r=iC.x,cr=cos(r),sr=sin(r);p.yz=vec2(p.y*cr-p.z*sr,p.y*sr+p.z*cr);n.yz=vec2(n.y*cr-n.z*sr,n.y*sr+n.z*cr);
  float q=iC.z,cq=cos(q),sq=sin(q);p.xy=vec2(p.x*cq-p.y*sq,p.x*sq+p.y*cq);n.xy=vec2(n.x*cq-n.y*sq,n.x*sq+n.y*cq);
  float y=iA.w,cy=cos(y),sy=sin(y);p.xz=vec2(p.x*cy+p.z*sy,-p.x*sy+p.z*cy);n.xz=vec2(n.x*cy+n.z*sy,-n.x*sy+n.z*cy);
- vec3 w=p*iB.x+iA.xyz;w.y=min(w.y,-.02);vN=n;vW=w;vec3 C=cameraPosition;
- vec4 c=projectionMatrix*viewMatrix*vec4(w,1.);float hy=.004+.030*clamp(1.+w.y/2.2,0.,1.);float t=clamp((C.y-hy)/max(C.y-w.y,.01),0.,1.);vec3 H=mix(C,w,t);vH=H;vec4 d=projectionMatrix*viewMatrix*vec4(H,1.);c.z=d.z/d.w*c.w;gl_Position=c;}`;
-const FS=SN=>`varying vec3 vO,vN,vW,vH;varying vec4 vF;varying float vS;uniform float uK,uE;uniform vec3 uWt;
+ vec3 w=p*iB.x+iA.xyz;w.y=min(w.y,-.02);vN=n;vW=w;
+ gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}`;
+const FS=`varying vec3 vO,vN,vW;varying vec4 vF;varying float vS;uniform float uK,uE;uniform vec3 uWt;
 ${AUR}
 ${ICEFN}
-void main(){vec3 iw=vec3(vH.x,0.,vH.z);vec2 P=iw.xz;float sn=0.,fr=0.;vec3 w0=iw;${SN||''}
- sn=smoothstep(.18,.82,clamp(sn,0.,1.));if(sn>.97)discard;
+void main(){
  vec3 V=normalize(cameraPosition-vW),N=normalize(vN);if(dot(N,V)<0.)N=-N;float u=vF.y,h=vF.z;vec3 c;float gl=0.,al=1.;
  vec3 bk,sd1,be,fc;if(uK<.5){bk=vec3(.030,.100,.120);sd1=vec3(1.05,.20,.030);be=vec3(1.,.13,.012);fc=vec3(1.,.15,.02);}else if(uK<1.5){bk=vec3(.050,.072,.026);sd1=vec3(.62,.44,.10);be=vec3(.95,.85,.50);fc=vec3(1.,.10,.015);}else if(uK<2.5){bk=vec3(.050,.066,.030);sd1=vec3(.30,.29,.10);be=vec3(.85,.85,.55);fc=vec3(.80,.30,.05);}else{bk=vec3(.035,.13,.17);sd1=vec3(.85,1.,1.05);be=vec3(.95,1.,1.);fc=vec3(.35,.50,.52);}
  bk*=.8+.5*vS;
@@ -74,15 +73,13 @@ void main(){vec3 iw=vec3(vH.x,0.,vH.z);vec2 P=iw.xz;float sn=0.,fr=0.;vec3 w0=iw
  vec3 o=c*(vec3(.10,.24,.28)*(.55+.45*N.y)+vec3(1.,.98,.92)*wr*(.62+1.15*cs*max(N.y,0.)));
  vec3 ir=.62+.38*cos(6.283*(vec3(0.,.33,.62)+nv*1.4+vO.x*1.2));float sp=pow(max(dot(N,Hf),0.),26.);o+=gl*ir*vec3(.75,1.,1.)*(sp*1.5+.14*pow(1.-nv,3.));
  // głębia i lód nad rybą
- float dp=-vW.y,ds=length(vW-vH),fg=1.-exp(-ds*.30);o=mix(o*exp(-ds*vec3(.20,.09,.07)),uWt*(1.-.25*dp),fg);
- vec2 pr=V.xz/max(V.y,.16)*.72;float ck=0.;for(int i=0;i<3;i++){float d=float(i)*.11;ck=max(ck,crk(P-pr*d,.013+.004*float(i))*(1.-float(i)*.28));}
- o*=uE;o+=vec3(.16,.42,.47)*ck*.42;o=mix(o,vec3(.16,.27,.31),clamp(fr,0.,1.)*.30);
- float far=smoothstep(34.,22.,length(cameraPosition-vH)),A=al*(1.-sn)*far*(1.-.35*ck)*mix(1.,.30,smoothstep(1.2,2.6,ds));gl_FragColor=vec4(clamp(o,0.,20.),A);}`;
+ float dp=-vW.y,ds=dp/max(V.y,.25),fg=1.-exp(-ds*.30);o=mix(o*exp(-ds*vec3(.20,.09,.07)),uWt*(1.-.25*dp),fg);
+ o*=uE;float A=al*smoothstep(38.,26.,length(cameraPosition-vW));gl_FragColor=vec4(clamp(o,0.,20.)*A,A);}`;
 /* R: {c:[x,z], r:[rx,rz], follow: czy trzymają się gracza}; n: ile których */
-export function fishes(L,ice,o){const RG=rng(o.sd||31),U=ice.userData.ice,grp=new THREE.Group,all=[],[cx,cz]=o.c,[rx,rz]=o.r;L.scene.add(grp);
+export function fishes(L,ice,o){const RG=rng(o.sd||31),U=ice.material.userData.ice,grp=new THREE.Scene,all=[],[cx,cz]=o.c,[rx,rz]=o.r;
   for(const k in o.n){const s=SP[k],n=o.n[k],g=fishGeo(s),mk=a=>{const b=new THREE.InstancedBufferAttribute(new Float32Array(n*4),4);b.setUsage(THREE.DynamicDrawUsage);g.setAttribute(a,b);return b},A=mk('iA'),Bq=mk('iB'),C=mk('iC');g.instanceCount=n;
-    const m=new THREE.Mesh(g,new THREE.ShaderMaterial({vertexShader:VS,fragmentShader:FS(ice.userData.SN),uniforms:{tZ:U.tZ,t:U.t,uK:{value:KIND[k]},uE:{value:o.e||1},uWt:{value:new THREE.Color(...(o.wt||[.010,.105,.130]))}},side:2,transparent:true,depthWrite:true}));m.frustumCulled=false;m.renderOrder=1.2;m.castShadow=m.receiveShadow=false;grp.add(m);
-    const S={k,s,n,A,Bq,C,sm:k==='stynka',f:[]};for(let i=0;i<n;i++){const a=RG()*TAU,q=Math.sqrt(RG())*.8;S.f.push({x:cx+(o.off&&Math.abs(Math.cos(a)*rx*q)<o.off?(Math.cos(a)<0?-1:1)*(o.off+2):Math.cos(a)*rx*q),z:cz+Math.sin(a)*rz*q,y:-(S.sm?.34+RG()*.40:.36+RG()*.55),ya:RG()*TAU,v:.3,w:0,ph:RG()*9,sd:RG(),sz:s.L*(.82+RG()*.36),tx:0,tz:0,tt:0,bo:0,ro:0,pi:0,bk:RG()<.5?-1:1})}
+    const m=new THREE.Mesh(g,new THREE.ShaderMaterial({vertexShader:VS,fragmentShader:FS,uniforms:{tZ:U.tZ,t:U.t,uK:{value:KIND[k]},uE:{value:o.e||1},uWt:{value:new THREE.Color(...(o.wt||[.010,.105,.130]))}},side:2,transparent:true,premultipliedAlpha:true,depthWrite:true}));m.frustumCulled=false;m.renderOrder=1.2;m.castShadow=m.receiveShadow=false;grp.add(m);
+    const S={k,s,n,A,Bq,C,sm:k==='stynka',f:[]};for(let i=0;i<n;i++){const a=RG()*TAU,q=Math.sqrt(RG())*.8;S.f.push({x:cx+(o.off&&Math.abs(Math.cos(a)*rx*q)<o.off?(Math.cos(a)<0?-1:1)*(o.off+2):Math.cos(a)*rx*q),z:cz+Math.sin(a)*rz*q,y:-(S.sm?.50+RG()*.4:.52+RG()*.55),ya:RG()*TAU,v:.3,w:0,ph:RG()*9,sd:RG(),sz:s.L*(.82+RG()*.36),tx:0,tz:0,tt:0,bo:0,ro:0,pi:0,bk:RG()<.5?-1:1})}
     if(S.sm)S.hd={x:cx+(o.off?o.off+2:0),z:cz,a:RG()*TAU,tt:0,tx:cx,tz:cz};all.push(S)}
   const inR=(p,k=1)=>{const d=Math.hypot((p.tx-cx)/rx,(p.tz-cz)/rz);if(d>k){p.tx=cx+(p.tx-cx)/d*k;p.tz=cz+(p.tz-cz)/d*k}},goal=(p,P,near)=>{const a=rnd(TAU);if(o.follow&&P){const r=rnd(1.5,near);p.tx=P.x+Math.cos(a)*r;p.tz=P.z+Math.sin(a)*r-1}else{const q=Math.sqrt(Math.random());p.tx=cx+Math.cos(a)*rx*q;p.tz=cz+Math.sin(a)*rz*q}if(o.off&&Math.abs(p.tx-cx)<o.off)p.tx=cx+(p.tx<(P?P.x:cx)?-1:1)*rnd(o.off+.6,o.off+7);inR(p,.96)};
   let ox=0,oz=0;const up=(t,dt,P)=>{dt=Math.min(dt,.05);const sp=P&&dt>0?Math.hypot(P.x-ox,P.z-oz)/dt:0;if(P){ox=P.x;oz=P.z}
@@ -98,4 +95,8 @@ export function fishes(L,ice,o){const RG=rng(o.sd||31),U=ice.userData.ice,grp=ne
         // lekko na boku, żeby błysnąć burtą
         f.ro=damp(f.ro,f.bk*(S.sm?.80:.86)*(.75+.35*Math.sin(t*.23+f.sd*20))+f.w*.30,2.2,dt);
         S.A.setXYZW(i,f.x,yy,f.z,-f.ya);S.Bq.setXYZW(i,f.sz,f.ph,clamp(f.w*.42,-.8,.8),clamp(.35+f.v*.75,.35,1.5));S.C.setXYZW(i,f.ro,f.sd,.10*Math.cos(t*.31+f.sd*50),0)});S.A.needsUpdate=S.Bq.needsUpdate=S.C.needsUpdate=true}};
+  /* obraz ryb w połowie rozdzielczości, tuż przed narysowaniem lodu */
+  let rt=null;const cc=new THREE.Color,sz=new THREE.Vector2;ice.onBeforeRender=(R,sc,cam)=>{if(!cam.isPerspectiveCamera||cam.isArrayCamera)return;const T=R.getRenderTarget();if(T)sz.set(T.width,T.height);else R.getDrawingBufferSize(sz);const w=Math.max(8,sz.x>>1),h=Math.max(8,sz.y>>1);
+    if(!rt){rt=new THREE.WebGLRenderTarget(w,h,{type:THREE.HalfFloatType,generateMipmaps:true,minFilter:THREE.LinearMipmapLinearFilter,depthBuffer:true});U.tF.value=rt.texture}else if(rt.width!==w||rt.height!==h)rt.setSize(w,h);
+    const e=cam.projectionMatrix.elements;U.uFR.value.set(sz.x,sz.y,e[0]*.5,e[5]*.5);const f=R.getActiveCubeFace(),l=R.getActiveMipmapLevel(),ac=R.autoClear,sh=R.shadowMap.needsUpdate,ca=R.getClearAlpha();R.getClearColor(cc);R.shadowMap.needsUpdate=false;R.autoClear=true;R.setClearColor(0,0);R.setRenderTarget(rt);R.render(grp,cam);R.setClearColor(cc,ca);R.autoClear=ac;R.shadowMap.needsUpdate=sh;R.setRenderTarget(T,f,l)};
   up(0,.001,null);L.upd.push(up);L.fish=all;return grp}
