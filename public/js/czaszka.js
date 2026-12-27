@@ -37,7 +37,7 @@ export function leviathan(t,o){const R=rng(17),{ici,amber}=o;
   for(const e of[-1,1]){const p=skullPt(e*.92,.60,-.1);t.sph(CK_,[.95,.95,.95],[p[0]*.93,p[1],p[2]],[0,0,0],M.cloth,16);if(e>0){t.sph(0xff7a14,[.95,.95,.95],[p[0]*1.05,p[1]+.05,p[2]+.15],[0,0,0],[.35,0,3.2,0],18);t.sph(0xffd890,[.34,.66,.34],[p[0]*1.15,p[1]+.1,p[2]+.5],[0,0,0],[.35,0,3.4,0],12)}else for(let i=0;i<9;i++){const a=i*2.4,b=.35+R()*.5;shard(t,[p[0]*1.0+Math.cos(a)*.35,p[1]+Math.sin(a)*.5,p[2]+.1],[e*(.9+R()*.4),Math.sin(a)*b+.15,Math.cos(a)*b+.45],.20+R()*.16,1.3+R()*1.7,{sd:i+3,seg:6,c:[0xf0a020,0xf6bc3c,0xe0700a][i%3],m:[.07,.04,1.1,0]})}o.lamp(p[0]*1.25,p[1],p[2]+1.6)}
   // górne kły wzdłuż krawędzi
   for(const e of[-1,1])for(let i=0;i<15;i++){const k=.055+i*.040,[z,W,yl]=pf(k),big=[2.0,3.1,1.5,2.5,1.2,1.7,2.3,1.1,1.5,1.0,1.4,.9,1.2,.8,1.0][i],bk=(i===4&&e>0)||(i===9&&e<0);fang(t,[e*(W*.90-.05),yl+.12,z],[e*.10,-1,.10],big,.155+.085*big,[-e*.05,0,-.20],bk)}
-  t.sph(0xeadab2,[1.35,.95,1.0],[0,6.35,13.0],[.15,0,0],BONE,20);for(const e of[-1,1])t.sph(0xe2d0a4,[.80,.72,.9],[e*.85,6.0,12.95],[0,0,0],BONE,16),t.sph(0x1c0e0a,[.30,.40,.22],[e*.52,6.72,13.80],[-.3,e*.35,e*-.5],M.cloth,14);
+  t.sph(0xeadab2,[1.35,.95,1.0],[0,6.35,13.0],[.15,0,0],BONE,20);for(const e of[-1,1])t.sph(0xe2d0a4,[.80,.72,.9],[e*.85,6.0,12.95],[0,0,0],BONE,16);
   for(const x of[-.55,.55])fang(t,[x,5.72,13.35],[x*.1,-1,.35],1.35,.22,[0,0,-.25]);
   /* żuchwa na lodzie: wysoka płyta z dwóch stron, przejście środkiem */
   const J=(e,v)=>{const x=3.35+5.3*Math.pow(v,.80),z=14.9-v*20.5,y=.25+.5*Math.pow(v,3);return[e*x,y,z]},jh=v=>lerp(1.05,1.75,smooth(0,.45,v))*Math.sqrt(clamp(v/.05)*.94+.06)+3.9*g2(v-.90,.085)+1.4*smooth(.72,.86,v);
