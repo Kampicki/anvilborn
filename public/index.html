@@ -2,15 +2,14 @@
 <html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Anvilborn</title>
 <meta name="description" content="Anvilborn is a browser 3D action RPG in Polish, in the spirit of Elden Ring and Skyrim. You create your own blacksmith, choose a craft in conversation (armourer, bowyer or enchanter), escape a dungeon in a playable tutorial, then smelt ore, forge weapons and armour in a timing minigame, develop a palisaded village with a stable, tame and ride animals, and explore open maps with bonfires, shrines and a world map on the way to three bosses, starting with Grumhog, a giant pig on two legs. Dark fantasy third-person melee combat with loot, permanent upgrades and unlockable characters.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=EB+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&display=swap">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="gui.css">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 </head><body class="title load">
 <div id="game"></div>
 <div id="hurt"></div><div id="bars"></div><div id="pops"></div><div id="lock"></div><div id="marks"></div>
 <div id="cross"><svg viewBox="-40 -40 80 80" width="80" height="80"><g class="dir"></g><g class="br"><path d="M-12,-5 A13,13 0 0 1 -5,-12 M5,-12 A13,13 0 0 1 12,-5 M12,5 A13,13 0 0 1 5,12 M-5,12 A13,13 0 0 1 -12,5"/></g><path class="x" d="M-14,-14 L-7,-7 M14,-14 L7,-7 M-14,14 L-7,7 M14,14 L7,7"/><g class="tp"><path d="M-9,13 L5,-6"/><path class="f" d="M-10,-9 C-3,-15 9,-13 15,2 C9,-6 4,-8 -1,-8 C-4,-9 -7,-9 -10,-9Z"/></g><g class="th"><path d="M-9,13 L6,-10"/><path class="f" d="M2,-11 L8,-7 C10,-1 15,1 18,0 C19,-7 16,-15 9,-18 C9,-14 6,-12 2,-11Z"/></g><circle class="use" r="8"/><circle class="dot" r="2.1"/></svg></div>
 <div id="meter"></div>
-<div id="hud"><div class="bar" id="hp"><u></u><i></i></div><div class="bar" id="sta"><i></i></div></div>
+<div id="hud"><div class="bar" id="hp"><u></u><i></i><b></b></div><div class="bar" id="sta"><i></i></div></div>
 <div id="quick"><div class="qs l" id="qsh"></div><div class="qs r" id="qwp"></div><div class="qs d" id="flask"><img data-ic="flask" alt=""><b id="fl">2</b><kbd>R</kbd></div></div>
 <div id="purse"><img data-ic="spark" alt=""><b id="spk">0</b></div>
 <div id="compass"></div><div id="petb" style="display:none"><span></span><div class="bar"><i></i></div><kbd>G</kbd></div><div id="tame" style="display:none"><b></b><div><i></i></div></div><div id="goal"></div><div id="loot"></div><div id="note"></div><div id="title"></div><div id="prompt"></div><div id="horn"><i></i></div>
