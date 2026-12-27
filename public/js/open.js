@@ -11,12 +11,13 @@ export const relief=R=>{RELIEF.c=(R()-.55)*.055;RELIEF.h=.65+R()*.75};
 export const cragN=(x,z,sx,sz)=>smooth(.585+RELIEF.c,.665+RELIEF.c,fbm(x*.034+sx*2+4,z*.034+sz,2));
 export const hillN=(x,z,sx,sz)=>(fbm(x*.0185+sz+9,z*.0185+sx,3)-.45)*34*RELIEF.h;
 // rozkład miejsc: każde dostaje kawałek równej ziemi i trzyma odstęp od pozostałych
-export function layout({RG,PATH,pathAt,L,map}){
+// o: większa kraina podaje własne granice, x i z, miejsce domu, początek i rozciągnięcie w bok
+export function layout({RG,PATH,pathAt,L,map,o:Z={}}){const XM=Z.x||64,ZM=Z.z||98,WK=Z.w||1;
   const S=L.sites=[],side=(u,off)=>{const i=Math.round(clamp(u)*150),p=PATH[i],a=PATH[Math.min(150,i+1)],o=PATH[Math.max(0,i-1)],dx=a.x-o.x,dz=a.z-o.z,l=Math.hypot(dx,dz)||1;return[p.x-dz/l*off,p.z+dx/l*off]};
   const fr=(x,z)=>Math.min(1e9,...S.map(s=>Math.hypot(s.x-x,s.z-z)-s.r-(s.pad?9:0))),fix=(t,x,z,r,o={})=>{const s={t,x,z,r,u:pathAt(x,z)[1],...o};S.push(s);return s};
-  const put=(t,u0,u1,o0,o1,r,gap,o={})=>{let b=null,bd=-1e9;for(let i=0;i<60;i++){const u=u0+RG()*(u1-u0),[x,z]=side(u,(o0+RG()*(o1-o0))*(o.s||(RG()<.5?-1:1)));if(Math.abs(x)>64||z<-93||z>(o.zM??98))continue;const pd=pathAt(x,z);if(pd[0]<o0*.86||pd[1]<u0-.08||pd[1]>u1+.08)continue;const d=fr(x,z)-r;if(d>bd){bd=d;b=[x,z]}if(d>gap&&i>4)break}return b?fix(t,...b,r,o):null};
-  const st=map?.17:.10;
-  if(map)fix('home',0,131,22);else fix('home',0,141,31);fix('gate',0,-118,13);for(const u of[.345,.675]){const[x,z]=side(u,0);fix('arch',x,z,8.5)}
+  const put=(t,u0,u1,o0,o1,r,gap,o={})=>{if(o1>20){o1*=WK;o0*=lerp(1,WK,.5)}let b=null,bd=-1e9;for(let i=0;i<60;i++){const u=u0+RG()*(u1-u0),[x,z]=side(u,(o0+RG()*(o1-o0))*(o.s||(RG()<.5?-1:1)));if(Math.abs(x)>XM||z<-93||z>(o.zM??ZM))continue;const pd=pathAt(x,z);if(pd[0]<o0*.86||pd[1]<u0-.08||pd[1]>u1+.08)continue;const d=fr(x,z)-r;if(d>bd){bd=d;b=[x,z]}if(d>gap&&i>4)break}return b?fix(t,...b,r,o):null};
+  const st=Z.st??(map?.17:.10);
+  if(map)fix('home',0,Z.hz||131,22);else fix('home',0,141,31);fix('gate',0,-118,13);for(const u of[.345,.675]){const[x,z]=side(u,0);fix('arch',x,z,8.5)}
   {const p=PATH[87];fix('fire',p.x+4.8,p.z,6.5,{i:2})}
   put('fire',st+.04,st+.07,6.5,8.5,6,3,{i:1});put('fire',.865,.885,7,9,6,3,{i:3});S.sort((a,b)=>(a.t==='fire'?a.i:9)-(b.t==='fire'?b.i:9));
   if(map)put('king',.46,.60,40,50,16,2,{});S.at(-1).pad=1;

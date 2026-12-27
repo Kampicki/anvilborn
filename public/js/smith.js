@@ -1,7 +1,7 @@
 // Wytwarzanie: każda rzecz ma własną kolejność prac, a każda praca to inna zręcznościówka
 import {THREE,B,M,MQT,stdMat,clamp,lerp,damp,rnd,rng,smooth,TAU} from './util.js';
 import {itemMesh} from './models.js';
-import {has,pay,MATS,mkName,S,TYPES,TIERS,up,isMetal} from './data.js';
+import {has,pay,give,MATS,mkName,S,TYPES,TIERS,up,isMetal} from './data.js';
 import {sfxPlay as sfx} from './audio.js';
 import {STANCE,applyPose} from './anim.js';
 const V=THREE.Vector3,$=s=>document.querySelector(s),NS='http://www.w3.org/2000/svg';
@@ -82,7 +82,7 @@ W.melt={...W.heat,n:'Stop kruszec',d:'Pompuj miech i idź za jasnym polem, bo og
 export const WORKS=W;
 export class Smith{
   constructor(G){this.G=G;this.on=false;this.el=$('#smith')}
-  start(job){const G=this.G,L=G.level,it=job.item;this.soft=!!TIERS[it.tier].soft;this.sew=this.soft&&it.tier!==9;this.lvl=[0,1,2,3,4,0,1,2,3,0,5,6,4][it.tier];this.job=job;this.wk=1+.10*up('anvil');this.on=true;document.body.classList.add('smithing');this.temp=this.soft?0:.12;this.hold=false;this.str=9;this.sta={wheel:L.wheelAt};this.mold=L.mold;
+  start(job){const G=this.G,L=G.level,it=job.item;this.soft=!!TIERS[it.tier].soft;this.sew=this.soft&&it.tier!==9;this.lvl=[0,1,2,3,4,0,1,2,3,0,5,6,4][it.tier];this.job=job;this.used=false;this.ex={};this.wk=1+.10*up('anvil');this.on=true;document.body.classList.add('smithing');this.temp=this.soft?0:.12;this.hold=false;this.str=9;this.sta={wheel:L.wheelAt};this.mold=L.mold;
     this.mk(it);this.rig=G.player.rig;G.player.hot=0;G.player.tool=null;G.player.state='still';G.player.lock=null;
     if(job.up){this.wt.fill(1);this.cur.fill(1);this.morph(1);this.mesh.geometry.attributes.normal.array.set(this.nrm)}
     this.seq=(job.seq||steps(it,job.up)).map(q=>{const[w,c]=q.split(':');return{w,c:+c||1}});this.form=this.seq.filter(q=>!/^(heat|melt|quench|p_.*)$/.test(q.w)).length;this.fd=0;this.i=-1;this.sc=[];this.next()}
@@ -94,7 +94,8 @@ export class Smith{
     for(let i=0;i<n;i++){const x=(P.getX(i)-c.x),y=P.getY(i)-c.y,z=P.getZ(i)-c.z;Bz.set([x*k,y*k+sz.y*k/2,z*k],i*3);A.set([sg(x/(sz.x/2))*I[0],sg(y/(sz.y/2||1))*I[1]+I[1],sg(z/(sz.z/2||1))*I[2]],i*3)}
     this.nrm=N.array.slice();this.mesh=src;this.hy=flat?0:sz.y*k*.42;L.scene.add(src);this.cur=new Float32Array(n);this.morph(1)}
   // kolejny etap pracy
-  next(){this.i++;if(this.i>=this.seq.length){this.ph='reveal';return this.finish()}const q=this.seq[this.i],D=W[q.w],E=this.el,G=this.G,L=G.level,P=G.player,m=this.mesh;this.w=this.ph=q.w;this.cnt=q.c;this.t=0;this.done=0;this.hold=false;this.pi0=this.i;this.combo=0;this.val=undefined;this.cur0=null;this.str=9;E.className='on '+q.w;E.innerHTML=`<div class="st"><div class="stp">${this.seq.map((s,i)=>s.w[1]==='_'?'':`<i class="${i<this.i?'ok':i===this.i?'on':''}">${STEPN[s.w]}</i>`).join('')}</div><h2>${D.n}</h2>${D.d?`<p>${D.d}</p>`:''}</div>`+D.html;
+  next(){this.next0();const E=this.el;if(!this.used&&this.on&&this.ph!=='reveal'&&this.job.back){const x=document.createElement('button');x.className='anul';x.innerHTML='Anuluj<small>materiały wrócą</small>';x.onclick=e=>{e.stopPropagation();this.cancel()};E.append(x)}}
+  next0(){this.i++;if(this.i>=this.seq.length){this.ph='reveal';return this.finish()}const q=this.seq[this.i],D=W[q.w],E=this.el,G=this.G,L=G.level,P=G.player,m=this.mesh;this.w=this.ph=q.w;this.cnt=q.c;this.t=0;this.done=0;this.hold=false;this.pi0=this.i;this.combo=0;this.val=undefined;this.cur0=null;this.str=9;E.className='on '+q.w;E.innerHTML=`<div class="st"><div class="stp">${this.seq.map((s,i)=>s.w[1]==='_'?'':`<i class="${i<this.i?'ok':i===this.i?'on':''}">${STEPN[s.w]}</i>`).join('')}</div><h2>${D.n}</h2>${D.d?`<p>${D.d}</p>`:''}</div>`+D.html;if(q.w[1]!=='_'&&this.i&&this.seq[this.i-1].w[1]!=='_')this.used=true;
     if(this.pot){this.pot.visible=false;if(this.strm)this.strm.visible=false}m.visible=true;m.rotation.set(0,0,0);m.scale.setScalar(1);const cold=/^(carve|cut|rune|sew|quilt|wind|grindw)$/.test(q.w)||this.soft;if(cold)this.temp=0;else if(!/^(heat|melt|grind|quench|p_.*)$/.test(q.w))this.temp=q.w==='rivet'||this.sc.some(a=>a[0]==='quench')?0:Math.max(this.temp,.9);let at=D.at;if(at==='work')at=this.soft||!S.rooms.hearth?'bench':'anvil';if(this.w==='bend'&&this.job.item.type==='bow'){at='bench';this.temp=0}
     this.rig.setWeapon(at==='fire'||D.tool===null?null:{type:D.tool==='dagger'?'dagger':'tool',tier:0});const a=at==='bench'?L.bench:L.anvil;this.at=at;
     if(at==='pick'){this.pickAt();P.vel.set(0,0,0);D.in(this);return}
@@ -109,8 +110,8 @@ export class Smith{
     e.onpointerover=v=>{const b=v.target.closest('button');if(b&&!b.disabled)this.pickShow(+b.dataset.i)};e.onclick=v=>{const b=v.target.closest('button');if(b&&!b.disabled)this.pickDo(+b.dataset.i)};this.pk=-1;this.pickShow(0)}
   // podgląd gotowej broni z wybraną opcją
   pickShow(i,silent){if(this.pk===i)return;this.pk=i;const it=this.job.item,o=this.L[i];it.mk[this.pkk]=o.id;const r=this.mesh.rotation.clone();this.mesh.removeFromParent();this.mesh.geometry.dispose();this.mk(it);this.wt.fill(1);this.cur.fill(1);this.morph(1);const N=this.mesh.geometry.attributes.normal;N.array.set(this.nrm);N.needsUpdate=true;this.mesh.position.set(this.px,1.66,this.pz-.4);this.mesh.rotation.copy(r);this.mesh.scale.setScalar(.92);this.el.querySelectorAll('.picks button').forEach((b,j)=>b.classList.toggle('on',j===i));if(!silent&&this.t>.1)sfx('ui')}
-  pickDo(i){const o=this.L[i];if(!o||o.c&&!has(o.c))return sfx('no');this.pickShow(i,1);if(o.c)pay(o.c);sfx(this.pkk==='quen'?'sizzle':this.soft?'plane':'clang');const m=this.mesh,k=Math.min(1,this.fd/Math.max(1,this.form));this.temp=this.pt2;this.wt.fill(k);this.cur.fill(k);this.morph(1);if(k<1)m.geometry.computeVertexNormals();this.G.fx.spark(m.position,new V(0,.4,0),16,2.4,0xffc070,.012,3,.7);this.next()}
-  key(c){const i=['Digit1','Digit2','Digit3'].indexOf(c);if(i>=0&&this.w?.[1]==='_')this.pickDo(i)}
+  pickDo(i){const o=this.L[i];if(!o||o.c&&!has(o.c))return sfx('no');this.pickShow(i,1);if(o.c){pay(o.c);for(const k in o.c)this.ex[k]=(this.ex[k]||0)+o.c[k]}sfx(this.pkk==='quen'?'sizzle':this.soft?'plane':'clang');const m=this.mesh,k=Math.min(1,this.fd/Math.max(1,this.form));this.temp=this.pt2;this.wt.fill(k);this.cur.fill(k);this.morph(1);if(k<1)m.geometry.computeVertexNormals();this.G.fx.spark(m.position,new V(0,.4,0),16,2.4,0xffc070,.012,3,.7);this.next()}
+  key(c){if(c==='Escape')return this.cancel();const i=['Digit1','Digit2','Digit3'].indexOf(c);if(i>=0&&this.w?.[1]==='_')this.pickDo(i)}
   pickUp(dt,p){const m=this.mesh;this.temp=damp(this.temp,this.pkk==='form'&&!this.soft?.34:0,3,dt);m.rotation.x=1.25+Math.sin(this.t*1.1)*.42;m.rotation.y=0;m.position.y=1.66+Math.sin(this.t*1.6)*.015}
   end(v){this.sc.push([this.w,clamp(v)]);if(!/^(heat|melt|quench)$/.test(this.w)){this.formP(1);this.fd++}this.mt=.3;this.next()}
   /* kształt: każdy etap formowania zbliża bryłę do gotowej rzeczy */
@@ -126,7 +127,10 @@ export class Smith{
   prog(v){const i=this.el.querySelector('.prog i');if(i)i.style.width=100*clamp(v)+'%'}
   pips(){this.el.querySelector('.pips2').innerHTML=Array.from({length:this.cnt},(_,i)=>`<i class="${i<this.pi?'on':''}"></i>`).join('')}
   judge(t,good){let j=this.el.querySelector('.jud');if(!j)return;j.textContent=t;j.classList.remove('a');void j.offsetWidth;j.className='jud a'+(good?'':' bad')}
-  down(){if(!this.on||this.ph==='reveal')return;this.hold=true;W[this.w].down?.(this)}
+  // pomyłka przy piecu: do pierwszego ruchu można odejść i odzyskać wszystko
+  cancel(){if(!this.on||this.used||this.ph==='reveal'||!this.job.back)return;const J=this.job;for(const k in this.ex)give(k,this.ex[k]);J.clr?.(this);this.close();J.back();sfx('ui');this.G.ui.note('Praca przerwana, materiały wróciły')}
+  touch(){if(this.used)return;this.used=true;this.el.querySelector('.anul')?.remove()}
+  down(){if(!this.on||this.ph==='reveal')return;if(this.w[1]!=='_')this.touch();this.hold=true;W[this.w].down?.(this)}
   upm(){if(!this.on)return;if(this.hold&&this.ph!=='reveal'){this.hold=false;W[this.w].rel?.(this)}this.hold=false}
   chip(n){const p=this.mesh.position,C=this.sew?[0xa89878,0x8a7a5c]:[0xc49a66,0xa87c4a,0xd8b684];for(let q=0;q<n;q++)this.G.fx.blood.add(p.x+rnd(-.3,.3),p.y+.05,p.z+rnd(-.05,.05),rnd(-1.1,1.1),rnd(.5,2),rnd(-.6,1),this.sew?rnd(.003,.007):rnd(.006,.016),1.6,C[Math.random()*C.length|0],6,.7)}
   bang(p,s,k=1){const G=this.G;if(this.soft||this.at==='bench'){sfx(this.sew?'sew':this.w==='charge'||this.w==='rivet'?'chop':'plane',s>=1?1.2:.8);this.chip(s>=1?14:7);G.shake(.02*k);return}const i=Math.min(NOTES.length-1,Math.max(0,this.combo-1));sfx('anvil',(k>1?523:NOTES[i])*(s>=1?1:.94),s>=1?1:.7);G.fx.spark(p,new V(0,.6,.15),Math.round((s>=1?46:20)*k),(s>=1?5.5:3.6)*Math.sqrt(k),s>=1?0xffa040:0xff7a20,.006,9,.55);G.fx.flash(p.clone().setY(p.y+.35),0xff9a40,(s>=1?3.2:1.6)*k,.14);G.shake((s>=1?.11:.05)*k)}

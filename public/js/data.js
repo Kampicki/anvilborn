@@ -180,7 +180,7 @@ export const UPS={
 export const upCost=(k,l)=>Math.round(UPS[k].c*Math.pow(UPS[k].g,l));
 const KEY='anvilborn-save-1';
 // numer wersji gry: tylko ten sam numer gra razem w drużynie
-export const PROTO=4;
+export const PROTO=5;
 // zestawy grafiki; każdą rzecz można też ustawić osobno (wtedy q = 'own')
 export const GFX={low:{res:85,aa:2,sh:1,ao:0,ray:0,bl:.8,gr:1,far:1,fog:1,tx:0},med:{res:100,aa:2,sh:2,ao:1,ray:1,bl:1,gr:2,far:2,fog:1,tx:1},high:{res:100,aa:4,sh:3,ao:1,ray:2,bl:1,gr:3,far:3,fog:1,tx:1}};
 const OPT=()=>({q:'med',...GFX.med,dyn:1,cap:0,br:1,fov:58,shk:1,blood:1,fps:0,wth:1,cross:1,arc:1,num:1,hpb:1,tips:1,mk:1,tele:1,hud:1,inv:0,vol:.7,mus:.5,sens:1});
