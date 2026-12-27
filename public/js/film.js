@@ -1,8 +1,8 @@
 // Przerywnik po Welmirze: korona, zgaszone palenisko i droga na północ. Każde ujęcie to jedna gładka ścieżka kamery, między miejscami malowane plansze
 import {THREE,B,M,stdMat,clamp,lerp,smooth,rnd,TAU,rng} from './util.js';
-import {up,give,save,MATS} from './data.js';
+import {up,give,save,MATS,fixDiff} from './data.js';
 import {sfxPlay as sfx} from './audio.js';
-import {W} from './world.js';
+import {W,beam} from './world.js';
 import {sample} from './anim.js';
 const V=THREE.Vector3,$=q=>document.querySelector(q),ICE=0x86c4ff,wait=t=>new Promise(r=>setTimeout(r,t));
 /* Zimna Korona w skali dłoni: złota obręcz obrośnięta lodem, dwa zęby ułamane jak u Welmira */
@@ -35,6 +35,11 @@ export function installFilm(G,{S,HUBS}){
   const img=n=>[`tex/lore${n}.webp`,`tex/lore${n}f.webp`].map(u=>{const i=new Image;i.src=u;return i});
   const plate=(I,k,s)=>{const d=document.createElement('div');d.className='sc on s'+k;d.style.transition='none';d.append(...I);F.fr.replaceChildren(d);F.e.classList.add('pl');say(s)};
   const unplate=()=>F.e.classList.remove('pl');
+  // końcowa karta z podsumowaniem wyprawy życia
+  const endCard=()=>{const d=document.createElement('div'),n=x=>Math.round(x||0).toLocaleString('pl-PL');d.className='fin';d.innerHTML=`<h1>Koniec</h1><p class="s">Ciemność skończyła się w kuźni, tak jak się zaczęła.</p><div class="n"><span><b>${n(S.runs)}</b>wypraw</span><span><b>${n(S.kills)}</b>pokonanych potworów</span><span><b>${n(S.deaths)}</b>śmierci</span></div><h2>Anvilborn</h2><p class="s">Dzięki za grę</p>`;F.e.appendChild(d);F.e.querySelector('button').textContent='Spacja: graj dalej';requestAnimationFrame(()=>requestAnimationFrame(()=>d.classList.add('on')))};
+  const kit=G.kit={open,close,say,shot,pause,plate,end:endCard,behind,get F(){return F}};G.finDrop=at=>import('./final.js').then(m=>m.drop(G,kit,at)).catch(e=>{console.error(e);G.use.push({x:0,z:0,r:60,t:'Wróć do grodu z łupem',lowp:1,act:()=>G.goHome(false)})});
+  // po Marzannie: słup światła przebija chmury i prowadzi w górę
+  G.skyUp=()=>{if(G.pup)return;const L=G.level,X=0,Z=-9,g=new THREE.Group();for(const[r,o]of[[1.5,.30],[.7,.5]]){const m=beam(r*.8,r,60,0xffe0a0,o);m.position.set(X,29.5,Z);g.add(m)}const l=new THREE.PointLight(0xffd890,60,22,1.5);l.position.set(X,3,Z);g.add(l);L.scene.add(g);sfx('bell');G.fx.flash(new V(X,4,Z),0xffe0a0,260,.8);L.upd.push((t,dt)=>{if(dt&&Math.random()<dt*40){const a=rnd(TAU),r=rnd(.2,1.6);G.fx.sparks.add(X+Math.sin(a)*r,.1,Z+Math.cos(a)*r,0,rnd(2,6),0,.03,2,0xffe8b0,-1,.2)}});setTimeout(()=>G.ui.note('Słup światła prowadzi do Nieba'),5200);G.use.push({x:X,z:Z,r:3.2,y:1.8,t:'Wejdź w słup światła: Niebo',act:async()=>{sfx('shim2');G.ui.wd??=S.diff;await G.goHome(false);S.map=4;fixDiff(4);G.startRun(0)}})};
   /* 1. Sala bez Grobu: korona w dłoni, pęka kopuła */
   G.crownDrop=at=>{const L=G.level,c=crown(),x=clamp(at.x,-13,13),z=clamp(at.z,-13,13);c.position.set(x,1.05,z);L.scene.add(c);let a=0;const f=(tm,dt)=>{a+=dt||0;if(c.held)return;c.position.y=1.05+.07*Math.sin(a*1.7);c.rotation.y=a*.7;c.l.intensity=5+1.5*Math.sin(a*3);if(Math.random()<(dt||0)*16)G.fx.sparks.add(x+rnd(-.3,.3),rnd(.3,1.4),z+rnd(-.3,.3),0,rnd(.2,.7),0,.018,1.1,ICE,-.3,.4)};L.upd.push(f);
     const u={x,z,r:2.2,y:1.5,t:'Podnieś Zimną Koronę',act:()=>{G.use.splice(G.use.indexOf(u),1);takeCrown(c,x,z)}};G.use.push(u)};

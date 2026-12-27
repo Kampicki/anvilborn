@@ -17,7 +17,7 @@ export const TIERS=[
 // metale po kolei, od najsłabszego; rk = miejsce metalu w tej kolejce
 export const METALS=[0,1,2,3,4,10,11],isMetal=t=>METALS.includes(t),rk=t=>METALS.indexOf(t),mtl=r=>METALS[Math.max(0,Math.min(METALS.length-1,r|0))];
 // najlepszy metal, jaki daje kraina
-export const topRk=m=>m===3?6:4;
+export const topRk=m=>m>2?6:4;
 // ile kruszcu idzie na sztabkę; bursztyn trzeba wlać w gotową lodostal
 const PERB={2:4,3:4,4:5,10:6,11:5};export const smeltC=t=>({['ore'+t]:PERB[t]||3,...(t===11?{ing10:1}:{}),coal:1});
 // następnego metalu Alaryk uczy dopiero, gdy wykujesz trzy rzeczy z poprzedniego
@@ -37,7 +37,7 @@ export const RUNES={
 for(const k in RUNES)MATS[k]={n:RUNES[k].n,d:RUNES[k].d,rune:1};
 export const slots=i=>TYPES[i.type].dmg?rk(i.tier)>=2?2:1:0;
 /* trofea na ścianie kuźni */
-export const TROPHY=[{k:'hog',n:'Głowa Grumhoga',need:'bossKills',b:'+15 życia'},{k:'king',n:'Głowa Asteriona',need:'bossM',b:'+6% obrażeń',s:1.35},{k:'kowal',n:'Hełm Morgrana',need:'boss2',b:'+20 pancerza',s:1.45},{k:'lich',n:'Czaszka Welmira',need:'boss3',b:'+15% obrażeń od dobić i +10 kondycji',s:.9},{k:'marz',n:'Maska Marzanny',need:'boss4',b:'+25 życia i +8% siły magii',s:1}];
+export const TROPHY=[{k:'hog',n:'Głowa Grumhoga',need:'bossKills',b:'+15 życia'},{k:'king',n:'Głowa Asteriona',need:'bossM',b:'+6% obrażeń',s:1.35},{k:'kowal',n:'Hełm Morgrana',need:'boss2',b:'+20 pancerza',s:1.45},{k:'lich',n:'Czaszka Welmira',need:'boss3',b:'+15% obrażeń od dobić i +10 kondycji',s:.9},{k:'marz',n:'Maska Marzanny',need:'boss4',b:'+25 życia i +8% siły magii',s:1},{k:'bog',n:'Maska Czarnoboga',need:'boss5',b:'+10% obrażeń i +30 życia',s:1}];
 export const SLOTS={weapon:'Broń',shield:'Tarcza',helm:'Hełm',chest:'Zbroja',hands:'Rękawice',boots:'Buty',cape:'Płaszcz'};
 // czas ciosu, zasięg, obuch (łamanie postawy), koszt kondycji
 export const TYPES={
@@ -97,7 +97,7 @@ export const OUT={
  przyst:{hub:1,n:'Przystań',d:'Tu cumuje bojer, żaglówka na płozach.',l:[{d:'Bojer czeka na początku każdej wyprawy na morze',c:{wood:24,rag:12},s:60},{d:'Bojer pływa o 25% szybciej',c:{wood:32,rag:18,ing4:2},s:180},{d:'Kuty dziób: bojer rani o połowę mocniej',c:{wood:40,ing10:4},s:420}]}};
 export const outN=k=>S.out?.[k]||0;
 // którego bossa trzeba pokonać, żeby odblokować broń
-export const BOSSES=['Grumhoga','Asteriona','Morgrana','Welmira','Marzannę'];export const bossN=n=>[S.bossKills,S.bossM,S.boss2,S.boss3,S.boss4][n-1]||0,bossOk=n=>!n||bossN(n)>0;
+export const BOSSES=['Grumhoga','Asteriona','Morgrana','Welmira','Marzannę','Czarnoboga'];export const bossN=n=>[S.bossKills,S.bossM,S.boss2,S.boss3,S.boss4,S.boss5][n-1]||0,bossOk=n=>!n||bossN(n)>0;
 /* fachy: co kowal umie od początku. Reszty uczy Alaryk, część dopiero po bossach */
 export const PATHS={
  war:{n:'Płatnerz',set:'ryc',s:'Miecze, topory i kute zbroje',d:'Stajesz blisko i przyjmujesz ciosy na blachę.',k:['sword','axe','plate'],w:'sword',p:'Zbroje chronią o 12% lepiej',m:{wood:6,rag:9,hide:2,ore0:2},l:['shield','saber','spear','great']},
@@ -184,7 +184,7 @@ export const UPS={
 export const upCost=(k,l)=>Math.round(UPS[k].c*Math.pow(UPS[k].g,l));
 const KEY='anvilborn-save-1';
 // numer wersji gry: tylko ten sam numer gra razem w drużynie
-export const PROTO=6;
+export const PROTO=7;
 // zestawy grafiki; każdą rzecz można też ustawić osobno (wtedy q = 'own')
 export const GFX={low:{res:85,aa:2,sh:1,ao:0,ray:0,bl:.8,gr:1,far:1,fog:1,tx:0},med:{res:100,aa:2,sh:2,ao:1,ray:1,bl:1,gr:2,far:2,fog:1,tx:1},high:{res:100,aa:4,sh:3,ao:1,ray:2,bl:1,gr:3,far:3,fog:1,tx:1}};
 const OPT=()=>({q:'med',...GFX.med,dyn:1,cap:0,br:1,fov:58,shk:1,blood:1,fps:0,wth:1,cross:1,arc:1,num:1,hpb:1,tips:1,mk:1,tele:1,hud:1,inv:0,vol:.7,mus:.5,sens:1});
@@ -193,8 +193,8 @@ const OPT=()=>({q:'med',...GFX.med,dyn:1,cap:0,br:1,fov:58,shk:1,blood:1,fps:0,w
 export const NORTH=1,seaOn=()=>!!NORTH||S.north>0;
 export const DIFF=[{n:'Łatwy',hp:.8,dmg:.7,loot:1},{n:'Średni',hp:1.05,dmg:1,loot:1.25},{n:'Trudny',hp:1.4,dmg:1.4,loot:1.5}];
 // każda kraina ma własną drabinkę: boss na łatwym otwiera średni, na średnim trudny, a na trudnym kolejne kręgi
-export const dfMax=m=>Math.min(2,(S.df??=[0,0,0,0])[m]||0),lootK=(d=S.diff,c=S.cycle)=>DIFF[d].loot+(d===2?.4*c:0),bonus=(d,c=0)=>Math.round((lootK(d,c)-1)*100);
-export const fixDiff=m=>{S.diff=Math.max(0,Math.min(S.diff|0,dfMax(m)));S.cycle=S.diff===2?Math.max(0,Math.min(S.cycle|0,S.maxCycle,6)):0};
+export const dfMax=m=>m===4?2:Math.min(2,(S.df??=[0,0,0,0,0])[m]||0),lootK=(d=S.diff,c=S.cycle)=>DIFF[d].loot+(d===2?.4*c:0),bonus=(d,c=0)=>Math.round((lootK(d,c)-1)*100);
+export const fixDiff=m=>{S.diff=m===4?2:Math.max(0,Math.min(S.diff|0,dfMax(m)));S.cycle=S.diff===2?Math.max(0,Math.min(S.cycle|0,S.maxCycle,6)):0};
 export const MAPS=[{n:'Dolina Grumhoga',t:'Popielna Dolina',d:'Szeroka, mroczna dolina od bram grodu po mury Rzeźni.',boss:'Grumhog, Pan Rzeźni',in:'Wejdź do Rzeźni',go:'Rzeźnia',z:['Popielna Dolina','Krwawy Las','Mroczne Moczary'],w:'Dolina',
   st:[['Brama grodu','Cała dolina, najwięcej łupu'],['Palenisko w Popielnej Dolinie','Blisko grodu'],['Palenisko w Krwawym Lesie','Pomijasz pierwszą krainę'],['Palenisko pod Rzeźnią','Blisko drzwi bossa']],e:['Chochliki, zbóje, dziki','Kościeje, pająki, kultyści','Trolle i upadli rycerze']},
  {n:'Szare Wyżyny',t:'Obóz jeńców',d:'Uciekasz z klatki w obozie minotaurów i idziesz na mroźną przełęcz, do kuźni, w której dawno zgasł ogień.',boss:'Asterion, Król Marmurowego Kręgu, a po nim Morgran, Ostatni Kowal',in:'Wejdź do Martwej Kuźni',go:'Martwa Kuźnia',z:['Szare Wrzosowiska','Rdzawy Bór','Mroźna Przełęcz'],w:'Wyżyna',
@@ -202,12 +202,14 @@ export const MAPS=[{n:'Dolina Grumhoga',t:'Popielna Dolina',d:'Szeroka, mroczna 
  {n:'Katakumby',t:'Krypta Strażników',d:'Pod Martwą Kuźnią ciągną się groby starszych królów. Komnaty układają się za każdym razem inaczej, a w podłodze czekają kolce.',boss:'Welmir, Król bez Grobu',in:'Wejdź do Sali bez Grobu',go:'Sala bez Grobu',z:['Krypta Strażników','Kostnica','Zatopione Grobowce'],w:'Krypta',lk:'Pokonaj Morgrana, a znajdziesz zejście',
   st:[['Zejście do krypty','Całe katakumby, najwięcej łupu'],['Palenisko w Krypcie','Druga komnata'],['Palenisko w Kostnicy','Pomijasz pierwszą krainę'],['Palenisko w Grobowcach','Blisko sali Welmira']],e:['Kościeje, pająki, upadli rycerze','Zjawy i Grabarze','Zjawy, rycerze, kultyści']},
  {n:'Zamarznięte Morze',t:'Brzeg Wraków',d:'Lód aż po horyzont, pod nim cień, a nad głową zorza. Gdzieś dalej bije zamarznięte serce.',boss:'Marzanna, Pani Lodu',in:'Wejdź do Serca Lewiatana',go:'Serce Lewiatana',z:['Brzeg Wraków','Las Masztów','Paszcza Lewiatana'],w:'Lód',lk:'Pokonaj Welmira, a jego korona wskaże drogę na północ',
-  st:[['Molo pod Stępką','Całe morze, najwięcej łupu'],['Palenisko na Brzegu Wraków','Blisko mola'],['Palenisko w Lesie Masztów','Pomijasz pierwszą krainę'],['Palenisko w Paszczy','Blisko serca']],e:['Minogi, wielorybnicy, wydrzyki','Syreny, pustelniki, bałwany','Morsuny i latarnicy']}];
-MAPS[1].lk='Pokonaj Grumhoga, a droga się otworzy';export const mapOk=m=>!m||(m===3?S.north>1:(m===1?S.bossKills:S.boss2)>0);
+  st:[['Molo pod Stępką','Całe morze, najwięcej łupu'],['Palenisko na Brzegu Wraków','Blisko mola'],['Palenisko w Lesie Masztów','Pomijasz pierwszą krainę'],['Palenisko w Paszczy','Blisko serca']],e:['Minogi, wielorybnicy, wydrzyki','Syreny, pustelniki, bałwany','Morsuny i latarnicy']},
+ {n:'Niebo',t:'Schody Świtu',d:'Nad zimą, gdzie kończy się kra, stoi biały labirynt dawnych bogów. Drogę zamykają trzy dzwony, a na tronie siedzi ktoś, kto nie powinien.',boss:'Czarnobóg, który ukradł słońce',in:'Wejdź na Tron Nieba',go:'Tron Nieba',z:['Schody Świtu','Wiszące Ogrody','Przedsionek Pustki'],w:'Niebo',lk:'Pokonaj Marzannę, a zima puści i otworzy się droga w górę',
+  st:[['Słup światła','Cały labirynt, najwięcej łupu'],['Palenisko na Schodach Świtu','Blisko wejścia'],['Palenisko w Wiszących Ogrodach','Pomijasz pierwszą krainę'],['Palenisko w Przedsionku Pustki','Blisko tronu']],e:['Złote maski i marmurowi kustosze','Upadli serafini i ofanimowie','Wszyscy naraz']}];
+MAPS[1].lk='Pokonaj Grumhoga, a droga się otworzy';export const mapOk=m=>!m||(m===4?S.boss4>0:m===3?S.north>1:(m===1?S.bossKills:S.boss2)>0);
 // korona już zdobyta: podpowiada następny krok zamiast znowu odsyłać do Welmira
 export const lockT=m=>m===3&&S.north===1?'Masz Zimną Koronę. Idź do kuźni i połóż ją w ogniu, a wskaże drogę na północ':MAPS[m].lk;
-export const fireSet=m=>((S.bf??=[[],[],[],[]])[m]??=[]);export const wpOk=(m,i)=>!i||fireSet(m).includes(i);
-const fresh=()=>({v:1,path:'',look:null,intro:0,fk:{},mats:{wood:7,rag:7,hide:2},sparks:0,items:[{id:1,type:'tool',tier:0,q:1,plus:0}],eq:{weapon:1},nid:2,char:'bram',chars:['bram'],ups:{},rooms:{},know:{},cycle:0,maxCycle:0,bossKills:0,bossM:0,boss2:0,boss3:0,boss4:0,north:0,hub:0,sv:2,lb:null,tro:{},bf:[[],[],[],[]],out:{},pets:[],pet:0,seen:{},map:0,diff:0,df:[0,0,0,0],runs:0,deaths:0,kills:0,step:0,opt:OPT()});
+export const fireSet=m=>((S.bf??=[[],[],[],[],[]])[m]??=[]);export const wpOk=(m,i)=>!i||fireSet(m).includes(i);
+const fresh=()=>({v:1,path:'',look:null,intro:0,fk:{},mats:{wood:7,rag:7,hide:2},sparks:0,items:[{id:1,type:'tool',tier:0,q:1,plus:0}],eq:{weapon:1},nid:2,char:'bram',chars:['bram'],ups:{},rooms:{},know:{},cycle:0,maxCycle:0,bossKills:0,bossM:0,boss2:0,boss3:0,boss4:0,boss5:0,fin:0,north:0,hub:0,sv:2,lb:null,tro:{},bf:[[],[],[],[],[]],out:{},pets:[],pet:0,seen:{},map:0,diff:0,df:[0,0,0,0,0],runs:0,deaths:0,kills:0,step:0,opt:OPT()});
 export const S=fresh();
 export function load(){try{const j=JSON.parse(localStorage.getItem(KEY));if(j&&j.v===1){if(!j.sv)try{localStorage.setItem(KEY+'-kopia',JSON.stringify(j))}catch{}const f=fresh();Object.assign(S,f,j);if(!j.path&&!j.intro&&(j.runs||j.items?.length>1||j.rooms?.hearth)){S.path='old';S.intro=9}if(!j.fk){S.fk={};for(const i of j.items||[])if(i.type!=='tool'&&isMetal(i.tier))S.fk[i.tier]=(S.fk[i.tier]||0)+1}S.opt={...f.opt,...GFX[j.opt?.q]||{},...j.opt};delete S.opt.tr;if(j.bossM===undefined&&j.boss2)S.bossM=1;if(!Array.isArray(j.df))S.df=[j.bossKills,j.boss2,j.boss3].map(n=>Math.min(2,n|0));if(!j.bf){S.bf=[[],[]];for(const m of[0,1]){const w=j['wp'+(m||'')]||0;if(w)S.bf[m].push(1,2);if(w>1)S.bf[m].push(3)}}if(!j.rooms){S.rooms={hearth:1};S.know={hammer:1,great:1};S.mats={wood:6,rag:6,...S.mats}}if(S.path==='old')for(const k of[...OLDK,'w_ryc','w_trp','w_gwi'])S.know[k]=1;else if(S.path&&PATHS[S.path])S.know['w_'+PATHS[S.path].set]=1;if(NORTH&&!S.north&&S.boss3>0)S.north=1;S.sv=2;for(const i of S.items)mkName(i);return true}}catch{}return false}
 // na wspólnej wyprawie mapa, krąg i poziom są cudze: do zapisu idą własne
@@ -231,11 +233,11 @@ export const baseName=base0,itemName=i=>{let b=base0(i);if(i.mk?.form){const f=F
 export function stats(){
   const c=CHARS[S.char],r={mag:1,hp:c.hp+up('hp')*10,sta:c.sta+up('sta')*8,def:0,aff:{},spd:c.spd};
   for(const s in SLOTS){const i=eq(s);if(!i)continue;if(s!=='weapon'){r.def+=itemPow(i);const T=TIERS[i.tier];if(T.sta)r.sta+=T.sta;if(T.mag)r.mag+=T.mag}if(i.aff)r.aff[i.aff]=(r.aff[i.aff]||0)+1}
-  const tr=S.tro||{};if(tr.hog)r.hp+=15;if(tr.kowal)r.def+=20;if(tr.lich)r.sta+=10;if(tr.marz){r.hp+=25;r.mag+=.08}
+  const tr=S.tro||{};if(tr.hog)r.hp+=15;if(tr.kowal)r.def+=20;if(tr.lich)r.sta+=10;if(tr.marz){r.hp+=25;r.mag+=.08}if(tr.bog)r.hp+=30;
   if(S.path==='war')r.def*=1.12;if(S.path==='mag'){r.mag+=.12;r.sta+=10}
   let sdm=1;const sc=setCount();r.set=sc;for(const k in sc)if(sc[k]>=3){const e=SETS[k].e;if(e.def)r.def*=1+e.def;if(e.hp)r.hp+=e.hp;if(e.sta)r.sta+=e.sta;if(e.mag)r.mag+=e.mag;if(e.spd)r.spd*=1+e.spd;if(e.dmg)sdm+=e.dmg}
   r.hp+=(r.aff.vigor||0)*12;r.sta+=(r.aff.wind||0)*12;
-  const w=eq('weapon')||S.items[0];r.w=w;r.wt=TYPES[w.type];if(w.mk){const m=wmod(w),t=r.wt;r.wt={...t,spd:t.spd*(1+m.spd),reach:t.reach*(1+m.reach),poise:t.poise*(1+m.poise),sta:t.sta*Math.max(.6,1+m.sta),crit:(t.crit||0)+m.crit,bleed:(t.bleed||0)+m.bleed}}r.dmg=itemPow(w)*c.dmg*(1+.05*up('dmg'))*sdm*(tr.king?1.06:1)*(r.wt.rng&&r.wt.rng!=='bow'?r.mag:1)*(S.path==='bow'&&r.wt.rng==='bow'?1.12:1);r.aspd=r.wt.spd*(r.aff.swift?1.08:1)*(S.char==='iga'?1.04:1);
+  const w=eq('weapon')||S.items[0];r.w=w;r.wt=TYPES[w.type];if(w.mk){const m=wmod(w),t=r.wt;r.wt={...t,spd:t.spd*(1+m.spd),reach:t.reach*(1+m.reach),poise:t.poise*(1+m.poise),sta:t.sta*Math.max(.6,1+m.sta),crit:(t.crit||0)+m.crit,bleed:(t.bleed||0)+m.bleed}}r.dmg=itemPow(w)*c.dmg*(1+.05*up('dmg'))*sdm*(tr.king?1.06:1)*(tr.bog?1.10:1)*(r.wt.rng&&r.wt.rng!=='bow'?r.mag:1)*(S.path==='bow'&&r.wt.rng==='bow'?1.12:1);r.aspd=r.wt.spd*(r.aff.swift?1.08:1)*(S.char==='iga'?1.04:1);
   r.poise=r.wt.poise*(r.aff.crush?1.4:1);return r}
 export const cost=(type,tier)=>{if(TIERS[tier].soft)return{...SOFT[tier][type]};const o={};for(const[k,v]of Object.entries(TYPES[type].cost))o[k==='ing'?'ing'+tier:k]=v;const R=rk(tier);if(R>=2&&!o.fang)o.fang=Math.min(3,R-1);if(R>4)o.ing4=(o.ing4||0)+R-4;return o};
 export const has=o=>Object.entries(o).every(([k,v])=>(S.mats[k]||0)>=v);
