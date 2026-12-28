@@ -2,13 +2,13 @@
 import {THREE,stdMat,MQT} from './util.js';
 const AX={},b64=s=>{const b=atob(s),n=b.length,a=new Uint8Array(n);for(let i=0;i<n;i++)a[i]=b.charCodeAt(i);return a};
 /* wzory pochodne: ta sama bryła wyjściowa, własne dodatki i barwy */
-export const ALIAS={10:'3',11:'4',12:'8'};
+export const ALIAS={10:'3',11:'4',12:'8',adm:'ryc'};
 const RX=/^pl_(bram|orm|iga|sza|sage)_(\w+)$/;
 export const baseOf=n=>{const m=n.match(RX);return m&&ALIAS[m[2]]?`pl_${m[1]}_${ALIAS[m[2]]}`:n};
 // płaszczyzny bajtów z różnicami -> liczby, układ wierzchołek po wierzchołku
 function rd(S,n,k,by,T){const a=new T(n*k),b=S.b;let o=S.o;for(let c=0;c<k;c++){let v=0;const q=o+c*n,L=n*k;for(let i=0;i<n;i++){let z=b[q+i]|b[q+i+L]<<8;if(by>2)z|=b[q+i+2*L]<<16;v+=z&1?-(z+1>>1):z>>1;a[i*k+c]=v}}S.o+=n*k*by;return a}
 function open(b){const hl=new DataView(b.buffer).getUint32(0,true),h=JSON.parse(new TextDecoder().decode(b.subarray(4,4+hl))),S={b,o:4+hl};h.by={};for(const m of h.M){const n=m.n0+m.nx;m.E=rd(S,n,2,3,Uint16Array);m.S=rd(S,n,4,2,Uint8Array);m.K=b.subarray(S.o,S.o+=Math.ceil(m.n0/8));if(m.nx){m.N=rd(S,m.nx,3,2,Int8Array);m.J=rd(S,m.nx,4,2,Uint8Array);m.W=rd(S,m.nx,4,2,Uint8Array);m.C=rd(S,m.nx,3,2,Uint8Array);m.A=rd(S,m.nx,4,2,Uint8Array);m.T=rd(S,m.nt,3,3,Uint32Array);m.L=rd(S,m.nl,3,3,Uint32Array);m.P={};const p=m.P[h.b[0]]=rd(S,m.nx,3,3,Int32Array);for(const c of h.b.slice(1)){const q=m.P[c]=rd(S,m.nx,3,3,Int32Array);for(let i=0;i<q.length;i++)q[i]+=p[i]}}h.by[m.mat]=m}return h}
-export function loadExtra(n){const m=n.match(RX);if(!m)return null;const k=m[2];return Promise.all([loadOrn(),AX[k]??=fetch(`data/ax_${k}.json`).then(r=>{if(!r.ok)throw new Error('Brak modelu ax_'+k);return r.json()}).then(j=>new Response(new Blob([b64(j.z)]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()).then(b=>open(new Uint8Array(b))).catch(e=>{delete AX[k];throw e})]).then(r=>r[1])}
+export function loadExtra(n){const m=n.match(RX);if(!m)return null;const k=m[2]==='adm'?'ryc':m[2];return Promise.all([loadOrn(),AX[k]??=fetch(`data/ax_${k}.json`).then(r=>{if(!r.ok)throw new Error('Brak modelu ax_'+k);return r.json()}).then(j=>new Response(new Blob([b64(j.z)]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()).then(b=>open(new Uint8Array(b))).catch(e=>{delete AX[k];throw e})]).then(r=>r[1])}
 const cat=(a,b,T)=>{const r=new T(a.length+b.length);r.set(a);r.set(b,a.length);return r};
 /** dokłada do wczytanego modelu ciała c dane z pliku ax_ */
 export function dress(j,x,n){const[,c,k]=n.match(RX),gl=k==='8'||k==='12'?.5:1,BA=THREE.BufferAttribute;for(const m of j.M){const e=x.by[m.mat],g=m.g;if(!e||e.n0!==m.n)continue;const a=g.attributes,I=g.index.array,l=g.userData.lod,i0=l?l[0]:I.length,dead=i=>e.K[i>>3]>>(i&7)&1,nt=e.nt||0,nl=e.nl||0,n2=e.n0+e.nx;

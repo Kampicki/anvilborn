@@ -28,7 +28,8 @@ export const MATS={
  ing0:{n:'Sztabka złomu',tier:0},ing1:{n:'Sztabka brązu',tier:1},ing2:{n:'Sztabka stali',tier:2},ing3:{n:'Sztabka srebra',tier:3},ing4:{n:'Sztabka żarostali',tier:4},ing10:{n:'Sztabka lodostali',tier:10},ing11:{n:'Sztabka bursztynostali',tier:11},
  coal:{n:'Węgiel',d:'Bez niego nic nie stopisz.'},hide:{n:'Skóra',d:'Paski, rękojeści, podszewki.'},bone:{n:'Kość',d:'Okładziny i nity.'},fang:{n:'Kieł',d:'Z dzików. Do lepszych rzeczy.'},heart:{n:'Serce bestii',d:'Wciąż bije. Mają je tylko najwięksi.'},scale:{n:'Żużlowa stal',d:'Z paleniska Morgrana. Nigdy do końca nie stygnie.'},
  wood:{n:'Drewno',d:'Z powalonych pni w dolinie.'},rag:{n:'Szmaty',d:'Chochliki noszą ich całe tobołki.'},shard:{n:'Odłamek mocy',d:'Nuci, kiedy trzymasz go przy uchu.'},feed:{n:'Pasza',d:'Zwierzęta rosną na niej w siłę.'},
- seal:{n:'Focza skóra',d:'Nie przepuszcza wody ani mrozu.'},oil:{n:'Tran',d:'Pali się jasno nawet na lodzie.'},feather:{n:'Pióro wydrzyka',d:'Lekkie jak wiatr nad krą.'},fscale:{n:'Łuska syreny',d:'Twarda i zimna, mieni się jak zorza.'},iheart:{n:'Serce Lodu',d:'Bije raz na minutę.'}};
+ seal:{n:'Focza skóra',d:'Nie przepuszcza wody ani mrozu.'},oil:{n:'Tran',d:'Pali się jasno nawet na lodzie.'},feather:{n:'Pióro wydrzyka',d:'Lekkie jak wiatr nad krą.'},fscale:{n:'Łuska syreny',d:'Twarda i zimna, mieni się jak zorza.'},iheart:{n:'Serce Lodu',d:'Bije raz na minutę.'},
+ dubl:{n:'Dublony',d:'Topielcy z Morza Bitew trzymają je w kieszeniach do dziś.'},proch:{n:'Beczułka prochu',d:'Sucha, choć leżała na dnie. Mają ją prochowcy i działowi.'},krak:{n:'Oko krakena',d:'Zostaje po bitwie z Admirałem. Nadal mruga.'}};
 /* runy bojowe: do dwóch w jednej broni (od stali w górę), wkuwane na kowadle, dają się wyjąć */
 export const RUNES={
  rn_fire:{n:'Runa Żaru',c:0xff6a1a,d:'Mocny cios puszcza po ziemi falę ognia.',dr:'Każdy pocisk podpala.'},rn_storm:{n:'Runa Burzy',c:0x7ab4ff,d:'Co czwarte trafienie ściąga piorun, który przeskakuje na trzech wrogów.'},
@@ -59,6 +60,10 @@ export const TYPES={
  staff:{slot:'weapon',n:'Kostur',dmg:26,spd:.8,reach:1.8,poise:24,sta:20,two:1,rng:'staff',learn:1,cost:{ing:2,wood:4,shard:4},d:'Kula ognia, która wybucha i rani wszystkich dookoła.'},
  cleaver:{slot:'weapon',n:'Tasak Wieprza',dmg:27,spd:.84,reach:2.45,poise:32,sta:18,bleed:.6,two:1,cost:{ing:6,fang:6,heart:1},need:'boss',d:'Przekuty z tasaka bossa. Rzeźnicze krwawienie.'},
  wyrm:{slot:'weapon',n:'Młot Morgrana',dmg:26,spd:.94,reach:2.65,poise:27,sta:17,two:1,burn:1,cost:{ing:6,scale:4,fang:5,heart:1},need:'dragon',d:'Młot ostatniego kowala, przekuty na twoją miarę. Każde trafienie podpala.'},
+ kord:{slot:'weapon',n:'Kordelas',dmg:15.5,spd:1.14,reach:2.1,poise:16,sta:11,bleed:.2,crit:.1,learn:1,cost:{ing:3,hide:1,dubl:3},d:'Broń abordażowa z koszem na dłoń. Mocny cios to doskok i dwa cięcia naraz.'},
+ harp:{slot:'weapon',n:'Harpun',dmg:16,spd:1,reach:2.95,poise:17,sta:13,bleed:.25,learn:1,cost:{ing:3,wood:4,rag:3,dubl:3},d:'Mocnym ciosem rzucasz go na linie. Trafiony wróg przylatuje do ciebie.'},
+ pist:{slot:'weapon',n:'Pistolet skałkowy',dmg:37,spd:1,reach:1.6,poise:26,sta:15,rng:'gun',learn:1,cost:{ing:2,wood:2,proch:5,dubl:4},d:'Huk, dym i jedna kula. Mocny strzał sypie śrutem z bliska. Potem trzeba nabić.'},
+ kotw:{slot:'weapon',n:'Kotwica Admirała',dmg:31,spd:.82,reach:2.75,poise:42,sta:19,two:1,cost:{ing:7,dubl:8,krak:1,heart:1},need:'adm',d:'Mocny cios wypuszcza falę morza, która przewraca wszystko po drodze.'},
  shield:{slot:'shield',n:'Tarcza',def:5,learn:1,cost:{ing:3,hide:1},d:'Blok zatrzymuje prawie wszystko, dopóki masz kondycję.'},
  helm:{slot:'helm',n:'Hełm',def:7,cost:{ing:2,hide:1},d:'Głowa się jeszcze przyda.'},
  chest:{slot:'chest',n:'Zbroja',def:14,cost:{ing:5,hide:2},d:'Najwięcej ochrony. Zakrywa fartuch.'},
@@ -114,13 +119,14 @@ export const SETS={
  trp:{n:'Strój Tropiciela',fam:'s',d:2,cl:2,sh:0x2a3020,o:'bow',s:35,b3:'+4% szybkości',e:{spd:.04}},
  dzk:{n:'Skóra Dzika',fam:'s',d:7,sh:0x4a3020,b:1,b3:'+15 życia',e:{hp:15}},
  kru:{n:'Strój Kruka',fam:'s',d:3,cl:1,sh:0x17110e,s:55,b3:'+6% obrażeń',e:{dmg:.06}},
+ adm:{n:'Mundur Admirała',fam:'m',d:1,sh:0x8a8c92,ch:1,b:7,b3:'+6% obrażeń i +12 kondycji',e:{dmg:.06,sta:12}},
  gwi:{n:'Szata Gwiazd',fam:'s',d:1,sh:0x14142a,o:'mag',s:50,b3:'+10% siły magii',e:{mag:.10}}};
-const SNM={"ryc": ["Hełm rycerski", "Zbroja rycerska", "Rękawice rycerskie", "Nagolenice rycerskie", "Płaszcz rycerski"], "byk": ["Rogaty hełm", "Zbroja Asteriona", "Karwasze Asteriona", "Nagolenice Asteriona", "Płaszcz Asteriona"], "mor": ["Przyłbica Morgrana", "Zbroja Morgrana", "Rękawice Morgrana", "Buty Morgrana", "Płaszcz Morgrana"], "wel": ["Korona Welmira", "Żebra Welmira", "Szpony Welmira", "Nagolenice Welmira", "Całun Welmira"], "trp": ["Kaptur tropiciela", "Kurtka tropiciela", "Karwasze tropiciela", "Buty tropiciela", "Płaszcz tropiciela"], "dzk": ["Czaszka dzika", "Kubrak z kłami", "Kościane karwasze", "Futrzane buty", "Dzicza skóra"], "kru": ["Maska Kruka", "Strój Kruka", "Szpony Kruka", "Buty Kruka", "Skrzydła Kruka"], "gwi": ["Kapelusz gwiazd", "Szata gwiazd", "Rękawiczki gwiazd", "Trzewiki gwiazd", "Peleryna gwiazd"]};
-export const SHS={zw:'Zwykła',okr:'Okrągła',mig:'Migdałowa',wie:'Pawęż'};const ARM=['helm','chest','hands','boots','cape'];export const isArm=t=>ARM.includes(t);
+const SNM={"ryc": ["Hełm rycerski", "Zbroja rycerska", "Rękawice rycerskie", "Nagolenice rycerskie", "Płaszcz rycerski"], "byk": ["Rogaty hełm", "Zbroja Asteriona", "Karwasze Asteriona", "Nagolenice Asteriona", "Płaszcz Asteriona"], "mor": ["Przyłbica Morgrana", "Zbroja Morgrana", "Rękawice Morgrana", "Buty Morgrana", "Płaszcz Morgrana"], "wel": ["Korona Welmira", "Żebra Welmira", "Szpony Welmira", "Nagolenice Welmira", "Całun Welmira"], "trp": ["Kaptur tropiciela", "Kurtka tropiciela", "Karwasze tropiciela", "Buty tropiciela", "Płaszcz tropiciela"], "dzk": ["Czaszka dzika", "Kubrak z kłami", "Kościane karwasze", "Futrzane buty", "Dzicza skóra"], "kru": ["Maska Kruka", "Strój Kruka", "Szpony Kruka", "Buty Kruka", "Skrzydła Kruka"], "adm": ["Kapelusz Admirała", "Płaszcz oficerski", "Rękawice Admirała", "Nagolenice Admirała", "Peleryna Admirała"], "gwi": ["Kapelusz gwiazd", "Szata gwiazd", "Rękawiczki gwiazd", "Trzewiki gwiazd", "Peleryna gwiazd"]};
+export const SHS={zw:'Zwykła',okr:'Okrągła',mig:'Migdałowa',wie:'Pawęż',ste:'Koło sterowe'};const ARM=['helm','chest','hands','boots','cape'];export const isArm=t=>ARM.includes(t);
 export const setOk=k=>{const s=SETS[k];return s.b?bossOk(s.b):!!S.know['w_'+k]};
 // które wzory pasują do rodzaju i materiału
-export const patt=(type,tier)=>type==='shield'?Object.keys(SHS).map(k=>[k,SHS[k],1,'']):isArm(type)?[['','Zwykły',1,''],...Object.keys(SETS).filter(k=>type==='cape'||(SETS[k].fam==='m')===isMetal(tier)).filter(()=>tier!==5||type==='cape').map(k=>[k,SETS[k].n,setOk(k),SETS[k].b?`po pokonaniu ${['Grumhoga','Asteriona','Morgrana','Welmira','Marzanny'][SETS[k].b-1]}`:'uczy Alaryk'])]:[];
-export const costS=(type,tier,s)=>{const c={...cost(type,tier)};if(s&&s!=='zw'){c.rag=(c.rag||0)+2;if(SETS[s]?.b)c.bone=(c.bone||0)+2}return c};
+export const patt=(type,tier)=>type==='shield'?Object.keys(SHS).map(k=>[k,SHS[k],k!=='ste'||S.boss4>0,k==='ste'?'po pokonaniu Marzanny':'']):isArm(type)?[['','Zwykły',1,''],...Object.keys(SETS).filter(k=>type==='cape'||(SETS[k].fam==='m')===isMetal(tier)).filter(()=>tier!==5||type==='cape').map(k=>[k,SETS[k].n,setOk(k),SETS[k].b?`po pokonaniu ${['Grumhoga','Asteriona','Morgrana','Welmira','Marzanny','Czarnoboga','Admirała'][SETS[k].b-1]}`:'uczy Alaryk'])]:[];
+export const costS=(type,tier,s)=>{const c={...cost(type,tier)};if(s&&s!=='zw'){c.rag=(c.rag||0)+2;if(s==='adm'||s==='ste')c.dubl=(c.dubl||0)+2;else if(SETS[s]?.b)c.bone=(c.bone||0)+2}return c};
 // mistrzowskie rzeczy dostają imię; gracz może je zmienić
 const N1=['Cichy','Ostatni','Zimny','Wierny','Popielny','Krwawy','Stary','Ślepy','Złoty','Nocny','Szary','Głodny'],N2=['Świt','Dąb','Kruk','Wilk','Żar','Grom','Mróz','Cień','Szept','Kieł','Płomień','Strażnik'];
 export const mkName=i=>{if(i.q>=4&&!i.nm&&i.type!=='tool')i.nm=`${N1[Math.random()*N1.length|0]} ${N2[Math.random()*N2.length|0]}`;return i};
@@ -161,6 +167,9 @@ export const LESSONS={
  scythe:{g:'wpn',b:2,n:'Kosy',d:'Bardzo szerokie cięcia i krwawienie.',s:40},
  wand:{g:'wpn',b:3,n:'Różdżki',d:'Szybkie pociski, które same szukają celu.',s:45,c:{shard:3}},
  staff:{g:'wpn',b:3,n:'Kostury',d:'Kule ognia z wybuchem.',s:80,c:{shard:5}},
+ kord:{g:'wpn',b:5,n:'Kordelasy',d:'Broń abordażowa z łupu Morza Bitew. Doskok i dwa cięcia naraz.',s:420,c:{dubl:4}},
+ harp:{g:'wpn',b:5,n:'Harpuny',d:'Rzut na linie, który ściąga wroga pod nogi.',s:480,c:{dubl:5}},
+ pist:{g:'wpn',b:5,n:'Pistolety skałkowe',d:'Jeden strzał, huk i kłąb dymu. Z bliska sypie śrutem.',s:600,c:{proch:4,dubl:4}},
  bash:{g:'mv',n:'Uderzenie tarczą',d:'Trzymaj blok i naciśnij F. Odrzuca i ogłusza.',s:20},
  ripo:{g:'mv',n:'Riposta',d:'Po udanej paradzie następny cios trafia krytycznie i dwa razy mocniej.',s:30},
  whirl:{g:'mv',n:'Młyniec',d:'Naciśnij C. Obrót, który tnie wszystkich dookoła.',s:35},
@@ -184,7 +193,7 @@ export const UPS={
 export const upCost=(k,l)=>Math.round(UPS[k].c*Math.pow(UPS[k].g,l));
 const KEY='anvilborn-save-1';
 // numer wersji gry: tylko ten sam numer gra razem w drużynie
-export const PROTO=9;
+export const PROTO=10;
 // zestawy grafiki; każdą rzecz można też ustawić osobno (wtedy q = 'own')
 export const GFX={low:{res:85,aa:2,sh:1,ao:0,ray:0,bl:.8,gr:1,far:1,fog:1,tx:0},med:{res:100,aa:2,sh:2,ao:1,ray:1,bl:1,gr:2,far:2,fog:1,tx:1},high:{res:100,aa:4,sh:3,ao:1,ray:2,bl:1,gr:3,far:3,fog:1,tx:1}};
 const OPT=()=>({q:'med',...GFX.med,dyn:1,cap:0,br:1,fov:58,shk:1,blood:1,fps:0,wth:1,cross:1,arc:1,num:1,hpb:1,tips:1,mk:1,tele:1,hud:1,inv:0,vol:.7,mus:.5,sens:1});
@@ -228,11 +237,11 @@ export const twoH=()=>{const w=S.eq.weapon&&item(S.eq.weapon);return!!(w&&TYPES[
 export const eq=s=>S.eq[s]&&!(s==='shield'&&twoH())?item(S.eq[s]):null;
 export const up=k=>S.ups[k]||0;
 export const knows=k=>!!S.know[k];
-export const canType=k=>{const t=TYPES[k];return!t.hid&&(!t.need||({dragon:S.boss2,marz:S.boss4}[t.need]??S.bossKills))&&(!t.learn||S.know[k])};
+export const canType=k=>{const t=TYPES[k];return!t.hid&&(!t.need||({dragon:S.boss2,marz:S.boss4,adm:S.boss6||0}[t.need]??S.bossKills))&&(!t.learn||S.know[k])};
 import {wmod} from './robota.js';
 export const itemPow=i=>{const t=TYPES[i.type];return (t.dmg||t.def)*(i.mk?1+wmod(i).dmg:1)*TIERS[i.tier].mul*QUAL[i.q].m*(1+.09*i.plus)};
-const base0=i=>i.type==='tool'?TYPES.tool.n:i.s&&i.s!=='zw'&&(SETS[i.s]||SHS[i.s])?(i.type==='shield'?`${i.s==='wie'?'Pawęż':SHS[i.s]+' tarcza'} ${TIERS[i.tier].ad}`:`${SNM[i.s][ARM.indexOf(i.type)]} ${isMetal(i.tier)?TIERS[i.tier].ad:i.type==='cape'?'':'('+TIERS[i.tier].n.toLowerCase()+')'}`.trim())+(i.plus?' +'+i.plus:''):(NAME[i.tier]?.[i.type]||`${TYPES[i.type].n} ${i.type==='cleaver'||i.type==='wyrm'?'':TIERS[i.tier].ad}`)+(i.plus?' +'+i.plus:'');
-const FEMN=['mace','spear','halberd','saber','scythe','wand'];
+const base0=i=>i.type==='tool'?TYPES.tool.n:i.s&&i.s!=='zw'&&(SETS[i.s]||SHS[i.s])?(i.type==='shield'?`${i.s==='wie'||i.s==='ste'?SHS[i.s]:SHS[i.s]+' tarcza'} ${TIERS[i.tier].ad}`:`${SNM[i.s][ARM.indexOf(i.type)]} ${isMetal(i.tier)?TIERS[i.tier].ad:i.type==='cape'?'':'('+TIERS[i.tier].n.toLowerCase()+')'}`.trim())+(i.plus?' +'+i.plus:''):(NAME[i.tier]?.[i.type]||`${TYPES[i.type].n} ${['cleaver','wyrm','kotw'].includes(i.type)?'':TIERS[i.tier].ad}`)+(i.plus?' +'+i.plus:'');
+const FEMN=['mace','spear','halberd','saber','scythe','wand','kotw'];
 export const baseName=base0,itemName=i=>{let b=base0(i);if(i.mk?.form){const f=FEMN.includes(i.type)&&!(i.type==='spear'&&i.tier===9);b=({dl:f?'Długa ':'Długi ',sz:f?'Ciężka ':'Ciężki ',le:f?'Lekka ':'Lekki '})[i.mk.form]+b[0].toLowerCase()+b.slice(1)}return i.nm?`„${i.nm}”, ${b[0].toLowerCase()+b.slice(1)}`:b};
 export function stats(){
   const c=CHARS[S.char],r={mag:1,hp:c.hp+up('hp')*10,sta:c.sta+up('sta')*8,def:0,aff:{},spd:c.spd};
@@ -241,7 +250,7 @@ export function stats(){
   if(S.path==='war')r.def*=1.12;if(S.path==='mag'){r.mag+=.12;r.sta+=10}
   let sdm=1;const sc=setCount();r.set=sc;for(const k in sc)if(sc[k]>=3){const e=SETS[k].e;if(e.def)r.def*=1+e.def;if(e.hp)r.hp+=e.hp;if(e.sta)r.sta+=e.sta;if(e.mag)r.mag+=e.mag;if(e.spd)r.spd*=1+e.spd;if(e.dmg)sdm+=e.dmg}
   r.hp+=(r.aff.vigor||0)*12;r.sta+=(r.aff.wind||0)*12;
-  const w=eq('weapon')||S.items[0];r.w=w;r.wt=TYPES[w.type];if(w.mk){const m=wmod(w),t=r.wt;r.wt={...t,spd:t.spd*(1+m.spd),reach:t.reach*(1+m.reach),poise:t.poise*(1+m.poise),sta:t.sta*Math.max(.6,1+m.sta),crit:(t.crit||0)+m.crit,bleed:(t.bleed||0)+m.bleed}}r.dmg=itemPow(w)*c.dmg*(1+.05*up('dmg'))*sdm*(tr.king?1.06:1)*(tr.bog?1.10:1)*(r.wt.rng&&r.wt.rng!=='bow'?r.mag:1)*(S.path==='bow'&&r.wt.rng==='bow'?1.12:1);r.aspd=r.wt.spd*(r.aff.swift?1.08:1)*(S.char==='iga'?1.04:1);
+  const w=eq('weapon')||S.items[0];r.w=w;r.wt=TYPES[w.type];if(w.mk){const m=wmod(w),t=r.wt;r.wt={...t,spd:t.spd*(1+m.spd),reach:t.reach*(1+m.reach),poise:t.poise*(1+m.poise),sta:t.sta*Math.max(.6,1+m.sta),crit:(t.crit||0)+m.crit,bleed:(t.bleed||0)+m.bleed}}r.dmg=itemPow(w)*c.dmg*(1+.05*up('dmg'))*sdm*(tr.king?1.06:1)*(tr.bog?1.10:1)*(r.wt.rng&&r.wt.rng!=='bow'&&r.wt.rng!=='gun'?r.mag:1)*(S.path==='bow'&&r.wt.rng==='bow'?1.12:1);r.aspd=r.wt.spd*(r.aff.swift?1.08:1)*(S.char==='iga'?1.04:1);
   r.poise=r.wt.poise*(r.aff.crush?1.4:1);return r}
 export const cost=(type,tier)=>{if(TIERS[tier].soft)return{...SOFT[tier][type]};const o={};for(const[k,v]of Object.entries(TYPES[type].cost))o[k==='ing'?'ing'+tier:k]=v;const R=rk(tier);if(R>=2&&!o.fang)o.fang=Math.min(3,R-1);if(R>4)o.ing4=(o.ing4||0)+R-4;return o};
 export const has=o=>Object.entries(o).every(([k,v])=>(S.mats[k]||0)>=v);

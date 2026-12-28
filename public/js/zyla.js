@@ -16,13 +16,13 @@ export function giftB(k,b=new B()){const IV=[.40,0,.02,9],GO=[.26,.95,0,6];
   return b}
 export const charms=mat=>Object.fromEntries(Object.keys(GIFT).map(k=>{const m=giftB(k).mesh(mat);m.geometry.scale(.30,.30,.30);return[k,m]}));
 /* ---------- powierzchnia broni ---------- */
-const TY=new Set(['sword','great','dagger','rapier','saber','cleaver','axe','gaxe','hammer','mace','wyrm','spear','halberd','scythe']);
+const TY=new Set(['sword','great','dagger','rapier','saber','cleaver','axe','gaxe','hammer','mace','wyrm','spear','halberd','scythe','kord','harp','kotw']);
 export const canVein=(type,metal)=>metal&&TY.has(type);
-const MID=['axe','gaxe','hammer','mace','wyrm','halberd','scythe'];
+const MID=['axe','gaxe','hammer','mace','wyrm','halberd','scythe','kotw'];
 // f(z,y,s) = wysokość powierzchni po stronie s; mid i half opisują szerokość miejsca na rowek
 export function surfOf(type,gs){const md=MID.includes(type),bl=gs.filter(g=>g.userData.k==='bl'),hd=gs.filter(g=>g.userData.k==='hd'),use=!md&&bl.length?bl:gs.filter(g=>['hd','ha','bl'].includes(g.userData.k)),T=[];let a=1e9,e=-1e9,hz=[1e9,-1e9];
   for(const g of use){const P=g.attributes.position.array;for(let i=0;i<P.length;i+=9){T.push([P[i],P[i+1],P[i+2],P[i+3],P[i+4],P[i+5],P[i+6],P[i+7],P[i+8]]);if(g.userData.k==='ha')T.at(-1).ha=1;for(let j=2;j<9;j+=3){a=Math.min(a,P[i+j]);e=Math.max(e,P[i+j]);if(g.userData.k!=='ha'){hz[0]=Math.min(hz[0],P[i+j]);hz[1]=Math.max(hz[1],P[i+j])}}}}
-  if(!T.length)return null;let z0,z1;if(md){z1=Math.min(e,hz[1])-.015;z0=Math.max(a+.05,(hz[0]+hz[1])/2-.42)}else{const l=e-a;z0=a+l*.06;z1=e-l*(type==='spear'?.18:.10)}
+  if(!T.length)return null;let z0,z1;if(md){z1=Math.min(e,hz[1])-.015;z0=Math.max(a+.05,(hz[0]+hz[1])/2-.42)}else{const l=e-a;z0=a+l*.06;z1=e-l*(type==='spear'||type==='harp'?.18:.10)}
   // trójkąty posegregowane w plastry wzdłuż broni
   const N=48,Q=Array.from({length:N},()=>[]),ix=z=>clamp(Math.floor((z-z0)/(z1-z0)*N),0,N-1);for(const t of T){const lo=Math.min(t[2],t[5],t[8]),hi=Math.max(t[2],t[5],t[8]);if(hi<z0-.02||lo>z1+.02)continue;for(let i=ix(lo);i<=ix(hi);i++)Q[i].push(t)}
   const f=(z,y,s)=>{let b=-1;for(const t of Q[ix(z)]){const d=(t[4]-t[1])*(t[8]-t[2])-(t[7]-t[1])*(t[5]-t[2]);if(Math.abs(d)<1e-12)continue;const u=((y-t[1])*(t[8]-t[2])-(t[7]-t[1])*(z-t[2]))/d,v=((t[4]-t[1])*(z-t[2])-(y-t[1])*(t[5]-t[2]))/d;if(u<-.001||v<-.001||u+v>1.002)continue;const x=(t[0]+(t[3]-t[0])*u+(t[6]-t[0])*v)*s;if(x>b)b=x}return b};

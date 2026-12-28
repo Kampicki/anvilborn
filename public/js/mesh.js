@@ -2,7 +2,7 @@
 import {THREE} from './util.js';
 import {loadExtra,dress,baseOf} from './armor.js';
 const D={},GEO=new Map();
-export const loadModel=n=>{if(D[n])return Promise.resolve(D[n]);const x=loadExtra(n),wl=/^(pl_\w+)_wel$/.exec(n);if(wl)return Promise.all([load0(n),x,loadModel(wl[1]),import('./welm.js')]).then(([j,e,b,w])=>{if(D[n])return D[n];dress(j,e,n);j.jn=JN;return D[n]=w.forgeWel(j,b)});return x?Promise.all([load0(n),x]).then(([j,e])=>D[n]??=dress(j,e,n)):load0(n).then(j=>D[n]=j)};
+export const loadModel=n=>{if(D[n])return Promise.resolve(D[n]);const x=loadExtra(n),wl=/^(pl_\w+)_wel$/.exec(n);const am=/^(pl_\w+)_adm$/.exec(n);if(am)return Promise.all([load0(n),x,loadModel(am[1]),import('./admz.js')]).then(([j,e,b,w])=>{if(D[n])return D[n];dress(j,e,n);j.jn=JN;return D[n]=w.forgeAdm(j,b)});if(wl)return Promise.all([load0(n),x,loadModel(wl[1]),import('./welm.js')]).then(([j,e,b,w])=>{if(D[n])return D[n];dress(j,e,n);j.jn=JN;return D[n]=w.forgeWel(j,b)});return x?Promise.all([load0(n),x]).then(([j,e])=>D[n]??=dress(j,e,n)):load0(n).then(j=>D[n]=j)};
 const load0=n=>fetch(`data/${baseOf(n)}.json`).then(r=>{if(!r.ok)throw new Error('Brak modelu '+n);return r.json()}).then(j=>j.z?new Response(new Blob([raw(j.z,Uint8Array)]).stream().pipeThrough(new DecompressionStream('gzip'))).json():j).then(j=>prep(j,/_(8|12)$/.test(n)?.22:1));
 export const model=n=>D[n];
 const raw=(s,T)=>{const b=atob(s),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return new T(a.buffer)};
